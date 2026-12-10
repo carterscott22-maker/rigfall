@@ -1,6 +1,6 @@
 {
-  "name": "Rigfall",
-  "short_name": "Rigfall",
+  "name": "Battle Rigs",
+  "short_name": "Battle Rigs",
   "description": "Mobile hero shooter prototype: Operators, Rigs and bots.",
   "start_url": "./",
   "scope": "./",

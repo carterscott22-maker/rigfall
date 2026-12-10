@@ -1,4 +1,4 @@
-# Rigfall
+# Battle Rigs
 
 A mobile hero shooter prototype: Titanfall 2's theme with Brawl Stars' controls and look. Pick an Operator, earn a Rig, and fight 3v3 or 4v4 against bots.
 

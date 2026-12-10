@@ -1,6 +1,6 @@
-// Rigfall offline cache. The game page is fetched fresh when online (so new builds show up),
+// Battle Rigs offline cache. The game page is fetched fresh when online (so new builds show up),
 // and everything falls back to the cache when offline.
-const CACHE = 'rigfall-v1';
+const CACHE = 'battle-rigs-v1';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
