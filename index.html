@@ -265,16 +265,16 @@ const HP=150;
 // Breaker weapons: chosen in the lobby; a Breaker Ammo box loads shots for the one you have equipped
 const BRK=[{id:'hammer',name:'Hammerhead',cls:'Guided rocket',shots:1,desc:'Guided rocket that locks on to the best target in the aim cone (Rigs first). 250 damage to Rigs, 75 to Operators, 30 splash.'},
  {id:'lance',name:'Arc Lance',cls:'Charge laser',shots:1,charge:1.5,range:13,dop:100,drig:220,desc:'Starts charging the moment you touch the stick: 1.5 s, at half speed, with a beam everyone can see. Then fires a beam 13 tiles long that pierces walls and every enemy in the line: 220 to Rigs, 100 to Operators.'},
- {id:'deadeye',name:'K-4 Deadeye',cls:'Power sniper',shots:2,desc:'Power sniper: 100 damage, or 200 at full focus (150 against Rigs). Half the movement penalty of a normal sniper, so it focuses quickly. 13 tiles.'}];
-const BRKW={id:'deadeye',name:'K-4 Deadeye',cls:'Power sniper',dmg:100,crit:2,rpm:60,focus:3.5,mag:2,rel:0,range:13,base:.5,move:6,bloom:0,bloomMax:0,rec:10,spd:60,pel:1,auto:false,mob:.9,col:0xffd24a,len:.9};
+ {id:'deadeye',name:'K-4 Deadeye',cls:'Power sniper',shots:2,desc:'Power sniper: 100 damage, or 200 at full focus (150 against Rigs). Aiming slows you while the cone tightens; release when it turns gold. 13 tiles.'}];
+const BRKW={id:'deadeye',name:'K-4 Deadeye',cls:'Power sniper',dmg:100,crit:2,rpm:60,ft:1,fs:.55,mag:2,rel:0,range:13,base:.5,move:6,bloom:0,bloomMax:0,rec:10,spd:60,pel:1,auto:false,mob:.9,col:0xffd24a,len:.9};
 const BRKSRC=new Set(['buster','lance','deadeye']);
 const WEAPONS=[
  {id:'warden',name:'Warden R-9',cls:'Assault rifle',dmg:12,rpm:600,mag:24,rel:1.6,range:8,base:2.5,move:5,bloom:.55,bloomMax:5,rec:12,spd:29,pel:1,auto:true,mob:1,col:0x6fe0ff,len:.55},
  {id:'wasp',name:'Wasp V-90',cls:'SMG',dmg:7,rpm:1000,mag:30,rel:1.4,range:5,base:4.5,move:2,bloom:.3,bloomMax:5,rec:16,spd:26,pel:1,auto:true,mob:1.08,col:0xffe06a,len:.4},
  {id:'bulldog',name:'Bulldog S-8',cls:'Shotgun',dmg:8,rpm:110,mag:6,rel:2,range:4.5,base:11,move:3,bloom:0,bloomMax:0,rec:10,spd:22,pel:8,auto:false,mob:1,col:0xffa040,len:.5},
  {id:'bonfire',name:'Bonfire L-50',cls:'LMG',dmg:10,rpm:540,mag:60,rel:3,range:8.5,base:2.5,move:7,bloom:.22,bloomMax:7,rec:6,spd:31,pel:1,auto:true,mob:.88,col:0xff6a3a,len:.62},
- {id:'longshot',name:'Longshot DMR',cls:'DMR',dmg:60,rpm:100,focus:3.5,mag:6,rel:2.2,range:10.5,base:.8,move:9,bloom:0,bloomMax:0,rec:10,spd:46,pel:1,auto:false,mob:.96,col:0xc8a0ff,len:.72,crit:1.5},
- {id:'magpie',name:'Magpie .50',cls:'Revolver',crit:1.5,dmg:30,rpm:200,mag:5,rel:1.8,range:6.5,base:1.5,move:4,bloom:2.5,bloomMax:6,rec:14,spd:36,pel:1,auto:false,mob:1.03,col:0xffffff,len:.3},
+ {id:'longshot',name:'Longshot DMR',cls:'DMR',dmg:60,rpm:100,ft:.9,fs:.55,mag:6,rel:2.2,range:10.5,base:.8,move:9,bloom:0,bloomMax:0,rec:10,spd:46,pel:1,auto:false,mob:.96,col:0xc8a0ff,len:.72,crit:1.5},
+ {id:'magpie',name:'Magpie .50',cls:'Revolver',crit:1.5,ft:.6,fs:.7,dmg:30,rpm:200,mag:5,rel:1.8,range:6.5,base:1.5,move:4,bloom:2.5,bloomMax:6,rec:14,spd:36,pel:1,auto:false,mob:1.03,col:0xffffff,len:.3},
 ];
 WEAPONS.forEach(w=>{if(!w.melee&&!w.lob)w.spd=+(w.spd*1.12).toFixed(1)}); // +12% projectile speed for snappier hits
 const RIG_TYPES=[
@@ -293,8 +293,8 @@ const RIG_TYPES=[
 RIG_TYPES.push({id:'ronin',name:'Ronin',role:'Duelist',desc:'Agile blade Rig that punishes anyone who shoots at it.',hp:380,speed:3.34,dash:3,dashCd:2.5,stomp:30,pref:1.3,scale:1,col:[0x2f3440,0xb3262e],
   w:{id:'rig',name:'Arc Blade',dmg:50,pel:1,rpm:90,mag:1,rel:0,range:3,base:60,move:0,bloom:0,bloomMax:0,rec:10,spd:0,auto:true,mob:1,col:0x7ff6ff,melee:true},
   sup:{id:'parry',name:'Magnetic Parry',range:7,r:1.8,desc:'For 2.5 s blocks 70% of incoming damage (not the Rig Breaker), at half speed; then throws back 70% of all the damage it took in an 80-degree cone up to 7 tiles (up to 150 per enemy).'}});
-RIG_TYPES.push({id:'bruiser',name:'Bruiser',role:'Heavy hitter',desc:'Fires one huge slug when you release. Stand still until the cone turns gold for a focused shot: 85 damage instead of 50.',hp:440,speed:2.6,dash:2.4,dashCd:4,stomp:40,pref:4.8,scale:1.04,col:[0x2f6670,0xd8a24a],
-  w:{id:'rig',name:'Slug Cannon',dmg:50,crit:1.7,pel:1,rpm:70,mag:6,rel:1.8,range:7,base:1.4,move:7,bloom:0,bloomMax:0,rec:10,spd:30,auto:false,mob:1,col:0xffc24a,slug:true},
+RIG_TYPES.push({id:'bruiser',name:'Bruiser',role:'Heavy hitter',desc:'Fires one huge slug when you release. Aiming slows you while the cone tightens; release when it turns gold for 95 damage instead of 58.',hp:460,speed:2.6,dash:2.4,dashCd:4,stomp:40,pref:4.8,scale:1.04,col:[0x2f6670,0xd8a24a],
+  w:{id:'rig',name:'Slug Cannon',dmg:58,crit:1.64,ft:.6,fs:.55,pel:1,rpm:70,mag:6,rel:1.5,range:8,base:1.4,move:7,bloom:0,bloomMax:0,rec:10,spd:30,auto:false,mob:1,col:0xffc24a,slug:true},
   sup:{id:'fest',name:'Slug Fest',range:7,r:1,desc:'Reloads instantly, then for 4 s every slug is focused, even on the move, and knocks enemies back 1 tile. Operators knocked into a wall take 20 extra damage.'}});
 const FEST={t:4,knock:1,slam:20};
 // Undertow is benched (not selectable) but kept working: to bring him back, RIG_TYPES.push(BENCHED.undertow)
@@ -305,7 +305,7 @@ const BENCHED={};
 const supR=u=>RT(u).sup.r+(hasRig(u,'undertow','c')?.6:0);
 const RT=u=>RIG_TYPES[u.rigT||0];
 const RWC={};function rigW(u){const T=RT(u),w=T.w;if(!u.isP||!PROG.rig||!PROG.rig[T.id]||!PROG.rig[T.id].k)return w;
- return RWC[T.id]||(RWC[T.id]=Object.assign({},w,T.id==='pioneer'?{rel:+(w.rel*.7).toFixed(2)}:T.id==='longbow'?{splash:+(w.splash*1.25).toFixed(2)}:T.id==='ronin'?{rpm:Math.round(w.rpm*1.2)}:T.id==='bruiser'?{focus:13}:{}))}
+ return RWC[T.id]||(RWC[T.id]=Object.assign({},w,T.id==='pioneer'?{rel:+(w.rel*.7).toFixed(2)}:T.id==='longbow'?{splash:+(w.splash*1.25).toFixed(2)}:T.id==='ronin'?{rpm:Math.round(w.rpm*1.2)}:T.id==='bruiser'?{ft:.42}:{}))}
 const RIGS={hp:400,drain:5,burst:60,rocket:20,stomp:35,meterPerDmg:1/7,supPerDmg:1/3};
 const OPS=[
  {id:'hex',name:'Jax',gadget:'frag',gname:'Frag',gdesc:'Frag Grenade: arcing throw over walls, 65 damage in a 2.2-tile blast.',cd:12.25,c1:0x8a2a34,c2:0x33363e,visor:0x4ff4ff,mask:true,vshape:'full'},
@@ -313,7 +313,7 @@ const OPS=[
  {id:'brask',name:'Brask',gadget:'arc',gname:'Arc Knife',gdesc:'Arc Knife: thrown straight, sticks to what it hits, 50 burst damage. Stuns Rigs for 2 s and slows Operators.',cd:12.25,c1:0x6d7440,c2:0x3d3529,visor:0x9dff5a,skin:0xf2c29b,vshape:'lens'},
  {id:'kade',name:'Cable',gadget:'hook',gname:'Grapple',gdesc:'Grapple: fire a hook 7.2 tiles. Hook an enemy to zip in next to them; hook a wall up to 2 tiles thick to vault over it (thicker walls reel you in to them).',cd:14,c1:0x2b3f6b,c2:0xb89a68,visor:0xc46bff,skin:0xa86b45,vshape:'mono'},
  {id:'moss',name:'Moss',gadget:'beacon',gname:'Beacon',gdesc:'Field Beacon: drops a beacon for 6 s. You and teammates on foot within 2.2 tiles start healing 1 s after being hit instead of 3. Enemies can shoot it (50 health).',cd:17.5,c1:0xd6cfb8,c2:0x2f6b4f,visor:0x7dffb0,skin:0x8a5a3c,vshape:'bars'},
- {id:'tess',name:'Tess',gadget:'mines',gname:'Mines',gdesc:'Hidden Mines: throws 3 nearly invisible mines up to 6 tiles. When an enemy comes within 1.5 tiles, a mine flashes red, then explodes half a second later for 30 damage. They last 20 s.',cd:14,c1:0x6b3d78,c2:0xc9c3d6,visor:0xff5ad0,skin:0xe0a878,vshape:'slash'},
+ {id:'tess',name:'Tess',gadget:'mines',gname:'Mines',gdesc:'Hidden Mines: throws 3 nearly invisible mines up to 6 tiles. When an enemy comes within 1.5 tiles, a mine flashes red, then explodes half a second later for 30 damage. They last 20 s.',cd:14,c1:0x6b3d78,c2:0xc9c3d6,visor:0xff5ad0,helm:0x6b3d78,vshape:'vee'},
 ];
 const selfGad=g=>g==='stim'||g==='beacon',gadR=g=>g==='mines'?6:7.5;
 const GICON={
@@ -335,8 +335,8 @@ const WUP={
  wasp:[['Laser Sight','0.5° tighter base spread',w=>{w.base-=.5}],['Drum Mag','+6 rounds',w=>{w.mag+=6}],['Light Stock','+3% move speed',w=>{w.mob*=1.03}],['Hot Primers','+0.4 tiles range',w=>{w.range+=.4}]],
  bulldog:[['Choke','+0.5 tiles range, 1.5° tighter spread',w=>{w.range+=.5;w.base-=1.5}],['Extended Tube','+1 shell',w=>{w.mag+=1}],['Slick Pump','8% faster fire rate',w=>{w.rpm=Math.round(w.rpm*1.08)}],['Speed Loader','12% faster reload',w=>{w.rel*=.88}]],
  bonfire:[['Bipod Grip','20% less movement spread',w=>{w.move*=.8}],['Belt Feed','+10 rounds',w=>{w.mag+=10}],['Cooled Barrel','25% faster bloom recovery',w=>{w.rec*=1.25}],['Lighter Frame','+3% move speed',w=>{w.mob*=1.03}]],
- longshot:[['Steady Scope','focuses 20% faster',w=>{w.focus=(w.focus||9)*1.2}],['Extra Mag','+1 round',w=>{w.mag+=1}],['Smooth Bolt','8% faster fire rate',w=>{w.rpm=+(w.rpm*1.08).toFixed(1)}],['Stabilizer','15% less movement spread',w=>{w.move*=.85}]],
- magpie:[['Match Grip','20% less bloom',w=>{w.bloom*=.8}],['Speed Loader','20% faster reload',w=>{w.rel*=.8}],['Long Barrel','+0.5 tiles range',w=>{w.range+=.5}],['Hair Trigger','8% faster fire rate',w=>{w.rpm=Math.round(w.rpm*1.08)}]]};
+ longshot:[['Steady Scope','focuses 20% faster',w=>{w.ft*=.8}],['Extra Mag','+1 round',w=>{w.mag+=1}],['Smooth Bolt','8% faster fire rate',w=>{w.rpm=+(w.rpm*1.08).toFixed(1)}],['Featherweight Stock','25% faster movement while focusing',w=>{w.fs*=1.25}]],
+ magpie:[['Quick Focus','focuses 20% faster',w=>{w.ft*=.8}],['Speed Loader','20% faster reload',w=>{w.rel*=.8}],['Long Barrel','+0.5 tiles range',w=>{w.range+=.5}],['Light Frame','20% faster movement while focusing',w=>{w.fs*=1.2}]]};
 // operator upgrades: one gadget upgrade and one subtle passive each
 const OPCOST={g:2500,p:3000};
 const OPUP={hex:{g:['Cluster Frag','The frag bursts into 5 bomblets that scatter and explode for 15 damage each'],p:['Rig Wrecker','All your damage to Rigs is 15% higher while you\'re on foot (not while piloting a Rig)']},
@@ -528,7 +528,7 @@ const TEAMC=[0x3d8bff,0xff4a3a],MEC=0x7dff5a;
 function buildOperator(op,ringC){
  const g=new THREE.Group(),mats=[];const M=c=>{const m=toon(c);mats.push(m);return m};
  const q=(p,geo,mat,x,y,z,sx,sy,sz,t)=>part(p,geo,mat,x,y,z,sx,sy,sz,t===0?0:.026);
- const c1=M(op.c1),c2=M(op.c2),dk=M(0x26252b),gm=M(0x3a3d44),hel=M(0x5d626b),acc=M(0xe8862a),skin=M(op.skin||0xe8b48a),wht=M(0xf2f2f2),vis=basic(op.visor);mats.push(vis);
+ const c1=M(op.c1),c2=M(op.c2),dk=M(0x26252b),gm=M(0x3a3d44),hel=M(op.helm||0x5d626b),acc=M(0xe8862a),skin=M(op.skin||0xe8b48a),wht=M(0xf2f2f2),vis=basic(op.visor);mats.push(vis);
  const body=new THREE.Group();g.add(body);
  // legs: suit colour, chunky boots, knee pads with orange insert, thigh pouch
  const HIP=.44;
@@ -558,6 +558,7 @@ function buildOperator(op,ringC){
  q(head,SPH,hel,0,.02,0,.54,.46,.52);q(head,BOX,acc,0,.24,-.03,.06,.07,.28);
  [-1,1].forEach(sd=>{q(head,CYL,dk,sd*.27,0,0,.14,.07,.14).rotation.z=Math.PI/2});
  if(op.mask){q(head,BOX,dk,0,-.13,.15,.28,.16,.16);[-1,1].forEach(sd=>q(head,CYL,gm,sd*.11,-.17,.22,.08,.09,.08).rotation.x=Math.PI/2)}
+ else if(op.helm){q(head,SPH,hel,0,-.09,.04,.46,.36,.44);q(head,BOX,dk,0,-.235,.14,.2,.06,.16)} // sealed helmet: no face showing
  else{q(head,SPH,skin,0,-.13,.08,.34,.24,.3);q(head,BOX,dk,0,-.19,.225,.1,.02,.01,0)}
  const vz=.255;
  if(op.vshape==='band')q(head,BOX,vis,0,0,vz,.36,.07,.04,0);
@@ -565,7 +566,7 @@ function buildOperator(op,ringC){
  else if(op.vshape==='full'){q(head,BOX,dk,0,.002,vz-.02,.44,.18,.05,.02);q(head,BOX,vis,0,.006,vz+.004,.37,.125,.03,0);[-1,1].forEach(sd=>{const w=q(head,BOX,vis,sd*.205,.006,vz-.075,.03,.125,.15,0);w.rotation.y=sd*.55})}
  else if(op.vshape==='mono'){q(head,BOX,dk,0,0,vz-.01,.34,.1,.04,0);q(head,CYL,dk,0,.005,vz+.005,.2,.05,.2,0).rotation.x=Math.PI/2;q(head,CYL,vis,0,.005,vz+.03,.14,.03,.14,0).rotation.x=Math.PI/2}
  else if(op.vshape==='bars'){q(head,BOX,dk,0,.005,vz-.015,.36,.2,.05,.02);[-.045,.055].forEach(y=>q(head,BOX,vis,0,y,vz+.012,.29,.055,.03,0))}
- else if(op.vshape==='slash'){q(head,BOX,dk,0,.005,vz-.015,.4,.2,.05,.02);q(head,BOX,vis,0,.005,vz+.012,.36,.07,.03,0).rotation.z=.32}
+ else if(op.vshape==='vee'){[-1,1].forEach(sd=>{q(head,BOX,dk,sd*.105,.005,vz-.005,.28,.15,.05,.02).rotation.z=sd*.55;q(head,BOX,vis,sd*.105,.005,vz+.022,.25,.085,.03,0).rotation.z=sd*.55})}
  else{q(head,BOX,dk,0,-.01,vz-.01,.34,.13,.04,0);[-1,1].forEach(sd=>{const v=q(head,BOX,vis,sd*.075,.015,vz+.01,.15,.045,.02,0);v.rotation.z=sd*-.3});q(head,BOX,vis,0,-.035,vz+.012,.045,.1,.02,0)}
  const blob=new THREE.Mesh(DISC,basic(0x000000,{transparent:true,opacity:.28,depthWrite:false}));blob.scale.setScalar(.45);blob.position.y=.015;g.add(blob);
  const ring=new THREE.Mesh(RING,basic(ringC,{transparent:true,opacity:.85,depthWrite:false}));ring.scale.setScalar(.48);ring.position.y=.03;g.add(ring);
@@ -739,15 +740,18 @@ const BP=[];for(let i=0;i<220;i++){const m=new THREE.Group();m.visible=false;sce
  const tr=new THREE.Mesh(TRAILG,basic(0xffb21e,{map:TRAILTEX,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.add(tr);
  const f=new THREE.Mesh(BOX,basic(0xff8a2a));m.add(f);BP.push({m,k,tr,f,on:false})}
 let bpI=0;
-function spread(u,w){return u.fest>0&&w.slug?w.base:w.base+w.move*u.moveF+u.bloom}
-const focused=(u,w)=>spread(u,w)<=w.base*1.2+.1;
-function shoot(u){const w=curW(u),sp=spread(u,w),a0=u.aimA,R=!!u.rig,crit=!!w.crit&&!w.melee&&focused(u,w);
+// Focus weapons (w.ft): holding the aim slows you and tightens the cone over w.ft seconds, moving or not; a full (gold) cone gets the damage bonus
+const focOf=(u,w)=>u.focW===w.id?u.foc||0:0,SNAP=1.4; // SNAP: a tap fires from a cone this much wider, spread evenly, never focused
+function spread(u,w){return u.fest>0&&w.slug?w.base:w.ft?w.base+w.move*(1-focOf(u,w))+u.bloom:w.base+w.move*u.moveF+u.bloom}
+const focused=(u,w)=>!!w.ft&&((u.fest>0&&!!w.slug)||focOf(u,w)>=1);
+function focusing(u,w){return !!w.ft&&!(u.fest>0&&w.slug)&&(u.isP?u.hold||u.brkAim:!!u.focHold)&&(u.brkAim||(u.rel<=0&&u.mag>0))&&!u.calling&&!u.ejecting&&u.dashT<=0&&!(u.stunT>0)&&!grapBusy(u)}
+function shoot(u){const w=curW(u),sp=spread(u,w)*(u.snap?SNAP:1),jit=()=>u.snap?Math.random()*2-1:Math.random()+Math.random()-1,a0=u.aimA,R=!!u.rig,crit=!!w.crit&&!w.melee&&!(u.snap&&!(u.fest>0))&&focused(u,w);u.foc=0;u.snapS=!!u.snap;
  if(w.melee){sweep(u,w,a0);u.fireCd=Math.max(u.fireCd,0)+60/w.rpm;u.lastShot=now;u.face=a0;u.kick=1;u.swingDir=-(u.swingDir||1);return}
- if(w.lob){const d=clamp(u.aimD||w.range,2,w.range),a=a0+(Math.random()+Math.random()-1)*sp*D2R,dd=d*(1+(Math.random()-.5)*sp*.03),tx=u.x+Math.sin(a)*dd,tz=u.z+Math.cos(a)*dd;
+ if(w.lob){const d=clamp(u.aimD||w.range,2,w.range),a=a0+jit()*sp*D2R,dd=d*(1+(Math.random()-.5)*sp*.03),tx=u.x+Math.sin(a)*dd,tz=u.z+Math.cos(a)*dd;
   const m=new THREE.Mesh(SPH,toon(0x3a3d44));m.scale.setScalar(.26);const mm=new THREE.Group();mm.add(m);world.add(mm);const v=new THREE.Vector3(0,.8,.3);u.rig.R.podR.localToWorld(v);
   TH.push({k:'rocket',m:mm,u,x0:v.x,z0:v.z,y0:v.y,x1:tx,z1:tz,t:0,dur:.5+d*.06,h:2.4,dmg:w.dmg,r:w.splash});puff(v.x,v.y,v.z,0xaaaaaa,5,1.5,.25,.4,1)}
- else if(w.disc)throwDisc(u,w,a0+(Math.random()+Math.random()-1)*sp*D2R);
- else for(let i=0;i<w.pel;i++){let off;if(w.pel>1)off=(-1+2*i/(w.pel-1))*sp*.92+rand(-.12,.12)*sp;else off=(Math.random()+Math.random()-1)*sp;
+ else if(w.disc)throwDisc(u,w,a0+jit()*sp*D2R);
+ else for(let i=0;i<w.pel;i++){let off;if(w.pel>1)off=(-1+2*i/(w.pel-1))*sp*.92+rand(-.12,.12)*sp;else off=jit()*sp;
   let a=a0+off*D2R,dx=Math.sin(a),dz=Math.cos(a);const b=BP[bpI=(bpI+1)%BP.length];const ox=R?1.1:.45;
   let sx=u.x+dx*ox+(R?Math.cos(a0)*.88:0),sz=u.z+dz*ox-(R?Math.sin(a0)*.88:0),rng=w.range;
   if(R){const tx=u.x+dx*w.range,tz=u.z+dz*w.range,ex=tx-sx,ez=tz-sz,el=Math.hypot(ex,ez)||1;dx=ex/el;dz=ez/el;rng=el;a=Math.atan2(dx,dz)}
@@ -1085,7 +1089,7 @@ function updLance(u,dt){const L=u.lance;if(u.dead||u.rig||u.calling>0){world.rem
  flash(ex,.7,ez,0x7ff6ff,1,.2);puff(ex,.7,ez,0x7ff6ff,12,4,.15,.4);flash(u.x+dx*.6,.8,u.z+dz*.6,0xffffff,.7,.1);shake=Math.max(shake,.3*volAt(u.x,u.z)+(u.isP?.1:0));sfx('boom',u.isP?1:volAt(u.x,u.z))}
 const LFX=[];function updLFX(dt){for(let i=LFX.length-1;i>=0;i--){const f=LFX[i];f.t-=dt;f.m.material.opacity=Math.max(0,f.t*3);f.m.scale.x*=.92;f.m.scale.y*=.92;if(f.t<=0){world.remove(f.m);LFX.splice(i,1)}}}
 function botBreaker(u,t,d){const id=BRK[u.bw||0].id;if(id==='hammer'){if(t.rig&&d<13)fireBuster(u,null);return}if(d>12.5||!los(u.x,u.z,t.x,t.z))return;
- const ld=id==='deadeye'?d/BRKW.spd:0,a=Math.atan2(t.x+t.vx*ld-u.x,t.z+t.vz*ld-u.z);if(id==='lance'){if(t.rig||Math.random()<.35)startLance(u,a,t)}else if(u.moveF<.45||t.rig)fireDeadeye(u,a)}
+ const ld=id==='deadeye'?d/BRKW.spd:0,a=Math.atan2(t.x+t.vx*ld-u.x,t.z+t.vz*ld-u.z);if(id==='lance'){if(t.rig||Math.random()<.35)startLance(u,a,t)}else if(u.moveF<.45||t.rig){u.focW='deadeye';u.foc=u.moveF<.45&&Math.random()<.5?1:0;fireDeadeye(u,a)}}
 function busterBoom(g,hit){const D={rig:250,op:75,splash:30};
  if(hit){if(hit.alive!==undefined)hurtTarget(hit,D.rig,g.u,'buster','#ffb347');else hurtUnit(hit,hit.rig?D.rig:D.op,g.u,'buster','#ffb347')}
  for(const v of U)if(v!==hit&&!v.dead&&v.team!==g.u.team&&Math.hypot(v.x-g.x,v.z-g.z)<1.1+(v.bld?v.bld.r:v.rig?.9:.4))hurtUnit(v,D.splash,g.u,'buster','#ffb347');
@@ -1273,14 +1277,15 @@ function updUnit(u,dt){if(u.bld){updBld(u,dt);return}
  // tactical reload: a partly used magazine refills on its own after 1.5 s without shooting or taking damage
  if(u.rel<=0&&!u.brkAim&&u.mag>0&&u.mag<pw.mag&&now-u.lastShot>1.5&&now-u.lastDmg>1.5&&!u.hold&&!u.pend&&!u.aiming&&!u.burst&&!u.calling&&!u.ejecting)startReload(u);
  let sp=0;
+ {const fz=focusing(u,w);if(fz){if(u.focW!==w.id){u.focW=w.id;u.foc=0}const f0=u.foc||0;u.foc=Math.min(1,f0+dt/w.ft);if(u.isP&&f0<1&&u.foc>=1)sfx('hit',.6)}else if(!u.pend||u.dashT>0)u.foc=0;u.focS=(u.focS||0)+((fz?1:0)-(u.focS||0))*Math.min(1,dt*14)}
  if(u.grap&&(u.rig||u.calling>0))endGrap(u);if(u.grap)updGrap(u,dt);
  if(u.calling>0){u.calling=Math.max(0,u.calling-dt)}
  else if(grapBusy(u)){sp=1.6}
  else if(u.charge>0){updCharge(u,dt);sp=1}
  else if(u.dashT>0){const s=u.dashLen/(u.dashDur||.12)*dt;moveBy(u,u.ddx*s,u.ddz*s,u.rig?.75:.4);u.dashT-=dt;sp=1.6;if(u.dashT<=0&&u.shockPend){u.shockPend=false;shockwave(u)}if(u.visible&&Math.random()<.8)puff(u.x,.35,u.z,u.rig?0xb0a080:0x6ff8ff,1,1,.14,.25)}
- else if(!u.ejecting){const base=(u.rig?RT(u).speed*(u.parry?.5:1):3.3*curW(u).mob*(u.stim>0?1.4:1))*(u.slowT>0?.6:1)*(u.lance?.5:1);{const mm=Math.hypot(u.mx,u.mz);if(mm>1){u.mx/=mm;u.mz/=mm}}if(u.mx||u.mz){moveBy(u,u.mx*base*dt,u.mz*base*dt,u.rig?.75:.4);sp=Math.min(1,Math.hypot(u.mx,u.mz));u.phase+=dt*(u.rig?7:12)*sp;if(!aimingNow(u))u.face=angLerp(u.face,Math.atan2(u.mx,u.mz),Math.min(1,dt*14))}}
+ else if(!u.ejecting){const base=(u.rig?RT(u).speed*(u.parry?.5:1):3.3*curW(u).mob*(u.stim>0?1.4:1))*(u.slowT>0?.6:1)*(u.lance?.5:1)*(w.ft?1-(1-w.fs)*u.focS:1);{const mm=Math.hypot(u.mx,u.mz);if(mm>1){u.mx/=mm;u.mz/=mm}}if(u.mx||u.mz){moveBy(u,u.mx*base*dt,u.mz*base*dt,u.rig?.75:.4);sp=Math.min(1,Math.hypot(u.mx,u.mz));u.phase+=dt*(u.rig?7:12)*sp;if(!aimingNow(u))u.face=angLerp(u.face,Math.atan2(u.mx,u.mz),Math.min(1,dt*14))}}
  const moved=Math.hypot(u.x-px,u.z-pz);u.vx=dt>0?(u.x-px)/dt:0;u.vz=dt>0?(u.z-pz)/dt:0;
- u.speed=sp;if(!isFinite(u.moveF))u.moveF=0;if(!isFinite(u.face))u.face=0;if(!isFinite(u.aimA))u.aimA=u.face;{const tg=Math.min(1.6,sp>0?Math.max(sp*.4,moved/dt/3.3):0);u.moveF+=(tg-u.moveF)*Math.min(1,dt*(tg<u.moveF?(w.focus||9):9))}
+ u.speed=sp;if(!isFinite(u.moveF))u.moveF=0;if(!isFinite(u.face))u.face=0;if(!isFinite(u.aimA))u.aimA=u.face;{const tg=Math.min(1.6,sp>0?Math.max(sp*.4,moved/dt/3.3):0);u.moveF+=(tg-u.moveF)*Math.min(1,dt*9)}
  if(now-u.lastShot>.12)u.bloom=Math.max(0,u.bloom-w.rec*dt);
  if(u.aiming)u.lastAim=now;
  if(aimingNow(u))u.face=angLerp(u.face,u.aimA,Math.min(1,dt*20));
@@ -1291,7 +1296,7 @@ function updUnit(u,dt){if(u.bld){updBld(u,dt);return}
   if(u.mag<=0)startReload(u);
   else if(w.auto&&u.hold)shoot(u);
   else if(u.pend){u.pend=false;shoot(u)}
-  else if(u.burst>0){u.burst--;shoot(u)}}
+  else if(u.burst>0){u.burst--;u.snap=true;shoot(u);u.snap=false}}
  if(u.rel>0)u.pend=false;
  u.kick=Math.max(0,u.kick-dt*12);u.hop=Math.max(0,u.hop-dt);
  u.hidden=!u.rig&&!u.flag&&(cellAt(u.x,u.z)===4||u.cloak>0);
@@ -1325,7 +1330,7 @@ function navTo(u,gx,gz,A){A=A||u.ai;
  if(!A.path||now>A.pathT||Math.hypot((A.gx||0)-gx,(A.gz||0)-gz)>1.5){A.path=(u.rig&&findPath(u.x,u.z,gx,gz,true))||findPath(u.x,u.z,gx,gz)||[];A.pathT=now+(u.gr?rand(1.5,2.5):rand(.5,.8));A.gx=gx;A.gz=gz;A.pi=0}
  while(A.pi<A.path.length&&Math.hypot(A.path[A.pi][0]-u.x,A.path[A.pi][1]-u.z)<.4)A.pi++;
  const p=A.pi<A.path.length?A.path[A.pi]:[gx,gz];const dx=p[0]-u.x,dz=p[1]-u.z,d=Math.hypot(dx,dz);return d>.25?[dx/d,dz/d]:[0,0]}
-function aiUpdate(u,dt){const A=u.ai;if(u.dead)return;u.hold=false;u.aiming=false;
+function aiUpdate(u,dt){const A=u.ai;if(u.dead)return;u.hold=false;u.aiming=false;u.focHold=false;
  A.t-=dt;if(A.t<=0){A.t=rand(.15,.25);let best=null,bd=1e9;
   for(const e of U){if(e.team===u.team||e.dead)continue;const d=Math.hypot(e.x-u.x,e.z-u.z);if(e.bld&&((e.bld.core&&!coreOpen(e.team))||!bldPush(e,u)))continue;const off=mode==='skm'&&A.lane!==undefined&&Math.abs(e.x-SKM_LX[A.lane])>7&&!e.bld;const ed=d-(e.flag?5:0)+(e.gr?3:0)+(off?4:0);if(d<(off?9:14)&&seenBy(e,u.team)&&los(u.x,u.z,e.x,e.z)&&ed<bd){bd=ed;best=e}}
   if(best!==A.tgt){A.tgt=best;A.react=rand(.5,.85)}if(best){A.lx=best.x;A.lz=best.z;A.seen=now}}
@@ -1337,8 +1342,8 @@ function aiUpdate(u,dt){const A=u.ai;if(u.dead)return;u.hold=false;u.aiming=fals
   const lead=w.spd>0?d/w.spd*A.lead:0,want=Math.atan2(t.x+t.vx*lead-u.x,t.z+t.vz*lead-u.z)+A.err;
   u.aimA=angLerp(u.aimA,want,Math.min(1,dt*4.5));u.aiming=true;u.aimD=d;A.react-=dt;
   A.fT=(A.fT||0)-dt;if(A.fT<=0){A.fOn=!A.fOn;A.fT=A.fOn?rand(1,2):rand(.5,1)}
-  const inR=d<=w.range*.97,sniperish=w.id==='longshot'||w.id==='magpie';
-  if(inR&&A.react<=0&&A.fOn){if(w.auto)u.hold=true;else if(u.fireCd<=0&&(!sniperish||u.moveF<.35||d<4))u.pend=true}
+  const inR=d<=w.range*.97,sniperish=w.id==='longshot'||w.id==='magpie';if(w.ft&&A.fq===undefined)A.fq=Math.random()<.6?1:rand(.4,.9);u.focHold=!!w.ft&&inR&&!low&&A.react<=0;
+  if(inR&&A.react<=0&&A.fOn){if(w.auto)u.hold=true;else if(u.fireCd<=0&&(!w.ft||u.fest>0||low||focOf(u,w)>=(d<3?Math.min(.5,A.fq):A.fq))){u.pend=true;A.fq=undefined}}
   if(low){[mx,mz]=navTo(u,home[0],home[1])}
   else if(!inR&&!(HPZ.on&&hpDist(u)>HPZ.R-.6)){[mx,mz]=navTo(u,t.x,t.z)}
   else if(HPZ.on&&hpDist(u)>HPZ.R-.6&&(d>3.5||u.rig)){const [zx,zz]=hpZone();[mx,mz]=navTo(u,zx+(A.zox||0),zz+(A.zoz||0))}
@@ -1385,9 +1390,11 @@ function knob(el,dx,dy,R){el.firstElementChild.style.transform='translate('+dx*R
 let panelOpen=false;
 const ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),mv2=new THREE.Vector2(),hitV=new THREE.Vector3();
 function screenToGround(cx,cy){mv2.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(mv2,camera);return ray.ray.intersectPlane(plane,hitV)}
-function nearestFoe(u,range){let best=null,bd=range;for(const e of U){if(e.team===u.team||e.dead||!seenBy(e,u.team))continue;const d=Math.hypot(e.x-u.x,e.z-u.z);if(d<bd){bd=d;best=e}}
- for(const t of T){if(!t.alive)continue;const d=Math.hypot(t.x-u.x,t.z-u.z)-t.r;if(d<bd){bd=d;best=t}}return best}
-function autoAimA(range){const t=nearestFoe(P,range+.5);return t?Math.atan2(t.x-P.x,t.z-P.z):P.face}
+function nearestFoe(u,range,sight){let best=null,bd=range;for(const e of U){if(e.team===u.team||e.dead||!seenBy(e,u.team))continue;const d=Math.hypot(e.x-u.x,e.z-u.z);if(d<bd&&(!sight||los(u.x,u.z,e.x,e.z))){bd=d;best=e}}
+ for(const t of T){if(!t.alive)continue;const d=Math.hypot(t.x-u.x,t.z-u.z)-t.r;if(d<bd&&(!sight||los(u.x,u.z,t.x,t.z))){bd=d;best=t}}return best}
+// tap to fire: a quick shot at the nearest enemy you have a clear line to (mortars can tap over walls)
+function tapFire(){const w=curW(P);if(P.burst>0||P.pend||P.fireCd>.15||P.dashT>0||P.calling||P.ejecting||P.stunT>0||(P.rel>0&&P.mag<=0))return;const t=nearestFoe(P,w.range+.5,!w.lob);
+ P.aimA=t?Math.atan2(t.x-P.x,t.z-P.z):P.face;P.aimD=t?Math.hypot(t.x-P.x,t.z-P.z):w.range;P.lastAim=now;P.burst=w.auto?(P.rig?2:3):1}
 function gadgetAuto(){if(P.rig){eject(P,false);return}const gg=OPS[P.op].gadget,t=nearestFoe(P,gg==='hook'?HOOKR:gg==='mines'?9:7.5);if(t&&gg==='mines'){const d=Math.hypot(t.x-P.x,t.z-P.z)||1,k=Math.min(6,d*.6)/d;useGadget(P,P.x+(t.x-P.x)*k,P.z+(t.z-P.z)*k)}else if(t)useGadget(P,t.x,t.z);else useGadget(P,P.x+Math.sin(P.face)*5,P.z+Math.cos(P.face)*5)}
 function rigBtnAuto(){if(P.rig){const t=nearestFoe(P,9);if(t)rigSalvo(P,t.x,t.z);else rigSalvo(P,P.x+Math.sin(P.face)*6,P.z+Math.cos(P.face)*6)}else callRig(P)}
 const ctl=()=>running&&!panelOpen&&P&&!P.dead;
@@ -1410,8 +1417,8 @@ function brkKnob(dx,dy,on){const k=$('#bBus .kn');if(!k)return;k.style.display=o
 function endTouch(e){if(e.pointerType==='mouse'){if(mouse.down){mouse.down=false;if(P&&!curW(P).auto&&ctl())P.pend=true}return}
  const tt=touches[e.pointerId];if(!tt)return;delete touches[e.pointerId];
  if(tt.k==='mv'||tt.k==='at')stickHome(stickEl[tt.k]);if(tt.k==='bus'){brkKnob(0,0,false);P&&(P.brkAim=false)}if(tt.done||!ctl())return;const m=Math.hypot(tt.dx,tt.dy);
- if(tt.k==='at'){if(!tt.drag&&now-tt.t<.3){P.aimA=autoAimA(curW(P).range);{const nt=nearestFoe(P,curW(P).range+.5);P.aimD=nt?Math.hypot(nt.x-P.x,nt.z-P.z):curW(P).range}P.lastAim=now;P.burst=curW(P).auto?(P.rig?2:4):1}else if(tt.drag&&!curW(P).auto&&m>.18)P.pend=true}
- if(tt.k==='bus'){if(BRK[P.bw].id!=='lance')act('breaker',tt.drag&&m>.18?Math.atan2(tt.dx,tt.dy):null);return}
+ if(tt.k==='at'){if(!tt.drag&&now-tt.t<.3)tapFire();else if(tt.drag&&!curW(P).auto&&m>.18)P.pend=true}
+ if(tt.k==='bus'){if(BRK[P.bw].id==='deadeye'&&tt.drag&&m<=.18)return;if(BRK[P.bw].id!=='lance')act('breaker',tt.drag&&m>.18?Math.atan2(tt.dx,tt.dy):null);return}
  if(tt.k==='gad'||tt.k==='rig'){const R=tt.k==='gad'?gadR(OPS[P.op].gadget):(P.rig?RT(P).sup.range:9);if(!tt.drag){tt.k==='gad'?act('gadAuto'):act('rigAuto')}else if(m>.18){const x=P.x+tt.dx*R,z=P.z+tt.dy*R;if(tt.k==='gad')act('gadget',x,z);else if(P.rig)act('salvo',x,z)}}}
 addEventListener('pointerup',endTouch);addEventListener('pointercancel',endTouch);
 addEventListener('contextmenu',e=>e.preventDefault());
@@ -1427,15 +1434,17 @@ addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 // gentle aim assist for touch: an enemy within ~6 degrees of the stick pulls the aim 60% of the way onto it
 function aimAssist(u,a){const w=curW(u);if(w.lob||w.melee)return a;let b=null,bd=.11;for(const e of U){if(e.team===u.team||e.dead||e.calling>0||e.bld)continue;const d=Math.hypot(e.x-u.x,e.z-u.z);if(d>w.range+.6||!seenBy(e,u.team))continue;const da=Math.abs(angDiff(Math.atan2(e.x-u.x,e.z-u.z),a));if(da<bd){bd=da;b=e}}
  return b?angLerp(a,Math.atan2(b.x-u.x,b.z-u.z),.6):a}
+// single-shot weapons: dragging the stick back to the middle cancels the shot
+const aimHeld=t=>t.drag&&(curW(P).auto||Math.hypot(t.dx,t.dy)>.18);
 function readInput(){let mx=0,mz=0;if(keys.a||keys.arrowleft)mx--;if(keys.d||keys.arrowright)mx++;if(keys.w||keys.arrowup)mz--;if(keys.s||keys.arrowdown)mz++;
  inp.aim=false;inp.gAim=null;
- for(const id in touches){const t=touches[id];if(t.k==='mv'){mx=t.dx;mz=t.dy}else if(t.k==='at'&&t.drag){inp.aim=true;inp.ax=t.dx;inp.az=t.dy}else if((t.k==='gad'||t.k==='rig'||t.k==='bus')&&t.drag&&!t.done)inp.gAim=t}
+ for(const id in touches){const t=touches[id];if(t.k==='mv'){mx=t.dx;mz=t.dy}else if(t.k==='at'&&aimHeld(t)){inp.aim=true;inp.ax=t.dx;inp.az=t.dy}else if((t.k==='gad'||t.k==='rig'||t.k==='bus')&&t.drag&&!t.done)inp.gAim=t}
  const m=Math.hypot(mx,mz);if(m>1){mx/=m;mz/=m}{const m2=Math.hypot(mx,mz);if(m2<.12){mx=0;mz=0}else{const f=Math.min(1,(m2-.12)/.78)/m2;mx*=f;mz*=f}}
  inp.mouseAim=false;if(!inp.aim&&mouse.on&&now-mouse.t<4){const g=screenToGround(mouse.cx,mouse.cy);if(g){inp.ax=g.x-P.x;inp.az=g.z-P.z;inp.mouseAim=true;inp.aim=true}}
  if(!ctl()){P.mx=P.mz=0;P.hold=false;P.aiming=false;return}
  P.mx=mx;P.mz=mz;P.aiming=inp.aim;if(inp.aim){P.aimA=Math.atan2(inp.ax,inp.az);const m=Math.hypot(inp.ax,inp.az);P.aimD=inp.mouseAim?m:Math.max(.3,m)*curW(P).range;if(!inp.mouseAim)P.aimA=aimAssist(P,P.aimA)}
- {const bt=Object.values(touches).find(t=>t.k==='bus'&&!t.done);P.brkAim=false;if(bt&&!P.rig){const a=bt.drag?Math.atan2(bt.dx,bt.dy):null;if(P.lance){if(a!=null){P.lance.a=a;P.lance.tgt=null}}else if(P.buster&&BRK[P.bw].id==='deadeye'){P.brkAim=true;P.aiming=true;if(a!=null){P.aimA=a;P.aimD=BRKW.range}}}}
- const touchAim=Object.values(touches).some(t=>t.k==='at'&&t.drag);P.hold=touchAim||mouse.down}
+ {P.brkAim=false;const bt=Object.values(touches).find(t=>t.k==='bus'&&!t.done);if(bt&&!P.rig){const a=bt.drag?Math.atan2(bt.dx,bt.dy):null;if(P.lance){if(a!=null){P.lance.a=a;P.lance.tgt=null}}else if(P.buster&&BRK[P.bw].id==='deadeye'&&bt.drag&&Math.hypot(bt.dx,bt.dy)>.18){P.brkAim=true;P.aiming=true;if(a!=null){P.aimA=a;P.aimD=BRKW.range}}}}
+ const touchAim=Object.values(touches).some(t=>t.k==='at'&&aimHeld(t));P.hold=touchAim||mouse.down}
 
 /* ================= aim visuals ================= */
 const CN=28,coneGeo=new THREE.BufferGeometry(),cpos=new Float32Array((CN+2)*3);coneGeo.setAttribute('position',new THREE.BufferAttribute(cpos,3));
@@ -1468,7 +1477,7 @@ const tgtRing=new THREE.Mesh(RING,basic(0xffffff,{transparent:true,opacity:.85,d
 function updAimViz(){band.visible=false;showIncoming();const sg=running&&P&&!P.dead&&P.rig&&RT(P).sup.id==='salvo'&&inp.gAim&&inp.gAim.k==='rig'&&!P.calling?inp.gAim:null;if(P&&!sg)P.sweep=null;showOwn(P&&markLive(P)?liveMarks(P):[]);
  if(running&&P&&P.parry&&!P.dead){const a=inp.aim?Math.atan2(inp.ax,inp.az):P.aimA;setCone(P.x,P.z,a,40*D2R,7,0x7ff6ff,.22);coneM.visible=edge.visible=band.visible=true;rangeRing.visible=tgtDisc.visible=tgtRing.visible=false;return}const show=running&&P&&!P.dead&&!P.calling&&!panelOpen&&(inp.aim||P.brkAim||now-P.lastShot<.3);coneM.visible=edge.visible=band.visible=!!show;
  if(show&&curW(P).lob)coneM.visible=edge.visible=band.visible=false;
- if(show&&!curW(P).lob){const w=curW(P),half=spread(P,w)*D2R,a=P.brkAim?P.aimA:inp.aim?Math.atan2(inp.ax,inp.az):P.aimA,fc=w.crit&&focused(P,w);setCone(P.x,P.z,a,Math.max(half,.004),w.range,P.rel>0&&!P.brkAim?0xff6a5a:fc?0xffd24a:0xffffff,P.rel>0&&!P.brkAim?.12:fc?.3:.2)}
+ if(show&&!curW(P).lob){const w=curW(P),half=spread(P,w)*(P.snapS&&!P.hold&&now-P.lastShot<.3?SNAP:1)*D2R,a=P.brkAim?P.aimA:inp.aim?Math.atan2(inp.ax,inp.az):P.aimA,fc=w.crit&&focused(P,w);setCone(P.x,P.z,a,Math.max(half,.004),w.range,P.rel>0&&!P.brkAim?0xff6a5a:fc?0xffd24a:0xffffff,P.rel>0&&!P.brkAim?.12:fc?.3:.2)}
  if(running&&P&&P.lance){setCone(P.x,P.z,P.lance.a,.02,lanceEnd(P,P.lance.a)[2],0x7ff6ff,.25);coneM.visible=edge.visible=band.visible=true}
  const g=running&&P&&!P.dead?inp.gAim:null;rangeRing.visible=tgtDisc.visible=tgtRing.visible=!!g;
  if(g&&g.k==='bus'&&BRK[P.bw].id!=='hammer'){rangeRing.visible=true;rangeRing.scale.setScalar(13);rangeRing.position.set(P.x,.05,P.z);tgtDisc.visible=tgtRing.visible=false}
@@ -1686,7 +1695,7 @@ function renderSheet(){const k=sheetKind,B=$('#shB');if(!k)return;let h='';
  else if(k==='weapons'&&wTab==='b'){$('#shT').textContent='Weapons';h=wTabs()+'<p style="font-family:system-ui">Your Breaker weapon is what a Breaker Ammo box loads. Each box gives its shots once.</p><div class="sgrid">'+BRK.map((b,i)=>'<div class="scard'+(i===LO.bw?' sel':'')+'"><h3 class="o">'+b.name+'</h3><p>'+b.cls+' · '+b.shots+' shot'+(b.shots>1?'s':'')+' per box</p><p>'+b.desc+'</p>'+(i===LO.bw?'<button class="sbtn own" disabled>Equipped</button>':'<button class="sbtn" data-act="selbw" data-i="'+i+'">Equip</button>')+'</div>').join('')+'</div>'}
  else if(k==='weapons'){$('#shT').textContent='Weapons';h=wTabs()+coinLine+'<div class="sgrid">'+WEAPONS.map((w0,i)=>{const n=upLv(w0.id),w=wstat(w0,n),l=mLevel(w0.id),x=mastery[w0.id]||0,nx=MT[l]||null,pr=nx?((x-MT[l-1])/(nx-MT[l-1])*100):100,dps=Math.round(w.dmg*w.pel*w.rpm/60);
    const ups=WUP[w0.id].map((u,j)=>j<n?'<div class="up own"><b>'+u[0]+'</b><span>'+u[1]+'</span></div>':j===n?'<button class="up next" data-act="buyw" data-id="'+w0.id+'"><b>'+u[0]+'</b><span>'+u[1]+'</span><span style="color:#ffd24a">'+UPCOST[j].toLocaleString()+' coins</span></button>':'<div class="up"><b>'+u[0]+'</b><span>'+u[1]+'</span><span>'+UPCOST[j].toLocaleString()+'</span></div>').join('');
-   return '<div class="scard'+(i===LO.w?' sel':'')+'"><h3 class="o">'+w.name+'</h3><p>'+w.cls+' · '+(w.pel>1?w.pel+'×':'')+w.dmg+' dmg · '+w.rpm+' RPM · '+w.mag+' rounds · '+(+w.range.toFixed(1))+' tiles · '+dps+' DPS</p>'+(i===LO.w?'<button class="sbtn own" disabled>Equipped</button>':'<button class="sbtn" data-act="selw" data-i="'+i+'">Equip</button>')+
+   return '<div class="scard'+(i===LO.w?' sel':'')+'"><h3 class="o">'+w.name+'</h3><p>'+w.cls+' · '+(w.pel>1?w.pel+'×':'')+w.dmg+' dmg · '+w.rpm+' RPM · '+w.mag+' rounds · '+(w.ft?'focus '+(+w.ft.toFixed(2))+' s · ':'')+(+w.range.toFixed(1))+' tiles · '+dps+' DPS</p>'+(i===LO.w?'<button class="sbtn own" disabled>Equipped</button>':'<button class="sbtn" data-act="selw" data-i="'+i+'">Equip</button>')+
    '<div class="ups">'+ups+'</div><div class="mx">Mastery '+l+'/5 · '+MPERK[l-1]+(nx?' · next: '+MPERK[l]+' at '+nx.toLocaleString()+' dmg':'')+'<u><i style="width:'+pr+'%"></i></u></div></div>'}).join('')+'</div>'}
  else if(k==='rigs'){$('#shT').textContent='Rigs';const rb=(r,key)=>{const own=PROG.rig[r.id]&&PROG.rig[r.id][key],up=RGUP[r.id][key];return '<div class="scard" style="margin-top:8px;padding:8px"><b style="font-weight:400">'+(key==='c'?'Core: ':'Chassis: ')+up[0]+'</b><p>'+up[1]+'</p>'+(own?'<button class="sbtn own" disabled>Owned</button>':'<button class="sbtn'+(PROG.coins<RGCOST[key]?' dim':'')+'" data-act="buyrig" data-id="'+r.id+'" data-k="'+key+'">Buy · '+RGCOST[key].toLocaleString()+'</button>')+'</div>'};
   h=coinLine+'<div class="sgrid">'+RIG_TYPES.map((r,i)=>'<div class="scard'+(i===LO.rig?' sel':'')+'"><h3 class="o">'+r.name+' · '+r.role+'</h3><p>'+r.desc+'</p><p>'+r.hp+' HP · '+r.speed+' tiles/s · stomp '+r.stomp+'</p><p><b>'+r.w.name+':</b> '+(r.w.pel>1?r.w.pel+'×':'')+r.w.dmg+' dmg, '+r.w.rpm+' RPM, '+r.w.range+' tiles</p><p><b>'+r.sup.name+':</b> '+r.sup.desc+'</p>'+(i===LO.rig?'<button class="sbtn own" disabled>Selected</button>':'<button class="sbtn" data-act="selrig" data-i="'+i+'">Select</button>')+rb(r,'c')+rb(r,'k')+'</div>').join('')+'</div>'}
