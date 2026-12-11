@@ -271,7 +271,7 @@ const BRKSRC=new Set(['buster','lance','deadeye']);
 const WEAPONS=[
  {id:'warden',name:'Warden R-9',cls:'Assault rifle',dmg:12,rpm:600,mag:24,rel:1.6,range:8,base:2.5,move:5,bloom:.55,bloomMax:5,rec:12,spd:29,pel:1,auto:true,mob:1,col:0x6fe0ff,len:.55},
  {id:'wasp',name:'Wasp V-90',cls:'SMG',dmg:7,rpm:1000,mag:30,rel:1.4,range:5,base:4.5,move:2,bloom:.3,bloomMax:5,rec:16,spd:26,pel:1,auto:true,mob:1.08,col:0xffe06a,len:.4},
- {id:'bulldog',name:'Bulldog S-8',cls:'Shotgun',dmg:8,rpm:110,mag:6,rel:2,range:4.5,base:11,move:3,bloom:0,bloomMax:0,rec:10,spd:22,pel:8,auto:false,mob:1,col:0xffa040,len:.5},
+ {id:'bulldog',name:'Bulldog S-8',cls:'Shotgun',dmg:7,rpm:110,mag:6,rel:2,range:3.5,base:11,move:3,bloom:0,bloomMax:0,rec:10,spd:22,pel:8,auto:false,mob:1,col:0xffa040,len:.5},
  {id:'bonfire',name:'Bonfire L-50',cls:'LMG',dmg:10,rpm:540,mag:60,rel:3,range:8.5,base:2.5,move:7,bloom:.22,bloomMax:7,rec:6,spd:31,pel:1,auto:true,mob:.88,col:0xff6a3a,len:.62},
  {id:'longshot',name:'Longshot DMR',cls:'DMR',dmg:50,rpm:100,ft:.9,fs:.55,mag:6,rel:2.2,range:10.5,base:.8,move:9,bloom:0,bloomMax:0,rec:10,spd:46,pel:1,auto:false,mob:.96,col:0xc8a0ff,len:.72,crit:1.4},
  {id:'magpie',name:'Magpie .50',cls:'Revolver',crit:1.5,ft:.6,fs:.7,dmg:30,rpm:200,mag:5,rel:1.8,range:6.5,base:1.5,move:4,bloom:2.5,bloomMax:6,rec:14,spd:36,pel:1,auto:false,mob:1.03,col:0xffffff,len:.3},
@@ -310,7 +310,7 @@ const RIGS={hp:400,drain:5,burst:60,rocket:20,stomp:35,meterPerDmg:1/7,supPerDmg
 const OPS=[
  {id:'hex',name:'Jax',gadget:'frag',gname:'Frag',gdesc:'Frag Grenade: arcing throw over walls, 65 damage in a 2.2-tile blast.',cd:12.25,c1:0x8a2a34,c2:0x33363e,visor:0x4ff4ff,mask:true,vshape:'full'},
  {id:'juno',name:'Juno',gadget:'stim',gname:'Overdrive',gdesc:'Overdrive: +40% move speed for 4 seconds.',cd:17.5,c1:0x1f8a86,c2:0xd9dde2,visor:0xffa23a,skin:0xc98b5e,vshape:'band'},
- {id:'brask',name:'Brask',gadget:'arc',gname:'Arc Knife',gdesc:'Arc Knife: thrown straight, sticks to what it hits, 50 burst damage. Stuns Rigs for 2 s and slows Operators.',cd:12.25,c1:0x6d7440,c2:0x3d3529,visor:0x9dff5a,skin:0xf2c29b,vshape:'lens'},
+ {id:'brask',name:'Brask',gadget:'arc',gname:'Arc Knife',gdesc:'Arc Knife: thrown straight, sticks to what it hits, 50 burst damage. Stuns Rigs for 1.5 s and slows Operators.',cd:12.25,c1:0x6d7440,c2:0x3d3529,visor:0x9dff5a,skin:0xf2c29b,vshape:'lens'},
  {id:'kade',name:'Cable',gadget:'hook',gname:'Grapple',gdesc:'Grapple: fire a hook 7.2 tiles. Hook an enemy to zip in next to them; hook a wall up to 2 tiles thick to vault over it (thicker walls reel you in to them).',cd:14,c1:0x2b3f6b,c2:0xb89a68,visor:0xc46bff,skin:0xa86b45,vshape:'mono'},
  {id:'moss',name:'Moss',gadget:'beacon',gname:'Beacon',gdesc:'Field Beacon: drops a beacon for 6 s. You and teammates on foot within 2.2 tiles start healing 1 s after being hit instead of 3. Enemies can shoot it (50 health).',cd:17.5,c1:0xd6cfb8,c2:0x2f6b4f,visor:0x7dffb0,skin:0x8a5a3c,vshape:'bars'},
  {id:'tess',name:'Tess',gadget:'mines',gname:'Mines',gdesc:'Hidden Mines: throws 3 nearly invisible mines up to 6 tiles. When an enemy comes within 1.5 tiles, a mine flashes red, then explodes half a second later for 30 damage. They last 20 s.',cd:14,c1:0x6b3d78,c2:0xc9c3d6,visor:0xff5ad0,helm:0x6b3d78,vshape:'vee'},
@@ -341,7 +341,7 @@ const WUP={
 const OPCOST={g:2500,p:3000};
 const OPUP={hex:{g:['Cluster Frag','The frag bursts into 5 bomblets that scatter and explode for 15 damage each'],p:['Rig Wrecker','All your damage to Rigs is 15% higher while you\'re on foot (not while piloting a Rig)']},
  juno:{g:['Overclock','Overdrive lasts 5 s instead of 4 and instantly reloads your weapon'],p:['Dexterity','Weapon reloads are 15% faster']},
- brask:{g:['Live Wire','Arc Knife stuns Rigs for 3 s, slows Operators for 3 s, and its burst radius is 25% bigger'],p:['Ghost Exit','Cloaks you for 3 s after ejecting from your Rig']},
+ brask:{g:['Live Wire','Arc Knife stuns Rigs for 2.5 s, slows Operators for 3 s, and its burst radius is 25% bigger'],p:['Ghost Exit','Cloaks you for 3 s after ejecting from your Rig']},
  kade:{g:['Barbed Hook','Hooking an enemy deals 20 damage and slows them for 1.5 s'],p:['Freerunner','Thrust pack recharges 20% faster']},
  moss:{g:['Hardened','Field Beacon has 100 health instead of 50 and lasts 8 s instead of 6'],p:['Quick Recovery','You recover health 20% faster']},
  tess:{g:['Shock Mines','Mines stun Operators for 1 s. After that, they can\'t be mine-stunned again for 3 s'],p:['Bushwhacker','All your damage to enemies in bushes is 10% higher']}};
@@ -808,9 +808,17 @@ function updOrbs(dt){for(let i=ORBS.length-1;i>=0;i--){const o=ORBS[i];o.x+=o.vx
 
 /* ================= abilities ================= */
 // Thrust: bursts out fast, then eases down to about running speed. inDash is the fast part only, when you can't fire and mines/pulls miss you
-const inDash=u=>u.dashT>(u.dashDur||0)*.4,dashEase=k=>.4*k+.6*(1-(1-k)*(1-k));
-function pressDash(u){if(u.dead||u.calling||u.ejecting||grapBusy(u)||u.stunT>0)return;if(u.flag){if(u.isP)toast('No thrust while carrying the flag');return}if(u.charge>0)return;if(u.rig){const r=u.rig;if(r.dashC<1)return;r.dashC--;u.dashT=u.dashDur=21/60;u.dashLen=RT(u).dash*1.06}else{if(u.dashC<1)return;u.dashC--;u.dashT=u.dashDur=.2;u.dashLen=1.75}
- let dx=u.mx,dz=u.mz;if(Math.hypot(dx,dz)<.2){dx=Math.sin(u.face);dz=Math.cos(u.face)}const d=Math.hypot(dx,dz);u.ddx=dx/d;u.ddz=dz/d;
+const inDash=u=>!!u.jump||u.dashT>(u.dashDur||0)*.4,dashEase=k=>.4*k+.6*(1-(1-k)*(1-k));
+// Aimed thrust (drag the Thrust button). On foot, aiming at a wall, crate or water one tile thick hops you over it.
+// hopSpot: where you'd land, or null. Scans up to 1.3 tiles for the obstacle, which must be at most ~1 tile thick
+function hopSpot(u,dx,dz){let s=0;for(;s<=1.3;s+=.1){const c=cellAt(u.x+dx*s,u.z+dz*s);if(c===9||c===5)return null;if(c===1||c===2||c===3)break}if(s>1.3)return null;
+ let e=s;for(;e<s+1.5;e+=.1){const c=cellAt(u.x+dx*e,u.z+dz*e);if(c===9||c===5)return null;if(c===0||c===4)break}if(e>=s+1.5)return null;
+ for(let k=e;k<e+1.4;k+=.1){const x=u.x+dx*k,z=u.z+dz*k;if(cellAt(x,z)===9)return null;if(!blocked(x,z,.42))return [x,z]}return null}
+function startHop(u,h,dx,dz){const d=Math.hypot(h[0]-u.x,h[1]-u.z);u.jump={x0:u.x,z0:u.z,x1:h[0],z1:h[1],t:0,dur:clamp(d/7.5,.34,.52)};u.ddx=dx;u.ddz=dz;u.face=Math.atan2(dx,dz);
+ if(u.visible)puff(u.x,.2,u.z,0xdcd0b8,10,3,.18,.35);sfx('dash',u.isP?1:volAt(u.x,u.z)*.6)}
+function pressDash(u,ax,az){if(u.dead||u.calling||u.ejecting||grapBusy(u)||u.jump||u.stunT>0)return;if(u.flag){if(u.isP)toast('No thrust while carrying the flag');return}if(u.charge>0)return;
+ const aim=ax!=null&&Math.hypot(ax,az)>.05;if(aim&&!u.rig&&u.dashC>=1){const d=Math.hypot(ax,az),h=hopSpot(u,ax/d,az/d);if(h){u.dashC--;startHop(u,h,ax/d,az/d);return}}if(u.rig){const r=u.rig;if(r.dashC<1)return;r.dashC--;u.dashT=u.dashDur=21/60;u.dashLen=RT(u).dash*1.06}else{if(u.dashC<1)return;u.dashC--;u.dashT=u.dashDur=.2;u.dashLen=1.75}
+ let dx=aim?ax:u.mx,dz=aim?az:u.mz;if(Math.hypot(dx,dz)<.2){dx=Math.sin(u.face);dz=Math.cos(u.face)}const d=Math.hypot(dx,dz);u.ddx=dx/d;u.ddz=dz/d;
  if(u.visible)puff(u.x,.2,u.z,u.rig?0x9a8a70:0xdcd0b8,8,2.5,.18,.35);sfx('dash',u.isP?1:volAt(u.x,u.z)*.6);}
 function cluster(u,x,z){for(let i=0;i<5;i++){const a=i/5*6.283+rand(-.3,.3),d=rand(1.2,2.4);let x1=x+Math.sin(a)*d,z1=z+Math.cos(a)*d;if(solidAt(x1,z1)){x1=x+Math.sin(a)*.6;z1=z+Math.cos(a)*.6}
   const m=new THREE.Mesh(SPH,basic(0xff5a2a));m.scale.setScalar(.16);world.add(m);TH.push({k:'bomb',m,u,x0:x,z0:z,x1,z1,t:0,dur:.28+rand(0,.12),h:.7,fuse:.2+i*.06,land:false})}}
@@ -940,7 +948,7 @@ function updThrows(dt){for(let i=TH.length-1;i>=0;i--){const g=TH[i];let done=fa
    if(g.fuse<0&&g.u.team===0)for(const t of T)if(t.alive&&Math.hypot(t.x-nx,t.z-nz)<t.r+.2){g.st=t;g.ox=nx-t.x;g.oz=nz-t.z;g.fuse=.8;break}
    if(g.fuse<0&&solidAt(nx,nz))g.fuse=.8;else if(g.fuse<0){g.x=nx;g.z=nz}if(g.left<=0&&g.fuse<0)g.fuse=.8}
   else{if(g.st){g.x=g.st.x+g.ox;g.z=g.st.z+g.oz}g.fuse-=dt;if(Math.random()<.4)puff(g.x,.6,g.z,0x9ff,1,1.5,.06,.15);
-   if(g.fuse<=0){const lw=hasOp(g.u,'brask','g');for(const u of U)if(!u.dead&&u.team!==g.u.team&&Math.hypot(u.x-g.x,u.z-g.z)<(lw?1.75:1.4)+(u.bld?u.bld.r:u.rig?.9:.4)){hurtUnit(u,50,g.u,'gadget','#9ff');if(u.bld)continue;if(u.rig&&!u.dead){u.stunT=lw?3:2;u.charge=0;u.dashT=0;dmgNum(u.x,3.6,u.z,'STUNNED','#9ff')}else u.slowT=lw?3:2}
+   if(g.fuse<=0){const lw=hasOp(g.u,'brask','g');for(const u of U)if(!u.dead&&u.team!==g.u.team&&Math.hypot(u.x-g.x,u.z-g.z)<(lw?1.75:1.4)+(u.bld?u.bld.r:u.rig?.9:.4)){hurtUnit(u,50,g.u,'gadget','#9ff');if(u.bld)continue;if(u.rig&&!u.dead){u.stunT=lw?2.5:1.5;u.charge=0;u.dashT=0;dmgNum(u.x,3.6,u.z,'STUNNED','#9ff')}else u.slowT=lw?3:2}
     if(g.u.team===0)for(const t of T)if(t.alive&&Math.hypot(t.x-g.x,t.z-g.z)<(hasOp(g.u,'brask','g')?1.75:1.4)+t.r){hurtTarget(t,50,g.u,'gadget','#9ff');t.slow=2.5}
     flash(g.x,.6,g.z,0x9ff,1.4,.25);ring(g.x,g.z,0x9ff,1.4,.35);puff(g.x,.6,g.z,0xbff,14,5,.08,.35);sfx('zap',volAt(g.x,g.z));done=true}}
   g.m.position.set(g.x,g.st?.9:.6,g.z)}
@@ -974,7 +982,7 @@ function callRig(u){if(u.gr)return;if(u.meter<100||u.rig||u.dead||u.calling||u.s
  if(!u.isP&&u.team===1)toast('Enemy '+RT(u).name+' incoming!')}
 function eject(u,destroyed){const r=u.rig;if(!r||u.calling)return;u.rig=null;u.fest=0;u.marks=null;u.sweep=null;if(u.parry){world.remove(u.parry.m);world.remove(u.parry.cone);u.parry=null}u.charge=0;u.shockPend=false;if(u.barr){world.remove(u.barr.m);u.barr=null}r.out=.6;oldRigs.push(r);u.ejecting=.3;u.salvo=[];if(hasOp(u,'brask','p')){u.cloak=3;u.reveal=0;for(const e of U)if(e.ai&&e.team!==u.team&&(e.ai.tgt===u||Math.hypot(e.ai.lx-u.x,e.ai.lz-u.z)<4)){e.ai.tgt=null;e.ai.seen=-9}puff(u.x,.8,u.z,0x9dff5a,10,2.5,.12,.4);if(u.isP)toast('Cloaked!')}if(r.beam){world.remove(r.beam);r.beam=null}
  r.R.parts.forEach(q=>{q.v=new THREE.Vector3(rand(-3,3),rand(3,6),rand(-3,3))});
- u.hop=.45;u.rel=0;u.fireCd=0;u.bloom=0;u.burst=0;u.pend=false;u.wck='';u.mag=curW(u).mag;u.dashT=0;
+ u.hop=.45;u.rel=0;u.fireCd=0;u.bloom=0;u.burst=0;u.pend=false;u.wck='';u.mag=curW(u).mag;u.dashT=0;u.jump=null;u.airY=0;
  if(u.isP)toast(destroyed?'Rig destroyed!':'Ejected');puff(u.x,1.2,u.z,0x777777,16,3,.35,.8,1)}
 function rigSalvo(u,tx,tz){const r=u.rig;if(!r||r.sup<100||u.stunT>0||u.calling||u.ejecting||u.charge>0||u.barr||u.shockPend||u.parry)return;const S=RT(u).sup;
  let dx=tx-u.x,dz=tz-u.z,d=Math.hypot(dx,dz);if(d<.3){dx=Math.sin(u.face);dz=Math.cos(u.face);d=1}
@@ -1305,6 +1313,8 @@ function updUnit(u,dt){if(u.bld){updBld(u,dt);return}
  if(u.grap&&(u.rig||u.calling>0))endGrap(u);if(u.grap)updGrap(u,dt);
  if(u.calling>0){u.calling=Math.max(0,u.calling-dt)}
  else if(grapBusy(u)){sp=1.6}
+ else if(u.jump){const j=u.jump;j.t+=dt;const k=Math.min(1,j.t/j.dur);u.x=lerp(j.x0,j.x1,k);u.z=lerp(j.z0,j.z1,k);u.airY=4.4*k*(1-k);sp=1.6;if(u.visible&&Math.random()<.7)puff(u.x,u.airY+.3,u.z,0x6ff8ff,1,1,.14,.25);
+  if(k>=1){u.jump=null;u.airY=0;unstick(u,.4);if(u.visible){puff(u.x,.15,u.z,0xdcd0b8,8,2.5,.15,.35);ring(u.x,u.z,0x4ff4ff,.8,.3)}}}
  else if(u.charge>0){updCharge(u,dt);sp=1}
  else if(u.dashT>0){const dd=u.dashDur||.2,s=u.dashLen*(dashEase(clamp(1-(u.dashT-dt)/dd,0,1))-dashEase(clamp(1-u.dashT/dd,0,1)));moveBy(u,u.ddx*s,u.ddz*s,u.rig?.75:.4);u.dashT-=dt;if(u.dashT<1e-4)u.dashT=0;sp=1.6;if(u.shockPend)napalmDash(u);if(u.visible&&Math.random()<.8)puff(u.x,.35,u.z,u.rig?0xb0a080:0x6ff8ff,1,1,.14,.25)}
  else if(!u.ejecting){const base=(u.rig?RT(u).speed*(u.parry?.5:1):3.3*curW(u).mob*(u.stim>0?1.4:1))*(u.slowT>0?.6:1)*(u.lance?.5:1)*(w.ft?1-(1-w.fs)*u.focS:1);{const mm=Math.hypot(u.mx,u.mz);if(mm>1){u.mx/=mm;u.mz/=mm}}if(u.mx||u.mz){moveBy(u,u.mx*base*dt,u.mz*base*dt,u.rig?.75:.4);sp=Math.min(1,Math.hypot(u.mx,u.mz));u.phase+=dt*(u.rig?7:12)*sp;if(!aimingNow(u))u.face=angLerp(u.face,Math.atan2(u.mx,u.mz),Math.min(1,dt*14))}}
@@ -1339,11 +1349,11 @@ function animUnit(u,dt){if(u.bld){animBld(u,dt);return}if(u.isP&&mLevel(WEAPONS[
  o.g.position.set(u.x,u.airY>0?u.airY:u.hop>0?Math.sin(u.hop/.45*Math.PI)*.8:0,u.z);o.g.rotation.y=u.face;
  const sw=u.speed>.05?Math.sin(u.phase):0;o.lL.rotation.x=sw*.7;o.lR.rotation.x=-sw*.7;o.up.position.y=Math.abs(Math.cos(u.phase))*.035*Math.min(1,u.speed)+Math.sin(now*2.5)*.008;
  // thrust lean: tip into the direction of travel, then settle back up
- u.lean=(u.lean||0)+((u.dashT>0||u.charge>0?1:0)-(u.lean||0))*Math.min(1,dt*(u.dashT>0||u.charge>0?16:8));const ln=u.lean<.01?0:u.lean,la=(u.charge>0?Math.atan2(u.chX,u.chZ):Math.atan2(u.ddx,u.ddz))-u.face,lx=Math.cos(la)*ln,lz=-Math.sin(la)*ln;
+ {const on=u.dashT>0||u.charge>0||!!u.jump;u.lean=(u.lean||0)+((on?1:0)-(u.lean||0))*Math.min(1,dt*(on?16:8))}const ln=u.lean<.01?0:u.lean,la=(u.charge>0?Math.atan2(u.chX,u.chZ):Math.atan2(u.ddx,u.ddz))-u.face,lx=Math.cos(la)*ln,lz=-Math.sin(la)*ln;
  o.body.rotation.x=lx*.38;o.body.rotation.z=lz*.34;if(ln){o.g.position.y+=ln*.07;o.lL.rotation.x=lerp(o.lL.rotation.x,.55,ln);o.lR.rotation.x=lerp(o.lR.rotation.x,-.35,ln)}
  if(u.rig){const rg=u.rig.R.g;rg.position.set(u.x,0,u.z);rg.rotation.order='YXZ';rg.rotation.x=lx*.17;rg.rotation.z=lz*.15}
  o.gun.position.z=.18-u.kick*.1;o.aR.rotation.x=o.aRx+u.kick*.15;
- const jet=u.dashT>0?1:u.stim>0?.45:0;o.jets.forEach(j=>{const s=lerp(j.scale.x,jet?.22+Math.random()*.08:.01,.5);j.scale.set(s,s*1.6,s)});
+ const jet=u.dashT>0||u.jump?1:u.stim>0?.45:0;o.jets.forEach(j=>{const s=lerp(j.scale.x,jet?.22+Math.random()*.08:.01,.5);j.scale.set(s,s*1.6,s)});
  const SC=u.gr?.82:1.08;
  if(u.rig){o.g.visible=u.rig.t<.3;o.g.scale.setScalar(SC*Math.max(.01,1-u.rig.t/.3));u.rig.R.g.visible=u.visible||u.team===0}
  else{o.g.scale.setScalar(SC);o.g.visible=u.visible}
@@ -1437,7 +1447,7 @@ addEventListener('pointerdown',e=>{if(!running||panelOpen||e.target.closest('#to
  const tt={k,x0:e.clientX,y0:e.clientY,dx:0,dy:0,t:now,drag:false};touches[e.pointerId]=tt;
  if(k==='mv'||k==='at')placeStick(stickEl[k],e.clientX,e.clientY);
  if(!ctl()){if(k!=='mv'&&k!=='at')tt.done=true;return}
- if(k==='dash'){act('dash');tt.done=true}
+ if(k==='dash'&&(P.flag||P.rig&&P.rig.dashC<1||!P.rig&&P.dashC<1)){act('dash');tt.done=true} // nothing to aim: show the usual message/refusal now
  if(k==='rig'&&!P.rig){act('rig');tt.done=true}
  if(k==='gad'&&(P.rig||selfGad(OPS[P.op].gadget))){act('gadAuto');tt.done=true}
  if(k==='bus'&&(!P.buster||P.rig||P.lance)){tt.done=true;if(!P.lance)toast(P.rig?'Eject to use your Breaker weapon':'Grab Breaker Ammo at the centre')}
@@ -1449,6 +1459,7 @@ function brkKnob(dx,dy,on){const k=$('#bBus .kn');if(!k)return;k.style.display=o
 function endTouch(e){if(e.pointerType==='mouse'){if(mouse.down){mouse.down=false;if(P&&!curW(P).auto&&ctl())P.pend=true}return}
  const tt=touches[e.pointerId];if(!tt)return;delete touches[e.pointerId];
  if(tt.k==='mv'||tt.k==='at')stickHome(stickEl[tt.k]);if(tt.k==='bus'){brkKnob(0,0,false);P&&(P.brkAim=false)}if(tt.done||!ctl())return;const m=Math.hypot(tt.dx,tt.dy);
+ if(tt.k==='dash'){if(tt.drag&&m>.18)act('dash',tt.dx,tt.dy);else act('dash');return}
  if(tt.k==='at'){if(!tt.drag&&now-tt.t<.3)tapFire();else if(tt.drag&&!curW(P).auto&&m>.18)P.pend=true}
  if(tt.k==='bus'){if(BRK[P.bw].id==='deadeye'&&tt.drag&&m<=.18)return;if(BRK[P.bw].id!=='lance')act('breaker',tt.drag&&m>.18?Math.atan2(tt.dx,tt.dy):null);return}
  if(tt.k==='gad'||tt.k==='rig'){const R=tt.k==='gad'?gadR(OPS[P.op].gadget):(P.rig?RT(P).sup.range:9);if(!tt.drag){tt.k==='gad'?act('gadAuto'):act('rigAuto')}else if(m>.18){const x=P.x+tt.dx*R,z=P.z+tt.dy*R;if(tt.k==='gad')act('gadget',x,z);else if(P.rig)act('salvo',x,z)}}}
@@ -1470,7 +1481,7 @@ function aimAssist(u,a){const w=curW(u);if(w.lob||w.melee)return a;let b=null,bd
 const aimHeld=t=>t.drag&&(curW(P).auto||Math.hypot(t.dx,t.dy)>.18);
 function readInput(){let mx=0,mz=0;if(keys.a||keys.arrowleft)mx--;if(keys.d||keys.arrowright)mx++;if(keys.w||keys.arrowup)mz--;if(keys.s||keys.arrowdown)mz++;
  inp.aim=false;inp.gAim=null;
- for(const id in touches){const t=touches[id];if(t.k==='mv'){mx=t.dx;mz=t.dy}else if(t.k==='at'&&aimHeld(t)){inp.aim=true;inp.ax=t.dx;inp.az=t.dy}else if((t.k==='gad'||t.k==='rig'||t.k==='bus')&&t.drag&&!t.done)inp.gAim=t}
+ for(const id in touches){const t=touches[id];if(t.k==='mv'){mx=t.dx;mz=t.dy}else if(t.k==='at'&&aimHeld(t)){inp.aim=true;inp.ax=t.dx;inp.az=t.dy}else if((t.k==='gad'||t.k==='rig'||t.k==='bus'||t.k==='dash')&&t.drag&&!t.done)inp.gAim=t}
  const m=Math.hypot(mx,mz);if(m>1){mx/=m;mz/=m}{const m2=Math.hypot(mx,mz);if(m2<.12){mx=0;mz=0}else{const f=Math.min(1,(m2-.12)/.78)/m2;mx*=f;mz*=f}}
  inp.mouseAim=false;if(!inp.aim&&mouse.on&&now-mouse.t<4){const g=screenToGround(mouse.cx,mouse.cy);if(g){inp.ax=g.x-P.x;inp.az=g.z-P.z;inp.mouseAim=true;inp.aim=true}}
  if(!ctl()){P.mx=P.mz=0;P.hold=false;P.aiming=false;return}
@@ -1512,7 +1523,11 @@ function updAimViz(){band.visible=false;showIncoming();const sg=running&&P&&!P.d
  if(show&&!curW(P).lob){const w=curW(P),half=spread(P,w)*(P.snapS&&!P.hold&&now-P.lastShot<.3?SNAP:1)*D2R,a=P.brkAim?P.aimA:inp.aim?Math.atan2(inp.ax,inp.az):P.aimA,fc=w.crit&&focused(P,w);setCone(P.x,P.z,a,Math.max(half,.004),w.range,P.rel>0&&!P.brkAim?0xff6a5a:fc?0xffd24a:0xffffff,P.rel>0&&!P.brkAim?.12:fc?.3:.2)}
  if(running&&P&&P.lance){setCone(P.x,P.z,P.lance.a,.02,lanceEnd(P,P.lance.a)[2],0x7ff6ff,.25);coneM.visible=edge.visible=band.visible=true}
  const g=running&&P&&!P.dead?inp.gAim:null;rangeRing.visible=tgtDisc.visible=tgtRing.visible=!!g;
- if(g&&g.k==='bus'&&BRK[P.bw].id!=='hammer'){rangeRing.visible=true;rangeRing.scale.setScalar(13);rangeRing.position.set(P.x,.05,P.z);tgtDisc.visible=tgtRing.visible=false}
+ if(g&&g.k==='dash'){rangeRing.visible=false;const pa=Math.atan2(g.dx,g.dy),dx=Math.sin(pa),dz=Math.cos(pa),on=Math.hypot(g.dx,g.dy)>.18,h=on&&!P.rig?hopSpot(P,dx,dz):null,L=P.rig?RT(P).dash*1.06:1.75;
+  // blue ring = you'll hop over to there; grey = plain thrust in that direction
+  const x=h?h[0]:P.x+dx*L,z=h?h[1]:P.z+dz*L,c=!on?0xff5a5a:h?0x4ff4ff:0x9aa0aa,r=P.rig?.9:.5;setCone(P.x,P.z,pa,.035,Math.hypot(x-P.x,z-P.z),c,.16);coneM.visible=edge.visible=band.visible=true;
+  tgtDisc.position.set(x,.06,z);tgtRing.position.set(x,.07,z);tgtDisc.scale.setScalar(r);tgtRing.scale.setScalar(r);tgtDisc.material.color.setHex(c);tgtRing.material.color.setHex(c)}
+ else if(g&&g.k==='bus'&&BRK[P.bw].id!=='hammer'){rangeRing.visible=true;rangeRing.scale.setScalar(13);rangeRing.position.set(P.x,.05,P.z);tgtDisc.visible=tgtRing.visible=false}
  else if(g&&g.k==='bus'){rangeRing.visible=true;rangeRing.scale.setScalar(14);rangeRing.position.set(P.x,.05,P.z);const pa=Math.atan2(g.dx,g.dy);setCone(P.x,P.z,pa,.7,14,0xff7a3a,.12);coneM.visible=edge.visible=band.visible=true;let lk=null,bs=1e9;for(const e of U){if(e.team===0||e.dead||!seenBy(e,0))continue;const d=Math.hypot(e.x-P.x,e.z-P.z);const da=Math.abs(angDiff(Math.atan2(e.x-P.x,e.z-P.z),pa));if(d>14||da>.7)continue;const sc=da*10+d*.3+(e.rig?0:3);if(sc<bs){bs=sc;lk=e}}for(const t of T){if(!t.alive)continue;const d=Math.hypot(t.x-P.x,t.z-P.z),da=Math.abs(angDiff(Math.atan2(t.x-P.x,t.z-P.z),pa));if(d>14||da>.7)continue;const sc=da*10+d*.3+3;if(sc<bs){bs=sc;lk=t}}
   tgtDisc.visible=tgtRing.visible=!!lk;if(lk){tgtRing.position.set(lk.x,.07,lk.z);tgtDisc.position.set(lk.x,.06,lk.z);tgtRing.scale.setScalar(lk.rig?1.2:.7);tgtDisc.scale.setScalar(lk.rig?1.2:.7);tgtRing.material.color.setHex(0xff7a3a);tgtDisc.material.color.setHex(0xff7a3a)}}
  else if(g&&g.k==='gad'&&!P.rig&&OPS[P.op].gadget==='hook'){const pa=Math.atan2(g.dx,g.dy),h=hookCast(P,Math.sin(pa),Math.cos(pa)),on=Math.hypot(g.dx,g.dy)>.18,c=!on?0xff5a5a:h.k==='vault'?0x5aff8a:h.k==='miss'?0x9aa0aa:0xc46bff;
@@ -1649,7 +1664,7 @@ let last=performance.now();
    both are applied at the start of each step, so a remote player's input can later go through the same path. */
 const TICK=1/60,FX={stats:(()=>{try{return localStorage.getItem('rigfall_fps')==='1'}catch(e){return false}})(),fps:0,ticks:0,ms:0};let tickAcc=0,tickAlpha=1,hitStop=0;
 const CMD={mx:0,mz:0,aimA:0,aimD:0,aiming:false,hold:false,brkAim:false};
-const ACTQ=[],ACT={dash:u=>pressDash(u),gadget:(u,x,z)=>useGadget(u,x,z),rig:u=>callRig(u),eject:u=>eject(u,false),salvo:(u,x,z)=>rigSalvo(u,x,z),
+const ACTQ=[],ACT={dash:(u,x,z)=>pressDash(u,x,z),gadget:(u,x,z)=>useGadget(u,x,z),rig:u=>callRig(u),eject:u=>eject(u,false),salvo:(u,x,z)=>rigSalvo(u,x,z),
  reload:u=>startReload(u),breaker:(u,a)=>fireBreaker(u,a),lance:(u,a,t)=>startLance(u,a,t),gadAuto:()=>gadgetAuto(),rigAuto:()=>rigBtnAuto()};
 function act(k,...a){ACTQ.push([k,a])}
 function captureCmd(u){CMD.mx=u.mx;CMD.mz=u.mz;CMD.aimA=u.aimA;CMD.aimD=u.aimD;CMD.aiming=u.aiming;CMD.hold=u.hold;CMD.brkAim=!!u.brkAim;return CMD}
