@@ -747,7 +747,7 @@ let bpI=0;
 const focOf=(u,w)=>u.focW===w.id?u.foc||0:0,SNAP=1.4; // SNAP: a tap fires from a cone this much wider, spread evenly, never focused
 function spread(u,w){return u.fest>0&&w.slug?w.base:w.ft?w.base+w.move*(1-focOf(u,w))+u.bloom:w.base+w.move*u.moveF+u.bloom}
 const focused=(u,w)=>!!w.ft&&((u.fest>0&&!!w.slug)||focOf(u,w)>=1);
-function focusing(u,w){return !!w.ft&&!(u.fest>0&&w.slug)&&(u.isP?u.hold||u.brkAim:!!u.focHold)&&(u.brkAim||(u.rel<=0&&u.mag>0))&&!u.calling&&!u.ejecting&&u.dashT<=0&&!(u.stunT>0)&&!grapBusy(u)}
+function focusing(u,w){return !!w.ft&&!(u.fest>0&&w.slug)&&(u.isP?u.hold||u.brkAim:!!u.focHold)&&(u.brkAim||(u.rel<=0&&u.mag>0))&&!u.calling&&!u.ejecting&&!inDash(u)&&!(u.stunT>0)&&!grapBusy(u)}
 function shoot(u){const w=curW(u),sp=spread(u,w)*(u.snap?SNAP:1),jit=()=>u.snap?Math.random()*2-1:Math.random()+Math.random()-1,a0=u.aimA,R=!!u.rig,crit=!!w.crit&&!w.melee&&!(u.snap&&!(u.fest>0))&&focused(u,w);u.foc=0;u.snapS=!!u.snap;
  if(w.melee){sweep(u,w,a0);u.fireCd=Math.max(u.fireCd,0)+60/w.rpm;u.lastShot=now;u.face=a0;u.kick=1;u.swingDir=-(u.swingDir||1);return}
  if(w.lob){const d=clamp(u.aimD||w.range,2,w.range),a=a0+jit()*sp*D2R,dd=d*(1+(Math.random()-.5)*sp*.03),tx=u.x+Math.sin(a)*dd,tz=u.z+Math.cos(a)*dd;
@@ -801,13 +801,15 @@ function updBullets(dt){for(const b of BP){if(!b.on)continue;const step=b.spd*dt
  else{b.m.position.set(b.x,b.y,b.z);if(!b.fl){const L=Math.min(b.trav,b.tl);b.tr.scale.z=Math.max(.01,L);b.tr.position.z=-.3-L/2}}}}
 function updOrbs(dt){for(let i=ORBS.length-1;i>=0;i--){const o=ORBS[i];o.x+=o.vx*dt;o.z+=o.vz*dt;o.life-=dt;o.m.position.set(o.x,.7,o.z);
  let kill=o.life<=0||solidAt(o.x,o.z);const pr=P.rig?1:.42;
- if(!kill&&!P.dead&&!P.calling&&Math.hypot(P.x-o.x,P.z-o.z)<pr+.2){if(P.dashT>0){if(!o.dodged){o.dodged=1;dmgNum(P.x,1.6,P.z,'DODGE','#4ff4ff')}}else{hurtUnit(P,o.dmg,null,'sentry');kill=true}}
+ if(!kill&&!P.dead&&!P.calling&&Math.hypot(P.x-o.x,P.z-o.z)<pr+.2){if(inDash(P)){if(!o.dodged){o.dodged=1;dmgNum(P.x,1.6,P.z,'DODGE','#4ff4ff')}}else{hurtUnit(P,o.dmg,null,'sentry');kill=true}}
  if(kill){world.remove(o.m);puff(o.x,.7,o.z,0xff6a5a,5,2,.12,.25);ORBS.splice(i,1)}}}
 
 /* ================= abilities ================= */
-function pressDash(u){if(u.dead||u.calling||u.ejecting||grapBusy(u)||u.stunT>0)return;if(u.flag){if(u.isP)toast('No thrust while carrying the flag');return}if(u.charge>0)return;if(u.rig){const r=u.rig;if(r.dashC<1)return;r.dashC--;u.dashT=u.dashDur=.22;u.dashLen=RT(u).dash}else{if(u.dashC<1)return;u.dashC--;u.dashT=u.dashDur=.12;u.dashLen=1.6}
+// Thrust: bursts out fast, then eases down to about running speed. inDash is the fast part only, when you can't fire and mines/pulls miss you
+const inDash=u=>u.dashT>(u.dashDur||0)*.4,dashEase=k=>.4*k+.6*(1-(1-k)*(1-k));
+function pressDash(u){if(u.dead||u.calling||u.ejecting||grapBusy(u)||u.stunT>0)return;if(u.flag){if(u.isP)toast('No thrust while carrying the flag');return}if(u.charge>0)return;if(u.rig){const r=u.rig;if(r.dashC<1)return;r.dashC--;u.dashT=u.dashDur=21/60;u.dashLen=RT(u).dash*1.06}else{if(u.dashC<1)return;u.dashC--;u.dashT=u.dashDur=.2;u.dashLen=1.75}
  let dx=u.mx,dz=u.mz;if(Math.hypot(dx,dz)<.2){dx=Math.sin(u.face);dz=Math.cos(u.face)}const d=Math.hypot(dx,dz);u.ddx=dx/d;u.ddz=dz/d;
- if(u.visible)puff(u.x,.2,u.z,u.rig?0x9a8a70:0xdcd0b8,8,2.5,.18,.35);sfx('dash',u.isP?1:volAt(u.x,u.z)*.6);if(u.rig&&u.isP)shake=.15}
+ if(u.visible)puff(u.x,.2,u.z,u.rig?0x9a8a70:0xdcd0b8,8,2.5,.18,.35);sfx('dash',u.isP?1:volAt(u.x,u.z)*.6);}
 function cluster(u,x,z){for(let i=0;i<5;i++){const a=i/5*6.283+rand(-.3,.3),d=rand(1.2,2.4);let x1=x+Math.sin(a)*d,z1=z+Math.cos(a)*d;if(solidAt(x1,z1)){x1=x+Math.sin(a)*.6;z1=z+Math.cos(a)*.6}
   const m=new THREE.Mesh(SPH,basic(0xff5a2a));m.scale.setScalar(.16);world.add(m);TH.push({k:'bomb',m,u,x0:x,z0:z,x1,z1,t:0,dur:.28+rand(0,.12),h:.7,fuse:.2+i*.06,land:false})}}
 function useGadget(u,tx,tz){const op=OPS[u.op];if(u.gcd>0||u.dead||u.calling>0||u.rig||u.stunT>0)return;if(u.flag){if(u.isP)toast('No gadgets while carrying the flag');return}u.gcd=op.cd;
@@ -855,7 +857,7 @@ function updDeps(dt){for(let i=DEP.length-1;i>=0;i--){const d=DEP[i];d.t-=dt;d.f
   if(d.k==='mine'){d.arm=Math.max(0,d.arm-dt);
    if(d.fuse>0){d.fuse-=dt;const on=Math.sin((MINE.fuse-d.fuse)*50)>0;d.warn.visible=on;d.body.material.color.setHex(on?0xff2a1a:0x5a1010);d.dot.material.color.setHex(on?0xffffff:0xff2a1a);d.body.material.opacity=d.dot.material.opacity=1;if(d.fuse<=0){d.hp=-99;d.blown=true;boomMine(d)}}
    else if(d.arm<=0&&!ended){const near=v=>Math.hypot(v.x-d.x,v.z-d.z)<MINE.trig&&los(d.x,d.z,v.x,v.z);let hit=false;
-    for(const u of U)if(u.team!==d.team&&!u.dead&&!u.bld&&!u.gr&&!(u.calling>0)&&!(u.shield>0)&&!(u.dashT>0)&&!(u.airY>.3)&&near(u)){hit=true;break}
+    for(const u of U)if(u.team!==d.team&&!u.dead&&!u.bld&&!u.gr&&!(u.calling>0)&&!(u.shield>0)&&!inDash(u)&&!(u.airY>.3)&&near(u)){hit=true;break}
     if(!hit&&d.team===0)for(const t of T)if(t.alive&&near(t)){hit=true;break}
     if(hit){d.fuse=MINE.fuse;d.t=Math.max(d.t,2);d.dodge=Math.random()<.5;sfx('zap',volAt(d.x,d.z))}}}
   else{d.pt-=dt;if(d.pt<=0){d.pt=.9;ring(d.x,d.z,0x7dffb0,BEACON.r,.7)}}
@@ -884,7 +886,7 @@ function startWell(u,x,z){const r=supR(u),c=u.team?0xff4a3a:0xb08cff,g=new THREE
 function updWells(dt){for(let i=WELLS.length-1;i>=0;i--){const w=WELLS[i],u=w.u;w.t+=dt;let done=u.dead||!u.rig;
  if(!done){const on=w.t>=WELL.warm;w.ds.material.opacity=on?.34+.08*Math.sin(now*10):.16+.1*Math.sin(now*24);w.cr.scale.setScalar(on?1+.12*Math.sin(now*14):.01+w.t);
   w.pt-=dt;if(on&&w.pt<=0){w.pt=.28;const g=RG[rgI=(rgI+1)%RG.length];g.m.material.color.setHex(w.c);g.m.visible=true;g.m.position.set(w.x,.07,w.z);g.r=w.r*.9;g.life=g.max=.4}
-  if(on)for(const v of U){if(v.dead||v.bld||v.team===u.team||v.calling>0||v.dashT>0||v.charge>0||v.airY>0||v.shield>0||(v.rig&&RT(v).id==='warhound'))continue;const dx=w.x-v.x,dz=w.z-v.z,d=Math.hypot(dx,dz);if(d>w.r||d<.35||!los(w.x,w.z,v.x,v.z))continue;const s=Math.min(d,(v.rig?WELL.rig:WELL.op)*dt);moveBy(v,dx/d*s,dz/d*s,v.rig?.75:.4);if(v.visible&&Math.random()<.25)puff(v.x,.4,v.z,w.c,1,1,.1,.25)}
+  if(on)for(const v of U){if(v.dead||v.bld||v.team===u.team||v.calling>0||inDash(v)||v.charge>0||v.airY>0||v.shield>0||(v.rig&&RT(v).id==='warhound'))continue;const dx=w.x-v.x,dz=w.z-v.z,d=Math.hypot(dx,dz);if(d>w.r||d<.35||!los(w.x,w.z,v.x,v.z))continue;const s=Math.min(d,(v.rig?WELL.rig:WELL.op)*dt);moveBy(v,dx/d*s,dz/d*s,v.rig?.75:.4);if(v.visible&&Math.random()<.25)puff(v.x,.4,v.z,w.c,1,1,.1,.25)}
   if(w.t>=WELL.warm+WELL.dur){done=true;
    for(const v of U)if(!v.dead&&v.team!==u.team&&Math.hypot(v.x-w.x,v.z-w.z)<w.r+(v.bld?v.bld.r:0)&&(v.bld||los(w.x,w.z,v.x,v.z)))hurtUnit(v,WELL.dmg,u,'rig','#d4bfff');
    if(u.team===0)for(const t of T)if(t.alive&&Math.hypot(t.x-w.x,t.z-w.z)<w.r)hurtTarget(t,WELL.dmg,u,'rig','#d4bfff');hurtDeps(u.team,w.x,w.z,w.r,WELL.dmg,u);
@@ -975,7 +977,7 @@ function eject(u,destroyed){const r=u.rig;if(!r||u.calling)return;u.rig=null;u.f
 function rigSalvo(u,tx,tz){const r=u.rig;if(!r||r.sup<100||u.stunT>0||u.calling||u.ejecting||u.charge>0||u.barr||u.shockPend||u.parry)return;const S=RT(u).sup;
  let dx=tx-u.x,dz=tz-u.z,d=Math.hypot(dx,dz);if(d<.3){dx=Math.sin(u.face);dz=Math.cos(u.face);d=1}
  if(S.id==='charge'){r.sup=0;u.face=u.aimA=Math.atan2(dx,dz);u.chX=dx/d;u.chZ=dz/d;u.charge=hasRig(u,'warhound','c')?.65:.5;u.chD=hasRig(u,'warhound','c')?75:55;u.chHit=new Set();u.dashT=0;sfx('rig',u.isP?1:volAt(u.x,u.z));if(u.isP)toast('Shield Charge!');return}
- if(S.id==='shock'){r.sup=0;u.face=u.aimA=Math.atan2(dx,dz);u.ddx=dx/d;u.ddz=dz/d;u.dashLen=Math.min(hasRig(u,'kestrel','c')?5.5:S.range,Math.max(1.5,d));u.dashT=u.dashDur=.25;u.shockPend=true;sfx('dash',1);if(u.isP)toast('Shockwave Dash!');return}
+ if(S.id==='shock'){r.sup=0;u.face=u.aimA=Math.atan2(dx,dz);u.ddx=dx/d;u.ddz=dz/d;u.dashLen=Math.min(hasRig(u,'kestrel','c')?5.5:S.range,Math.max(1.5,d));u.dashT=u.dashDur=20/60;u.shockPend=true;sfx('dash',1);if(u.isP)toast('Shockwave Dash!');return}
  if(S.id==='parry'){r.sup=0;startParry(u);return}
  if(S.id==='fest'){r.sup=0;u.fest=hasRig(u,'bruiser','c')?5.5:FEST.t;u.mag=rigW(u).mag;u.rel=0;u.fireCd=0;ring(u.x,u.z,0xffc24a,2,.5);puff(u.x,1.4,u.z,0xffc24a,16,4,.16,.5);sfx('rig',u.isP?1:volAt(u.x,u.z));if(u.isP)toast('Slug Fest!');else if(u.team===1&&P&&Math.hypot(P.x-u.x,P.z-u.z)<9)toast('Enemy Slug Fest!');return}
  if(S.id==='well'){r.sup=0;if(d>S.range){dx*=S.range/d;dz*=S.range/d}u.face=u.aimA=Math.atan2(dx,dz);u.lastAim=now;startWell(u,u.x+dx,u.z+dz);return}
@@ -1280,12 +1282,12 @@ function updUnit(u,dt){if(u.bld){updBld(u,dt);return}
  // tactical reload: a partly used magazine refills on its own after 1.5 s without shooting or taking damage
  if(u.rel<=0&&!u.brkAim&&u.mag>0&&u.mag<pw.mag&&now-u.lastShot>1.5&&now-u.lastDmg>1.5&&!u.hold&&!u.pend&&!u.aiming&&!u.burst&&!u.calling&&!u.ejecting)startReload(u);
  let sp=0;
- {const fz=focusing(u,w);if(fz){if(u.focW!==w.id){u.focW=w.id;u.foc=0}const f0=u.foc||0;u.foc=Math.min(1,f0+dt/w.ft);if(u.isP&&f0<1&&u.foc>=1)sfx('hit',.6)}else if(!u.pend||u.dashT>0)u.foc=0;u.focS=(u.focS||0)+((fz?1:0)-(u.focS||0))*Math.min(1,dt*14)}
+ {const fz=focusing(u,w);if(fz){if(u.focW!==w.id){u.focW=w.id;u.foc=0}const f0=u.foc||0;u.foc=Math.min(1,f0+dt/w.ft);if(u.isP&&f0<1&&u.foc>=1)sfx('hit',.6)}else if(!u.pend||inDash(u))u.foc=0;u.focS=(u.focS||0)+((fz?1:0)-(u.focS||0))*Math.min(1,dt*14)}
  if(u.grap&&(u.rig||u.calling>0))endGrap(u);if(u.grap)updGrap(u,dt);
  if(u.calling>0){u.calling=Math.max(0,u.calling-dt)}
  else if(grapBusy(u)){sp=1.6}
  else if(u.charge>0){updCharge(u,dt);sp=1}
- else if(u.dashT>0){const s=u.dashLen/(u.dashDur||.12)*dt;moveBy(u,u.ddx*s,u.ddz*s,u.rig?.75:.4);u.dashT-=dt;sp=1.6;if(u.dashT<=0&&u.shockPend){u.shockPend=false;shockwave(u)}if(u.visible&&Math.random()<.8)puff(u.x,.35,u.z,u.rig?0xb0a080:0x6ff8ff,1,1,.14,.25)}
+ else if(u.dashT>0){const dd=u.dashDur||.2,s=u.dashLen*(dashEase(clamp(1-(u.dashT-dt)/dd,0,1))-dashEase(clamp(1-u.dashT/dd,0,1)));moveBy(u,u.ddx*s,u.ddz*s,u.rig?.75:.4);u.dashT-=dt;if(u.dashT<1e-4)u.dashT=0;sp=1.6;if(u.dashT<=0&&u.shockPend){u.shockPend=false;shockwave(u)}if(u.visible&&Math.random()<.8)puff(u.x,.35,u.z,u.rig?0xb0a080:0x6ff8ff,1,1,.14,.25)}
  else if(!u.ejecting){const base=(u.rig?RT(u).speed*(u.parry?.5:1):3.3*curW(u).mob*(u.stim>0?1.4:1))*(u.slowT>0?.6:1)*(u.lance?.5:1)*(w.ft?1-(1-w.fs)*u.focS:1);{const mm=Math.hypot(u.mx,u.mz);if(mm>1){u.mx/=mm;u.mz/=mm}}if(u.mx||u.mz){moveBy(u,u.mx*base*dt,u.mz*base*dt,u.rig?.75:.4);sp=Math.min(1,Math.hypot(u.mx,u.mz));u.phase+=dt*(u.rig?7:12)*sp;if(!aimingNow(u))u.face=angLerp(u.face,Math.atan2(u.mx,u.mz),Math.min(1,dt*14))}}
  const moved=Math.hypot(u.x-px,u.z-pz);u.vx=dt>0?(u.x-px)/dt:0;u.vz=dt>0?(u.z-pz)/dt:0;
  u.speed=sp;if(!isFinite(u.moveF))u.moveF=0;if(!isFinite(u.face))u.face=0;if(!isFinite(u.aimA))u.aimA=u.face;{const tg=Math.min(1.6,sp>0?Math.max(sp*.4,moved/dt/3.3):0);u.moveF+=(tg-u.moveF)*Math.min(1,dt*9)}
@@ -1294,7 +1296,7 @@ function updUnit(u,dt){if(u.bld){updBld(u,dt);return}
  if(aimingNow(u))u.face=angLerp(u.face,u.aimA,Math.min(1,dt*20));
  u.fireCd=Math.max(-.02,u.fireCd-dt);
  if(u.rel>0&&u.mag>0&&(u.hold||u.pend||u.burst))u.rel=0; // firing cancels a reload while rounds remain
- const canFire=!u.calling&&!u.ejecting&&u.rel<=0&&u.dashT<=0&&!(u.charge>0)&&!u.parry&&!(u.grap&&u.grap.ph==='vault');
+ const canFire=!u.calling&&!u.ejecting&&u.rel<=0&&!inDash(u)&&!(u.charge>0)&&!u.parry&&!(u.grap&&u.grap.ph==='vault');
  if(canFire&&u.fireCd<=0){
   if(u.mag<=0)startReload(u);
   else if(w.auto&&u.hold)shoot(u);
@@ -1317,6 +1319,10 @@ function seenBy(u,team){if(u.team===team||!u.hidden||u.reveal>0||u.rig)return tr
 function animUnit(u,dt){if(u.bld){animBld(u,dt);return}if(u.isP&&mLevel(WEAPONS[u.w].id)===5)CAMOM[4].color.setHSL((now*.25)%1,.75,.6);const o=u.M;u.visible=!u.dead&&seenBy(u,0);
  o.g.position.set(u.x,u.airY>0?u.airY:u.hop>0?Math.sin(u.hop/.45*Math.PI)*.8:0,u.z);o.g.rotation.y=u.face;
  const sw=u.speed>.05?Math.sin(u.phase):0;o.lL.rotation.x=sw*.7;o.lR.rotation.x=-sw*.7;o.up.position.y=Math.abs(Math.cos(u.phase))*.035*Math.min(1,u.speed)+Math.sin(now*2.5)*.008;
+ // thrust lean: tip into the direction of travel, then settle back up
+ u.lean=(u.lean||0)+((u.dashT>0||u.charge>0?1:0)-(u.lean||0))*Math.min(1,dt*(u.dashT>0||u.charge>0?16:8));const ln=u.lean<.01?0:u.lean,la=(u.charge>0?Math.atan2(u.chX,u.chZ):Math.atan2(u.ddx,u.ddz))-u.face,lx=Math.cos(la)*ln,lz=-Math.sin(la)*ln;
+ o.body.rotation.x=lx*.38;o.body.rotation.z=lz*.34;if(ln){o.g.position.y+=ln*.07;o.lL.rotation.x=lerp(o.lL.rotation.x,.55,ln);o.lR.rotation.x=lerp(o.lR.rotation.x,-.35,ln)}
+ if(u.rig){const rg=u.rig.R.g;rg.position.set(u.x,0,u.z);rg.rotation.order='YXZ';rg.rotation.x=lx*.17;rg.rotation.z=lz*.15}
  o.gun.position.z=.18-u.kick*.1;o.aR.rotation.x=o.aRx+u.kick*.15;
  const jet=u.dashT>0?1:u.stim>0?.45:0;o.jets.forEach(j=>{const s=lerp(j.scale.x,jet?.22+Math.random()*.08:.01,.5);j.scale.set(s,s*1.6,s)});
  const SC=u.gr?.82:1.08;
@@ -1399,7 +1405,7 @@ function screenToGround(cx,cy){mv2.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);
 function nearestFoe(u,range,sight){let best=null,bd=range;for(const e of U){if(e.team===u.team||e.dead||!seenBy(e,u.team))continue;const d=Math.hypot(e.x-u.x,e.z-u.z);if(d<bd&&(!sight||los(u.x,u.z,e.x,e.z))){bd=d;best=e}}
  for(const t of T){if(!t.alive)continue;const d=Math.hypot(t.x-u.x,t.z-u.z)-t.r;if(d<bd&&(!sight||los(u.x,u.z,t.x,t.z))){bd=d;best=t}}return best}
 // tap to fire: a quick shot at the nearest enemy you have a clear line to (mortars can tap over walls)
-function tapFire(){const w=curW(P);if(P.burst>0||P.pend||P.fireCd>.15||P.dashT>0||P.calling||P.ejecting||P.stunT>0||(P.rel>0&&P.mag<=0))return;const t=nearestFoe(P,w.range+.5,!w.lob);
+function tapFire(){const w=curW(P);if(P.burst>0||P.pend||P.fireCd>.15||inDash(P)||P.calling||P.ejecting||P.stunT>0||(P.rel>0&&P.mag<=0))return;const t=nearestFoe(P,w.range+.5,!w.lob);
  P.aimA=t?Math.atan2(t.x-P.x,t.z-P.z):P.face;P.aimD=t?Math.hypot(t.x-P.x,t.z-P.z):w.range;P.lastAim=now;P.burst=w.auto?(P.rig?2:3):1}
 function gadgetAuto(){if(P.rig){eject(P,false);return}const gg=OPS[P.op].gadget,t=nearestFoe(P,gg==='hook'?HOOKR:gg==='mines'?9:7.5);if(t&&gg==='mines'){const d=Math.hypot(t.x-P.x,t.z-P.z)||1,k=Math.min(6,d*.6)/d;useGadget(P,P.x+(t.x-P.x)*k,P.z+(t.z-P.z)*k)}else if(t)useGadget(P,t.x,t.z);else useGadget(P,P.x+Math.sin(P.face)*5,P.z+Math.cos(P.face)*5)}
 function rigBtnAuto(){if(P.rig){const t=nearestFoe(P,9);if(t)rigSalvo(P,t.x,t.z);else rigSalvo(P,P.x+Math.sin(P.face)*6,P.z+Math.cos(P.face)*6)}else callRig(P)}
