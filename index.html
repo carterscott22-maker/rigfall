@@ -290,7 +290,7 @@ body:not(.play) #amm{display:none!important}
   <h1 class="o" id="eT">Victory</h1><p id="eS"></p>
   <div id="eR" class="rew"></div>
   <table><thead><tr><th>Operator</th><th>Kills</th><th>Deaths</th><th>Damage</th></tr></thead><tbody id="eB"></tbody></table>
-  <div class="btns"><button class="x" id="eC" style="background:#5fe03a;display:none">Open crate</button><button class="x" id="eA">Play again</button><button class="x" id="eM" style="background:#cfc8e0">Lobby</button></div>
+  <div class="btns"><button class="x" id="eA">Play again</button><button class="x" id="eM" style="background:#cfc8e0">Lobby</button></div>
 </div></div>
 <div id="rot"><div class="o">Rotate your phone to landscape<br><span style="font-size:16px;color:#ffd24a">Battle Rigs is built for landscape, like the real game</span></div></div>
 
@@ -1788,15 +1788,16 @@ function checkEnd(){if(ended)return;
  if(mode==='ctf'&&CTF.ot&&score[0]!==score[1]){endMatch();return}
  if(mode==='ctf'&&matchT<=0&&score[0]===score[1]&&!CTF.ot){CTF.ot=true;matchT=CTF_OT;tall(()=>'Overtime! Next capture wins');sfx('rig',1);return}
  if(score[0]>=goal||score[1]>=goal||matchT<=0)endMatch()}
-function matchRewards(win){if(!MATCH()||!P)return '';if(NET.on){crNew=false;$('#eC').style.display='none';return '<span>Room match · no coins, medals or crates</span>'}const id=OPS[P.op].id,m0=opMedals(id);let coins=win>0?50:win<0?20:30;const team=U.filter(u=>(mode==='br'||u.team===0)&&!u.gr&&!u.bld);
+function matchRewards(win){if(!MATCH()||!P)return '';if(NET.on){return '<span>Room match · no coins, medals or crates</span>'}const id=OPS[P.op].id,m0=opMedals(id);let coins=win>0?50:win<0?20:30;const team=U.filter(u=>(mode==='br'||u.team===0)&&!u.gr&&!u.bld);
  const key=u=>mode==='br'?u.kills:mode==='skm'?u.kills*5+(u.gk||0)-u.deaths*2:mode==='hp'?(u.zoneT||0)+u.kills:mode==='ctf'?(u.caps||0)*30+u.kills*3-u.deaths:u.kills*10-u.deaths;const mvp=team.every(u=>u===P||key(u)<=key(P));if(mvp)coins+=10;
- const day=dayKey();let fw=false;const cr=win>0&&earnCrate();crNew=cr;$('#eC').style.display=crateDay().n>0?'':'none';if(win>0&&PROG.day!==day){PROG.day=day;coins+=150;fw=true}
+ const day=dayKey();let fw=false;const cr=win>0&&earnCrate(),cw=crateDay().n;if(win>0&&PROG.day!==day){PROG.day=day;coins+=150;fw=true}
  const dm=win>0?(m0<750?8:m0<1000?6:5):win<0?(m0<100?0:-Math.min(8,Math.round(2+6*(m0-100)/900))):0;
  PROG.coins+=coins;PROG.medals[id]=Math.max(0,m0+dm);saveProg();const r0=rankOf(m0)[0],r1=rankOf(PROG.medals[id]);
- return '<span>+'+coins+' coins'+(fw?' (first win bonus)':'')+(mvp?' · MVP':'')+'</span><span>'+(dm>=0?'+':'')+dm+' medals · '+OPS[P.op].name+' '+PROG.medals[id]+'</span><span>'+(r1[0]!==r0?'Rank up: ':'')+r1[0]+'</span>'+(cr?'<span style="background:#2f7a4a">Victory Crate earned · '+PROG.crate.w+'/'+CRATE.perDay+' today</span>':'')}
+ return '<span>+'+coins+' coins'+(fw?' (first win bonus)':'')+(mvp?' · MVP':'')+'</span><span>'+(dm>=0?'+':'')+dm+' medals · '+OPS[P.op].name+' '+PROG.medals[id]+'</span><span>'+(r1[0]!==r0?'Rank up: ':'')+r1[0]+'</span>'+(cr?'<span style="background:#2f7a4a">Victory Crate earned · '+PROG.crate.w+'/'+CRATE.perDay+' today</span>':'')+(cw?'<span style="background:#2f7a4a">'+cw+' crate'+(cw>1?'s':'')+' to open in the lobby</span>':'')}
 // after the final moment: a crate just earned opens first, then the results
-let crNew=false,crEnd=false;
-function showEnd(){const w0=world;setTimeout(()=>{if(world!==w0||!ended)return;if(crNew){crNew=false;crEnd=true;openCrate()}else $('#end').classList.add('on')},900)}
+function showEnd(){const w0=world;setTimeout(()=>{if(world===w0&&ended)$('#end').classList.add('on')},900)}
+// back to the lobby after playing: crates won since the last visit (Play again stacks them) open one after another
+function goLobby(){const r=NET.on;toMenu();if(!r&&crateDay().n>0)openCrate()}
 function endMatch(){ended=true;running=false;$('#eA').textContent=NET.on?'Back to room':'Play again';$('#eM').textContent=NET.on?'Leave room':'Lobby';if(NET.h)netEnd();if(mode==='br'){endBR();return}const win=mode==='skm'&&SKM.cw!==null?(SKM.cw===0?1:-1):score[0]>score[1]?1:score[0]<score[1]?-1:0;$('#eR').innerHTML=matchRewards(win);
  $('#eT').textContent=win>0?'Victory!':win<0?'Defeat':'Draw';$('#eT').style.color=win>0?'#ffd24a':win<0?'#ff6a6a':'#fff';
  $('#eS').textContent='Blue '+score[0]+' – '+score[1]+' Red'+(mode==='skm'&&SKM.cw!==null?' (points) · '+(SKM.cw===0?'Red':'Blue')+' Core destroyed':mode==='hp'||mode==='skm'?' (points)':mode==='ctf'?' (captures)'+(CTF.ot?' · overtime':''):' (kills)')+' · '+(mode==='skm'?SKM_MAP.name:MAPS[mapI()].name);$('#end thead').innerHTML='<tr><th>Operator</th><th>Kills</th><th>Deaths</th><th>Damage</th>'+(mode==='hp'?'<th>Zone time</th>':mode==='ctf'?'<th>Captures</th>':mode==='skm'?'<th>Grunts</th>':'')+'</tr>';
@@ -1901,16 +1902,16 @@ $('#sSen').onclick=()=>{sentryOn=!sentryOn;renderPanel()};
 $('#sRig').onclick=()=>{if(!P)return;if(!P.rig)P.meter=100;else P.rig.sup=100;toast('Meter filled')};
 
 $('#mu').onclick=()=>{muted=!muted;$('#mu').textContent=muted?'Sound off':'Sound on'};
-$('#qt').onclick=()=>{if(panelOpen)togglePanel();toMenu()};
+$('#qt').onclick=()=>{if(panelOpen)togglePanel();goLobby()};
 
 function updMaps(){document.querySelectorAll('[data-map]').forEach(b=>b.classList.toggle('sel',+b.dataset.map===LO.map))}
 
-$('#eA').onclick=()=>{if(NET.on){toMenu();openSheet('room')}else startMode(mode)};$('#eM').onclick=()=>{if(NET.on)leaveRoom();toMenu()};$('#eC').onclick=()=>openCrate();
+$('#eA').onclick=()=>{if(NET.on){toMenu();openSheet('room')}else startMode(mode)};$('#eM').onclick=()=>{if(NET.on){leaveRoom();toMenu()}else goLobby()};
 // ---- opening a crate: three clamps to break; each one can raise the tier, then the lid pops
 let CR=null,crN=0;
 function openCrate(){const R=rollCrate();if(!R){closeCrate();return}if(!AC)initAudio();if(AC&&AC.state==='suspended')AC.resume();
  const ups=[0,1,2].sort(()=>Math.random()-.5).slice(0,R.t);CR={R,ups,step:0,t:0};const el=$('#crate');el.classList.remove('open');el.classList.add('on');el.querySelectorAll('.clamp').forEach(c=>c.classList.remove('off'));
- crateTier(0);$('#cMsg').textContent=(crEnd&&!crN++?'Victory! ':'')+'Tap to break the clamps';$('#cBtns').innerHTML='';$('#cBox').disabled=false}
+ crateTier(0);{const t=++crN+crateDay().n;$('#cMsg').textContent=(t>1?'Crate '+crN+' of '+t+' · ':'')+'Tap to break the clamps'};$('#cBtns').innerHTML='';$('#cBox').disabled=false}
 function crateTier(t){$('#crate').style.setProperty('--tc',CRATE.tiers[t].col);$('#cTier').textContent=CRATE.tiers[t].name}
 function crateTap(){if(!CR||CR.step>2)return;const c=CR,i=c.step++,up=c.ups.includes(i),bx=$('#cBox');$('#crate').querySelectorAll('.clamp')[i].classList.add('off');
  bx.classList.remove('hit','up');void bx.offsetWidth;bx.classList.add(up?'up':'hit');if(up){c.t++;crateTier(c.t);sfx('kill')}else sfx('heavy',.8);
@@ -1918,8 +1919,8 @@ function crateTap(){if(!CR||CR.step>2)return;const c=CR,i=c.step++,up=c.ups.incl
  if(!left){bx.disabled=true;setTimeout(()=>{if(CR===c)crateShow()},650)}}
 function crateShow(){const R=CR.R,n=crateDay().n;$('#crate').classList.add('open');sfx(R.t>1?'rig':'boom');if(R.t>1)sfx('kill');
  $('#cMsg').innerHTML=esc(R.title)+(R.sub?'<small>'+esc(R.sub)+'</small>':'');
- $('#cBtns').innerHTML=(n?'<button class="x" data-c="more" style="background:#5fe03a">Open another ('+n+')</button>':'')+'<button class="x" data-c="done">Done</button>'}
-function closeCrate(){CR=null;crN=0;if(crEnd){crEnd=false;if(ended)$('#end').classList.add('on')}$('#crate').classList.remove('on','open');$('#eC').style.display=crateDay().n>0?'':'none';if(sheetKind)renderSheet();if(!mode)updMenuLo()}
+ $('#cBtns').innerHTML=(n?'<button class="x" data-c="more" style="background:#5fe03a">Next crate ('+n+' left)</button>':'<button class="x" data-c="done">Done</button>')}
+function closeCrate(){CR=null;crN=0;$('#crate').classList.remove('on','open');if(sheetKind)renderSheet();if(!mode)updMenuLo()}
 $('#cBox').onclick=crateTap;$('#cBtns').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;if(b.dataset.c==='more')openCrate();else closeCrate()};
 /* ================= rooms: play with friends =================
    One player hosts: their device runs the whole match (simStep, bots, damage, score) and everyone else connects to it.
@@ -2146,7 +2147,7 @@ function renderSheet(){const k=sheetKind,B=$('#shB');if(!k)return;let h='';
   h='<div class="tabs">'+OPS.map((x,i)=>'<button class="mp'+(i===jOp?' sel':'')+'" data-act="jop" data-i="'+i+'">'+x.name+'</button>').join('')+'</div><p style="font-family:system-ui">'+o.name+': '+m+' medals '+rankChip(m)+'. Win matches with '+o.name+' to earn medals and climb the road.</p><div class="road">'+
    ROAD.map((r,i)=>{const reach=m>=r[0],claimed=i<got;return '<div class="rstep'+(claimed?' got':'')+'"><span class="m o">'+r[0]+'</span><span class="t">'+r[1]+' coins'+(r[2]?' + '+r[2]:'')+'</span>'+(claimed?'<button class="sbtn own" disabled>Claimed</button>':reach&&i===got?'<button class="sbtn" data-act="claim" data-id="'+o.id+'">Claim</button>':'<button class="sbtn dim" disabled>'+(reach?'Claim earlier first':'Locked')+'</button>')+'</div>'}).join('')+'</div>'}
  else if(k==='crates'){$('#shT').textContent='Victory Crates';const c=crateDay(),t=new Date(),mid=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1),mn=Math.max(1,Math.ceil((mid-t)/6e4));
-  h='<p style="font-family:system-ui">Your first '+CRATE.perDay+' wins each day earn a crate each, in any mode except Training and rooms. It opens right after the win. In Battle Royale, only 1st place counts as a win. New wins count again in '+Math.floor(mn/60)+' h '+mn%60+' min.</p><div class="cday">'+
+  h='<p style="font-family:system-ui">Your first '+CRATE.perDay+' wins each day earn a crate each, in any mode except Training and rooms. Crates you win open when you return to the lobby. In Battle Royale, only 1st place counts as a win. New wins count again in '+Math.floor(mn/60)+' h '+mn%60+' min.</p><div class="cday">'+
    Array.from({length:CRATE.perDay},(_,i)=>i).map(i=>'<div class="scard'+(i<c.w?' got':'')+'"><h3 class="o">Win '+(i+1)+'</h3><p>'+(i<c.w?'Crate earned':'Not yet')+'</p></div>').join('')+'</div>'+
    '<p>'+(c.n?'<button class="x" data-act="crate" style="background:#5fe03a">Open crate ('+c.n+')</button>':'<button class="x" disabled style="background:#57506a;color:#ddd">No crates to open</button>')+'</p>'+
    '<div class="scard"><h3 class="o">What\'s inside</h3><table class="odds"><tr><th>Crate</th><th>Chance</th><th>Reward</th></tr>'+CRATE.tiers.map(q=>'<tr><td style="color:'+q.col+'">'+q.name+'</td><td>'+Math.round(q.p*100)+'%</td><td>'+q.win+'</td></tr>').join('')+'</table></div>'}
