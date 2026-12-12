@@ -169,6 +169,28 @@ body:not(.play) #amm{display:none!important}
 .rew{font-size:20px;margin:8px 0;display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
 .rew span{background:#2a2635;border:3px solid #111;border-radius:12px;padding:6px 14px}
 
+/* Victory Crates */
+#crate{z-index:8;background:radial-gradient(circle at 50% 45%,rgba(40,34,60,.97),rgba(10,8,16,.985) 70%);text-align:center;--tc:#b9c3cc}
+#crate.on{display:grid;place-items:center}
+#crate .cin{display:flex;flex-direction:column;align-items:center;gap:calc(8px*var(--s));max-width:560px}
+#cTier{font-size:calc(34px*var(--s));color:var(--tc);line-height:1}
+#cBox{font:inherit;background:none;border:0;padding:0;cursor:pointer;color:#fff;position:relative;width:calc(230px*var(--s));height:calc(200px*var(--s))}
+#cBox svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 calc(18px*var(--s)) var(--tc))}
+#cBox .lid{transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
+#crate.open #cBox .lid{transform:translateY(-34px) rotate(-7deg)}
+#cBox .glow{opacity:0;transition:opacity .25s}#crate.open #cBox .glow{opacity:1}
+#cBox .clamp{transition:transform .3s,opacity .3s;transform-box:fill-box;transform-origin:center}
+#cBox .clamp.off{transform:translateY(46px) rotate(40deg);opacity:0}
+#cBox.hit{animation:chit .22s}#cBox.up{animation:cup .42s}
+@keyframes chit{30%{transform:translate(-5px,3px) rotate(-2deg)}70%{transform:translate(5px,0) rotate(2deg)}}
+@keyframes cup{40%{transform:scale(1.16)}70%{transform:scale(.97)}}
+#cMsg{font-size:calc(20px*var(--s));min-height:1.3em;line-height:1.25}
+#cMsg small{display:block;font-family:system-ui,sans-serif;font-size:.75em;color:#d7d2e6}
+#cBtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;min-height:50px}
+#cratesB{background:#2f7a4a}#cratesB.rdy{background:#d6862a;animation:pulse .8s infinite alternate;--rc:#ffd24a}
+.cday{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0}
+.cday .scard{text-align:center}.cday .got{background:#2c5a34}
+.odds{width:100%;border-collapse:collapse;font-family:system-ui,sans-serif;font-size:14px}.odds td,.odds th{text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid #3a3448;vertical-align:top}
 #rot{display:none;position:fixed;inset:0;background:rgba(12,10,18,.94);place-items:center;font-size:26px;text-align:center;padding:24px;line-height:1.2;z-index:9}
 @media (orientation:portrait) and (max-width:760px){#rot{display:grid}}
 </style></head><body>
@@ -222,6 +244,7 @@ body:not(.play) #amm{display:none!important}
     <button class="lbtn side" data-sheet="rigs">Rigs<small id="lR">Pioneer</small></button>
   </div>
   <div class="lob lr">
+    <button id="cratesB" class="lbtn side" data-sheet="crates">Crates<small id="lCr">0/3 today</small></button>
     <button class="lbtn side soon" data-soon="Friends">Friends<small>Soon</small></button>
     <button class="lbtn side soon" data-soon="Faction">Faction<small>Clan · soon</small></button>
   </div>
@@ -241,11 +264,26 @@ body:not(.play) #amm{display:none!important}
   <div id="shB"></div>
 </div></div>
 
+<div id="crate" class="ov" role="dialog" aria-label="Victory Crate"><div class="cin">
+  <div id="cTier" class="o">Standard</div>
+  <button id="cBox" aria-label="Break a clamp"><svg viewBox="0 0 230 200">
+    <ellipse class="glow" cx="115" cy="78" rx="88" ry="34" fill="var(--tc)"/>
+    <g stroke="#111" stroke-width="5" stroke-linejoin="round">
+      <rect x="25" y="82" width="180" height="100" rx="10" fill="#5d6940"/><rect x="25" y="146" width="180" height="16" fill="#46502f"/>
+      <rect x="92" y="100" width="46" height="40" rx="6" fill="var(--tc)"/><path d="M115 106l5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1z" fill="#fff" stroke-width="3"/>
+      <g class="lid"><rect x="17" y="48" width="196" height="40" rx="10" fill="#76824a"/><rect x="17" y="66" width="196" height="9" fill="var(--tc)" stroke-width="0"/><rect x="17" y="48" width="196" height="40" rx="10" fill="none"/></g>
+      <g class="clamp"><rect x="38" y="68" width="26" height="46" rx="5" fill="#e8862a"/><circle cx="51" cy="91" r="5" fill="#111" stroke="none"/></g>
+      <g class="clamp"><rect x="102" y="68" width="26" height="46" rx="5" fill="#e8862a"/><circle cx="115" cy="91" r="5" fill="#111" stroke="none"/></g>
+      <g class="clamp"><rect x="166" y="68" width="26" height="46" rx="5" fill="#e8862a"/><circle cx="179" cy="91" r="5" fill="#111" stroke="none"/></g>
+    </g></svg></button>
+  <div id="cMsg" class="o"></div><div id="cBtns"></div>
+</div></div>
+
 <div id="end" class="ov"><div class="pw">
   <h1 class="o" id="eT">Victory</h1><p id="eS"></p>
   <div id="eR" class="rew"></div>
   <table><thead><tr><th>Operator</th><th>Kills</th><th>Deaths</th><th>Damage</th></tr></thead><tbody id="eB"></tbody></table>
-  <div class="btns"><button class="x" id="eA">Play again</button><button class="x" id="eM" style="background:#cfc8e0">Lobby</button></div>
+  <div class="btns"><button class="x" id="eC" style="background:#5fe03a;display:none">Open crate</button><button class="x" id="eA">Play again</button><button class="x" id="eM" style="background:#cfc8e0">Lobby</button></div>
 </div></div>
 <div id="rot"><div class="o">Rotate your phone to landscape<br><span style="font-size:16px;color:#ffd24a">Battle Rigs is built for landscape, like the real game</span></div></div>
 
@@ -361,10 +399,29 @@ const RGUP={pioneer:{c:['Hunter-Seeker','Salvo Core can mark up to 4 targets and
 const RANKS=[['Bronze',0,'#d08a4a'],['Silver',250,'#c9d1d9'],['Gold',500,'#ffc42e'],['Platinum',750,'#7fe0e0'],['Champion',1000,'#c98bff']];
 const rankOf=m=>{let r=RANKS[0];for(const x of RANKS)if(m>=x[1])r=x;return r};
 const ROAD=[[25,100,''],[50,150,''],[100,200,''],[150,250,''],[200,300,''],[250,300,'Silver player card'],[350,400,''],[500,500,'Gold player card'],[750,750,'Platinum player card'],[1000,1000,'Champion player card']];
-let PROG={coins:0,ups:{},op:{},rig:{},medals:{},road:{},call:'Operator',day:''};
+let PROG={coins:0,ups:{},op:{},rig:{},medals:{},road:{},call:'Operator',day:'',crate:{day:'',w:0,n:0}};
 try{const p=JSON.parse(localStorage.getItem('rigfall_prog')||'null');if(p)PROG=Object.assign(PROG,p)}catch(e){}
 function saveProg(){try{localStorage.setItem('rigfall_prog',JSON.stringify(PROG))}catch(e){}}
 const upLv=id=>PROG.ups[id]||0;
+const dayKey=()=>{const t=new Date();return t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate()};
+// Victory Crates: the first CRATE.perDay wins each day give one each. Earned crates wait until opened; the daily count resets at midnight.
+// PROG.crate = {day, w: crates earned that day, n: crates waiting to be opened}
+const CRATE={perDay:3,tiers:[
+ {name:'Standard',col:'#b9c3cc',p:.55,win:'100 coins'},
+ {name:'Rare',col:'#4aa8ff',p:.30,win:'250 coins'},
+ {name:'Epic',col:'#c46bff',p:.12,win:'600 coins, or one of a weapon\'s first two upgrades (even chance, always coins once you own them all)'},
+ {name:'Legendary',col:'#ffc42e',p:.03,win:'A random Operator or Rig upgrade you don\'t own (3,000 coins if you own them all)'}]};
+function crateDay(){const c=PROG.crate=PROG.crate||{day:'',w:0,n:0},d=dayKey();if(c.day!==d){c.day=d;c.w=0}return c}
+// called on a win; returns true if it earned a crate
+function earnCrate(){const c=crateDay();if(c.w>=CRATE.perDay)return false;c.w++;c.n++;return true}
+// roll a tier and give the reward (saved straight away, so closing the game mid-opening loses nothing)
+function rollCrate(){const c=crateDay();if(c.n<1)return null;c.n--;let r=Math.random(),t=0;while(t<3&&r>=CRATE.tiers[t].p){r-=CRATE.tiers[t].p;t++}
+ let title='',sub='';const pay=n=>{PROG.coins+=n;title='+'+n.toLocaleString()+' coins'};
+ if(t===0)pay(100);else if(t===1)pay(250);
+ else if(t===2){const ws=WEAPONS.filter(w=>upLv(w.id)<2);if(ws.length&&Math.random()<.5){const w=pick(ws),n=upLv(w.id);PROG.ups[w.id]=n+1;title=WUP[w.id][n][0]+' unlocked!';sub='Upgrade for '+w.name+': '+WUP[w.id][n][1]}else pay(600)}
+ else{PROG.rig=PROG.rig||{};const left=[];OPS.forEach(o=>['g','p'].forEach(k=>{if(!(PROG.op[o.id]||{})[k])left.push([PROG.op,o,k,OPUP])}));RIG_TYPES.forEach(o=>['c','k'].forEach(k=>{if(!(PROG.rig[o.id]||{})[k])left.push([PROG.rig,o,k,RGUP])}));
+  if(left.length){const [own,o,k,D]=pick(left);own[o.id]=Object.assign({},own[o.id],{[k]:true});title=D[o.id][k][0]+' unlocked!';sub='Upgrade for '+o.name+': '+D[o.id][k][1]}else{pay(3000);sub='You already own every upgrade'}}
+ saveProg();return {t,title,sub}}
 const opMedals=id=>PROG.medals[id]||0;
 const hasRig=(u,id,k)=>!!(u&&u.isP&&u.rig&&RT(u).id===id&&PROG.rig&&PROG.rig[id]&&PROG.rig[id][k]);
 const thrustCd=u=>hasOp(u,'kade','p')?2.88:3.6;
@@ -376,7 +433,7 @@ try{const m2=localStorage.getItem('rigfall_m2');if(m2)mastery=JSON.parse(m2)||{}
 const mLevel=id=>{const x=mastery[id]||0;let l=1;for(let i=1;i<MT.length;i++)if(x>=MT[i])l=i+1;return l};
 const wstat=(w,n)=>{const o=Object.assign({},w);for(let i=0;i<n;i++)WUP[w.id][i][2](o);o.ups=n;return o};
 let mDirty=false;setInterval(()=>{if(mDirty){mDirty=false;try{localStorage.setItem('rigfall_m2',JSON.stringify(mastery))}catch(e){}}},2000);
-let LO={op:0,w:0,bw:0,rig:0,map:0,mode:'tdm'};try{const s=JSON.parse(localStorage.getItem('rigfall_loadout')||'null');if(s)LO={op:clamp(s.op|0,0,OPS.length-1),w:clamp(s.w|0,0,5),bw:clamp(s.bw|0,0,2),rig:clamp(s.rig|0,0,RIG_TYPES.length-1),map:clamp(s.map|0,0,1),mode:['tdm','hp','ctf','skm','trn'].includes(s.mode)?s.mode:'tdm'}}catch(e){}
+let LO={op:0,w:0,bw:0,rig:0,map:0,mode:'tdm'};try{const s=JSON.parse(localStorage.getItem('rigfall_loadout')||'null');if(s)LO={op:clamp(s.op|0,0,OPS.length-1),w:clamp(s.w|0,0,5),bw:clamp(s.bw|0,0,2),rig:clamp(s.rig|0,0,RIG_TYPES.length-1),map:clamp(s.map|0,0,1),mode:['tdm','hp','ctf','skm','br','trn'].includes(s.mode)?s.mode:'tdm'}}catch(e){}
 
 /* ================= three setup ================= */
 const DPR=devicePixelRatio||1;const renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:DPR<2,powerPreference:'high-performance'});
@@ -1541,9 +1598,6 @@ addEventListener('keydown',e=>{if(!running)return;const k=e.key.toLowerCase();if
  if((k==='g'||k==='x')&&!e.repeat){if(!P.buster)toast('Grab Breaker Ammo at the centre');else{const g=mouse.on&&screenToGround(mouse.cx,mouse.cy);act('breaker',g?Math.atan2(g.x-P.x,g.z-P.z):null)}}
  if(/^[1-6]$/.test(k)&&!P.rig){if(mode==='trn'){setLoadout(P,P.op,+k-1);LO.w=+k-1;saveLo();toast(WEAPONS[P.w].name)}else{pendLO={op:(pendLO||LO).op,w:+k-1};LO.w=+k-1;saveLo();toast(WEAPONS[+k-1].name+' on respawn')}}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
-// gentle aim assist for touch: an enemy within ~6 degrees of the stick pulls the aim 60% of the way onto it
-function aimAssist(u,a){const w=curW(u);if(w.lob||w.melee)return a;let b=null,bd=.11;for(const e of U){if(e.team===u.team||e.dead||e.calling>0||e.bld)continue;const d=Math.hypot(e.x-u.x,e.z-u.z);if(d>w.range+.6||!seenBy(e,u.team))continue;const da=Math.abs(angDiff(aimAt(u,w,e.x,e.z),a));if(da<bd){bd=da;b=e}}
- return b?angLerp(a,aimAt(u,w,b.x,b.z),.6):a}
 // single-shot weapons: dragging the stick back to the middle cancels the shot
 const aimHeld=t=>t.drag&&(curW(P).auto||Math.hypot(t.dx,t.dy)>.18);
 function readInput(){let mx=0,mz=0;if(keys.a||keys.arrowleft)mx--;if(keys.d||keys.arrowright)mx++;if(keys.w||keys.arrowup)mz--;if(keys.s||keys.arrowdown)mz++;
@@ -1552,7 +1606,7 @@ function readInput(){let mx=0,mz=0;if(keys.a||keys.arrowleft)mx--;if(keys.d||key
  const m=Math.hypot(mx,mz);if(m>1){mx/=m;mz/=m}{const m2=Math.hypot(mx,mz);if(m2<.12){mx=0;mz=0}else{const f=Math.min(1,(m2-.12)/.78)/m2;mx*=f;mz*=f}}
  inp.mouseAim=false;if(!inp.aim&&mouse.on&&now-mouse.t<4){const g=screenToGround(mouse.cx,mouse.cy);if(g){inp.ax=g.x-P.x;inp.az=g.z-P.z;inp.mouseAim=true;inp.aim=true}}
  if(!ctl()){P.mx=P.mz=0;P.hold=false;P.aiming=false;return}
- P.mx=mx;P.mz=mz;P.aiming=inp.aim;if(inp.aim){P.aimA=Math.atan2(inp.ax,inp.az);const m=Math.hypot(inp.ax,inp.az);P.aimD=inp.mouseAim?m:Math.max(.3,m)*curW(P).range;P.aimA=inp.mouseAim?aimAt(P,curW(P),P.x+inp.ax,P.z+inp.az):aimAssist(P,P.aimA)}
+ P.mx=mx;P.mz=mz;P.aiming=inp.aim;if(inp.aim){P.aimA=Math.atan2(inp.ax,inp.az);const m=Math.hypot(inp.ax,inp.az);P.aimD=inp.mouseAim?m:Math.max(.3,m)*curW(P).range;P.aimA=inp.mouseAim?aimAt(P,curW(P),P.x+inp.ax,P.z+inp.az):P.aimA}
  {P.brkAim=false;const bt=Object.values(touches).find(t=>t.k==='bus'&&!t.done);if(bt&&!P.rig){const a=bt.drag?Math.atan2(bt.dx,bt.dy):null;if(P.lance){if(a!=null){P.lance.a=a;P.lance.tgt=null}}else if(P.buster&&BRK[P.bw].id==='deadeye'&&bt.drag&&Math.hypot(bt.dx,bt.dy)>.18){P.brkAim=true;P.aiming=true;if(a!=null){P.aimA=a;P.aimD=BRKW.range}}}}
  const touchAim=Object.values(touches).some(t=>t.k==='at'&&aimHeld(t));P.hold=touchAim||mouse.down}
 
@@ -1698,10 +1752,10 @@ function checkEnd(){if(ended)return;
  if(score[0]>=goal||score[1]>=goal||matchT<=0)endMatch()}
 function matchRewards(win){if(!MATCH()||!P)return '';const id=OPS[P.op].id,m0=opMedals(id);let coins=win>0?50:win<0?20:30;const team=U.filter(u=>(mode==='br'||u.team===0)&&!u.gr&&!u.bld);
  const key=u=>mode==='br'?u.kills:mode==='skm'?u.kills*5+(u.gk||0)-u.deaths*2:mode==='hp'?(u.zoneT||0)+u.kills:mode==='ctf'?(u.caps||0)*30+u.kills*3-u.deaths:u.kills*10-u.deaths;const mvp=team.every(u=>u===P||key(u)<=key(P));if(mvp)coins+=10;
- const today=new Date();const day=today.getFullYear()+'-'+(today.getMonth()+1)+'-'+today.getDate();let fw=false;if(win>0&&PROG.day!==day){PROG.day=day;coins+=150;fw=true}
+ const day=dayKey();let fw=false;const cr=win>0&&earnCrate();$('#eC').style.display=cr||PROG.crate&&PROG.crate.n>0?'':'none';if(win>0&&PROG.day!==day){PROG.day=day;coins+=150;fw=true}
  const dm=win>0?(m0<750?8:m0<1000?6:5):win<0?(m0<100?0:-Math.min(8,Math.round(2+6*(m0-100)/900))):0;
  PROG.coins+=coins;PROG.medals[id]=Math.max(0,m0+dm);saveProg();const r0=rankOf(m0)[0],r1=rankOf(PROG.medals[id]);
- return '<span>+'+coins+' coins'+(fw?' (first win bonus)':'')+(mvp?' · MVP':'')+'</span><span>'+(dm>=0?'+':'')+dm+' medals · '+OPS[P.op].name+' '+PROG.medals[id]+'</span><span>'+(r1[0]!==r0?'Rank up: ':'')+r1[0]+'</span>'}
+ return '<span>+'+coins+' coins'+(fw?' (first win bonus)':'')+(mvp?' · MVP':'')+'</span><span>'+(dm>=0?'+':'')+dm+' medals · '+OPS[P.op].name+' '+PROG.medals[id]+'</span><span>'+(r1[0]!==r0?'Rank up: ':'')+r1[0]+'</span>'+(cr?'<span style="background:#2f7a4a">Victory Crate earned · '+PROG.crate.w+'/'+CRATE.perDay+' today</span>':'')}
 function endMatch(){ended=true;running=false;if(mode==='br'){endBR();return}const win=mode==='skm'&&SKM.cw!==null?(SKM.cw===0?1:-1):score[0]>score[1]?1:score[0]<score[1]?-1:0;$('#eR').innerHTML=matchRewards(win);
  $('#eT').textContent=win>0?'Victory!':win<0?'Defeat':'Draw';$('#eT').style.color=win>0?'#ffd24a':win<0?'#ff6a6a':'#fff';
  $('#eS').textContent='Blue '+score[0]+' – '+score[1]+' Red'+(mode==='skm'&&SKM.cw!==null?' (points) · '+(SKM.cw===0?'Red':'Blue')+' Core destroyed':mode==='hp'||mode==='skm'?' (points)':mode==='ctf'?' (captures)'+(CTF.ot?' · overtime':''):' (kills)')+' · '+(mode==='skm'?SKM_MAP.name:MAPS[LO.map].name);$('#end thead').innerHTML='<tr><th>Operator</th><th>Kills</th><th>Deaths</th><th>Damage</th>'+(mode==='hp'?'<th>Zone time</th>':mode==='ctf'?'<th>Captures</th>':mode==='skm'?'<th>Grunts</th>':'')+'</tr>';
@@ -1717,6 +1771,7 @@ function endBR(){const pl=P.place||1,win=pl===1?1:pl<=4?0:-1;$('#eR').innerHTML=
 function toMenu(){teardown();mode=null;document.body.classList.remove('play','skm','br');$('#top').style.display='none';$('#score').classList.remove('tdm');$('#end').classList.remove('on');$('#menu').classList.add('on');updMenuLo()}
 const MODES={tdm:'Team Deathmatch',hp:'Hardpoint',ctf:'Capture the Flag',skm:'Skirmish',br:'Battle Royale',trn:'Training Ground'};
 function updMenuLo(){const o=OPS[LO.op],m=opMedals(o.id),r=rankOf(m);
+ {const c=crateDay();$('#cratesB').classList.toggle('rdy',c.n>0);$('#lCr').textContent=c.n>0?c.n+' to open!':c.w+'/'+CRATE.perDay+' today'}
  $('#lOp').textContent=o.name;$('#lW').textContent=WEAPONS[LO.w].name+' · '+BRK[LO.bw].name;$('#lR').textContent=RIG_TYPES[LO.rig].name;$('#lName').textContent=o.name+' · '+WEAPONS[LO.w].name;
  $('#lMed').innerHTML='';const sp=document.createElement('span');sp.className='rk';sp.style.background=r[2];sp.textContent=r[0];$('#lMed').append(m+' medals ',sp);
  $('#csName').textContent=PROG.call||'Operator';const tot=OPS.reduce((a,o)=>a+opMedals(o.id),0);$('#csRank').textContent=tot+' total medals';
@@ -1805,7 +1860,22 @@ $('#qt').onclick=()=>{if(panelOpen)togglePanel();toMenu()};
 
 function updMaps(){document.querySelectorAll('[data-map]').forEach(b=>b.classList.toggle('sel',+b.dataset.map===LO.map))}
 
-$('#eA').onclick=()=>startMode(mode);$('#eM').onclick=toMenu;
+$('#eA').onclick=()=>startMode(mode);$('#eM').onclick=toMenu;$('#eC').onclick=()=>openCrate();
+// ---- opening a crate: three clamps to break; each one can raise the tier, then the lid pops
+let CR=null;
+function openCrate(){const R=rollCrate();if(!R){closeCrate();return}if(!AC)initAudio();if(AC&&AC.state==='suspended')AC.resume();
+ const ups=[0,1,2].sort(()=>Math.random()-.5).slice(0,R.t);CR={R,ups,step:0,t:0};const el=$('#crate');el.classList.remove('open');el.classList.add('on');el.querySelectorAll('.clamp').forEach(c=>c.classList.remove('off'));
+ crateTier(0);$('#cMsg').textContent='Tap to break the clamps';$('#cBtns').innerHTML='';$('#cBox').disabled=false}
+function crateTier(t){$('#crate').style.setProperty('--tc',CRATE.tiers[t].col);$('#cTier').textContent=CRATE.tiers[t].name}
+function crateTap(){if(!CR||CR.step>2)return;const c=CR,i=c.step++,up=c.ups.includes(i),bx=$('#cBox');$('#crate').querySelectorAll('.clamp')[i].classList.add('off');
+ bx.classList.remove('hit','up');void bx.offsetWidth;bx.classList.add(up?'up':'hit');if(up){c.t++;crateTier(c.t);sfx('kill')}else sfx('heavy',.8);
+ const left=3-c.step;$('#cMsg').textContent=(up?'Upgraded to '+CRATE.tiers[c.t].name+'! ':'')+(left?left+' clamp'+(left>1?'s':'')+' left':'Opening…');
+ if(!left){bx.disabled=true;setTimeout(()=>{if(CR===c)crateShow()},650)}}
+function crateShow(){const R=CR.R,n=crateDay().n;$('#crate').classList.add('open');sfx(R.t>1?'rig':'boom');if(R.t>1)sfx('kill');
+ $('#cMsg').innerHTML=esc(R.title)+(R.sub?'<small>'+esc(R.sub)+'</small>':'');
+ $('#cBtns').innerHTML=(n?'<button class="x" data-c="more" style="background:#5fe03a">Open another ('+n+')</button>':'')+'<button class="x" data-c="done">Done</button>'}
+function closeCrate(){CR=null;$('#crate').classList.remove('on','open');$('#eC').style.display=crateDay().n>0?'':'none';if(sheetKind)renderSheet();if(!mode)updMenuLo()}
+$('#cBox').onclick=crateTap;$('#cBtns').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;if(b.dataset.c==='more')openCrate();else closeCrate()};
 // ===================== lobby sheets =====================
 function rankChip(m){const r=rankOf(m);return '<span class="rk" style="background:'+r[2]+'">'+r[0]+'</span>'}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1828,12 +1898,17 @@ function renderSheet(){const k=sheetKind,B=$('#shB');if(!k)return;let h='';
  else if(k==='journey'){$('#shT').textContent='Journey';const o=OPS[jOp],m=opMedals(o.id),got=PROG.road[o.id]||0;
   h='<div class="tabs">'+OPS.map((x,i)=>'<button class="mp'+(i===jOp?' sel':'')+'" data-act="jop" data-i="'+i+'">'+x.name+'</button>').join('')+'</div><p style="font-family:system-ui">'+o.name+': '+m+' medals '+rankChip(m)+'. Win matches with '+o.name+' to earn medals and climb the road.</p><div class="road">'+
    ROAD.map((r,i)=>{const reach=m>=r[0],claimed=i<got;return '<div class="rstep'+(claimed?' got':'')+'"><span class="m o">'+r[0]+'</span><span class="t">'+r[1]+' coins'+(r[2]?' + '+r[2]:'')+'</span>'+(claimed?'<button class="sbtn own" disabled>Claimed</button>':reach&&i===got?'<button class="sbtn" data-act="claim" data-id="'+o.id+'">Claim</button>':'<button class="sbtn dim" disabled>'+(reach?'Claim earlier first':'Locked')+'</button>')+'</div>'}).join('')+'</div>'}
+ else if(k==='crates'){$('#shT').textContent='Victory Crates';const c=crateDay(),t=new Date(),mid=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1),mn=Math.max(1,Math.ceil((mid-t)/6e4));
+  h='<p style="font-family:system-ui">Your first '+CRATE.perDay+' wins each day earn a crate each, in any mode except Training. In Battle Royale, only 1st place counts as a win. Unopened crates are kept. New wins count again in '+Math.floor(mn/60)+' h '+mn%60+' min.</p><div class="cday">'+
+   [0,1,2].map(i=>'<div class="scard'+(i<c.w?' got':'')+'"><h3 class="o">Win '+(i+1)+'</h3><p>'+(i<c.w?'Crate earned':'Not yet')+'</p></div>').join('')+'</div>'+
+   '<p>'+(c.n?'<button class="x" data-act="crate" style="background:#5fe03a">Open crate ('+c.n+')</button>':'<button class="x" disabled style="background:#57506a;color:#ddd">No crates to open</button>')+'</p>'+
+   '<div class="scard"><h3 class="o">What\'s inside</h3><table class="odds"><tr><th>Crate</th><th>Chance</th><th>Reward</th></tr>'+CRATE.tiers.map(q=>'<tr><td style="color:'+q.col+'">'+q.name+'</td><td>'+Math.round(q.p*100)+'%</td><td>'+q.win+'</td></tr>').join('')+'</table></div>'}
  else if(k==='mode'){$('#shT').textContent='Gamemode';const md=LO.mode||'tdm';
   h='<div class="modes">'+[['tdm','Team Deathmatch','3v3 against bots. First team to 15 kills, or the most after 3 minutes.'],['hp','Hardpoint','3v3 against bots. Hold the zone to score; it moves every 40 s. First to 100.'],['skm','Skirmish','4v4 on Crossfire with AI grunts and home bases. Destroy the enemy Core to win, or reach '+SKM.goal+' points (grunt 1, Operator 5, Rig or turret 10). 4 minutes.'],['ctf','Capture the Flag','3v3 against bots. Grab the enemy flag and run it home. First to 3 captures, 3 minutes.'],['br','Battle Royale','10 Operators, no teams, on Scrapyard. Break supply crates for Rig cells, grab Breaker Ammo from five boxes or fallen Operators, and stay ahead of the gas. Last one standing wins.'],['trn','Training Ground','Dummies, a boss, a range lane and a sentry. No rewards.']].map(x=>'<button class="mode '+x[0]+' o" data-act="mode" data-m="'+x[0]+'" style="'+(md===x[0]?'outline:4px solid #ffd24a':'')+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>').join('')+'</div>'+
    (md==='trn'||md==='skm'?'':'<div class="maps"><span class="o">Map</span>'+MAPS.map((mp,i)=>'<button class="mp'+(i===LO.map?' sel':'')+'" data-act="map" data-i="'+i+'">'+mp.name+'</button>').join('')+'</div>')}
  else if(k==='settings'){$('#shT').textContent='Menu';h='<div class="sgrid"><div class="scard"><h3 class="o">Sound</h3><button class="sbtn" data-act="sound">'+(muted?'Sound off':'Sound on')+'</button></div>'+
    '<div class="scard"><h3 class="o">Performance</h3><p>Show frame rate, game ticks per second and the slowest frame (ms) in the corner.</p><button class="sbtn" data-act="fps">'+(FX.stats?'Hide':'Show')+' FPS counter</button></div>'+
-   '<div class="scard"><h3 class="o">Prototype coins</h3><p>Add coins to test upgrades. Not in the real game.</p><button class="sbtn" data-act="coins">+100,000 coins</button></div>'+
+   '<div class="scard"><h3 class="o">Prototype coins</h3><p>Add coins or crates to test upgrades. Not in the real game.</p><button class="sbtn" data-act="coins">+100,000 coins</button> <button class="sbtn" data-act="tcrate">+1 test crate</button></div>'+
    '<div class="scard"><h3 class="o">Reset progress</h3><p>Clears coins, upgrades, medals, Journey and mastery saved in this browser.</p><button class="sbtn dim" data-act="reset">Reset everything</button></div>'+
    '<div class="scard"><h3 class="o">Controls</h3><p>Touch: left thumb moves; drag on the right to aim the cone (hold to fire automatics, release for semi-autos); tap to fire at the nearest target. Buttons: Thrust, Gadget, Rig, Rig Breaker.</p><p>Keyboard: WASD move · mouse aim · click fire · Space thrust · Q gadget · E Rig / eject · F Rig super · G Rig Breaker · R reload · Tab loadout.</p></div></div>'}
  else if(k==='call'){$('#shT').textContent='Call sign';h='<div class="scard"><p>Your call sign shows over your head and in the kill feed.</p><input id="csIn" maxlength="14" value="'+esc(PROG.call||'')+'" style="font:inherit;font-size:20px;padding:8px 12px;border-radius:10px;border:3px solid #111;width:min(100%,320px)"> <button class="sbtn" data-act="savecall">Save</button></div>'}
@@ -1841,6 +1916,7 @@ function renderSheet(){const k=sheetKind,B=$('#shB');if(!k)return;let h='';
  B.innerHTML=h}
 $('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='wtab'){wTab=b.dataset.t;renderSheet();return}
+ if(a==='crate'){openCrate();return}
  if(a==='selbw'){LO.bw=+b.dataset.i;saveLo();if(P&&!P.buster)P.bw=LO.bw;renderSheet();updMenuLo();toast(BRK[LO.bw].name+' equipped');return}
  if(a==='selop'){LO.op=+b.dataset.i}else if(a==='selw'){LO.w=+b.dataset.i}else if(a==='selrig'){LO.rig=+b.dataset.i}
  else if(a==='buyw'){const id=b.dataset.id,n=upLv(id),c=UPCOST[n];if(n>=4)return;if(PROG.coins<c){toast('Not enough coins');return}PROG.coins-=c;PROG.ups[id]=n+1;saveProg();toast(WUP[id][n][0]+' installed!')}
@@ -1852,7 +1928,8 @@ $('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  else if(a==='sound'){muted=!muted;$('#mu').textContent=muted?'Sound off':'Sound on'}
  else if(a==='fps'){FX.stats=!FX.stats;$('#fps').style.display=FX.stats?'block':'none';try{localStorage.setItem('rigfall_fps',FX.stats?'1':'')}catch(e){}renderSheet();return}
  else if(a==='coins'){PROG.coins+=100000;saveProg();toast('+100,000 coins')}
- else if(a==='reset'){PROG={coins:0,ups:{},op:{},rig:{},medals:{},road:{},call:PROG.call,day:''};mastery={};mDirty=true;saveProg();toast('Progress reset')}
+ else if(a==='tcrate'){crateDay().n++;saveProg();toast('+1 Victory Crate')}
+ else if(a==='reset'){PROG={coins:0,ups:{},op:{},rig:{},medals:{},road:{},call:PROG.call,day:'',crate:{day:'',w:0,n:0}};mastery={};mDirty=true;saveProg();toast('Progress reset')}
  else if(a==='savecall'){const v=($('#csIn').value||'').trim().slice(0,14);PROG.call=v||'Operator';saveProg();closeSheet();return}
  saveLo();renderSheet()});
 $('#shX').onclick=closeSheet;
