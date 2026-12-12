@@ -2157,7 +2157,7 @@ function renderSheet(){const k=sheetKind,B=$('#shB');if(!k)return;let h='';
    (md==='trn'||md==='skm'?'':'<div class="maps"><span class="o">Map</span>'+MAPS.map((mp,i)=>'<button class="mp'+(i===LO.map?' sel':'')+'" data-act="map" data-i="'+i+'">'+mp.name+'</button>').join('')+'</div>')}
  else if(k==='settings'){$('#shT').textContent='Menu';h='<div class="sgrid"><div class="scard"><h3 class="o">Sound</h3><button class="sbtn" data-act="sound">'+(muted?'Sound off':'Sound on')+'</button></div>'+
    '<div class="scard"><h3 class="o">Performance</h3><p>Show frame rate, game ticks per second and the slowest frame (ms) in the corner.</p><button class="sbtn" data-act="fps">'+(FX.stats?'Hide':'Show')+' FPS counter</button></div>'+
-   '<div class="scard"><h3 class="o">Prototype coins</h3><p>Add coins or crates to test upgrades. Not in the real game.</p><button class="sbtn" data-act="coins">+100,000 coins</button> <button class="sbtn" data-act="tcrate">+1 test crate</button></div>'+
+   '<div class="scard"><h3 class="o">Prototype coins</h3><p>Add coins or crates to test upgrades. Not in the real game.</p><button class="sbtn" data-act="coins">+100,000 coins</button> <button class="sbtn" data-act="tcrate">+1 test crate</button> <button class="sbtn" data-act="dcrate">Reset daily crates</button></div>'+
    '<div class="scard"><h3 class="o">Reset progress</h3><p>Clears coins, upgrades, medals, Journey and mastery saved in this browser.</p><button class="sbtn dim" data-act="reset">Reset everything</button></div>'+
    '<div class="scard"><h3 class="o">Controls</h3><p>Touch: left thumb moves; drag on the right to aim the cone (hold to fire automatics, release for semi-autos); tap to fire at the nearest target. Buttons: Thrust, Gadget, Rig, Rig Breaker.</p><p>Keyboard: WASD move · mouse aim · click fire · Space thrust · Q gadget · E Rig / eject · F Rig super · G Rig Breaker · R reload · Tab loadout.</p></div></div>'}
  else if(k==='call'){$('#shT').textContent='Call sign';h='<div class="scard"><p>Your call sign shows over your head and in the kill feed.</p><input id="csIn" maxlength="14" value="'+esc(PROG.call||'')+'" style="font:inherit;font-size:20px;padding:8px 12px;border-radius:10px;border:3px solid #111;width:min(100%,320px)"> <button class="sbtn" data-act="savecall">Save</button></div>'}
@@ -2178,6 +2178,7 @@ $('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  else if(a==='sound'){muted=!muted;$('#mu').textContent=muted?'Sound off':'Sound on'}
  else if(a==='fps'){FX.stats=!FX.stats;$('#fps').style.display=FX.stats?'block':'none';try{localStorage.setItem('rigfall_fps',FX.stats?'1':'')}catch(e){}renderSheet();return}
  else if(a==='coins'){PROG.coins+=100000;saveProg();toast('+100,000 coins')}
+ else if(a==='dcrate'){crateDay().w=0;saveProg();toast('Daily crates reset: '+CRATE.perDay+' left today')}
  else if(a==='tcrate'){crateDay().n++;saveProg();toast('+1 Victory Crate')}
  else if(a==='reset'){PROG={coins:0,ups:{},op:{},rig:{},medals:{},road:{},call:PROG.call,day:'',crate:{day:'',w:0,n:0}};mastery={};mDirty=true;saveProg();toast('Progress reset')}
  else if(a==='savecall'){const v=($('#csIn').value||'').trim().slice(0,14);PROG.call=v||'Operator';saveProg();closeSheet();return}
