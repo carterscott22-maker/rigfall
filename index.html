@@ -325,7 +325,7 @@ const WEAPONS=[
   desc:'One heavy slug. Hold to focus, then release on gold for 75 damage instead of 50. Very wide cone until you focus.'},
  {id:'dynamo',name:'Dynamo R-6',cls:'Arc burst rifle',dmg:17,rigDmg:25,rpm:273,brst:3,bgap:.07,bcd:.5,mag:24,rel:1.8,range:7,base:2.4,move:5,bloom:.35,bloomMax:4,rec:12,spd:32,pel:1,auto:false,mob:1,col:0x7ff6ff,len:.56,arc:{n:1,r:2.5,k:.5},
   desc:'Aim and release to fire a 3-round burst. Arc rounds hit Rigs about 50% harder and jump to 1 more enemy within 2.5 tiles for half damage.'},
- {id:'stormcoil',name:'Stormcoil T-3',cls:'Arc sidearm',dmg:12,rigDmg:18,rpm:480,mag:18,rel:1.4,range:5.5,base:3,move:3,bloom:.5,bloomMax:5,rec:14,spd:28,pel:1,auto:true,mob:1.05,col:0x7ff6ff,len:.34,arc:{n:2,r:3,k:.5},
+ {id:'stormcoil',name:'Stormcoil T-3',cls:'Arc sidearm',dmg:12,rigDmg:18,rpm:420,mag:18,rel:1.4,range:5.5,base:3,move:3,bloom:.5,bloomMax:5,rec:14,spd:28,pel:1,auto:true,mob:1.05,col:0x7ff6ff,len:.34,arc:{n:2,r:3,k:.5},
   desc:'Light automatic sidearm. Arc rounds hit Rigs about 50% harder and jump through up to 2 more enemies, 3 tiles at a time, for half damage.'},
 ];
 WEAPONS.forEach(w=>{if(!w.melee&&!w.lob)w.spd=+(w.spd*1.12).toFixed(1)}); // +12% projectile speed for snappier hits
@@ -1978,7 +1978,7 @@ $('#cBox').onclick=crateTap;$('#cBtns').onclick=e=>{const b=e.target.closest('[d
    They run only their own movement themselves (clTick), nudged toward what the host says, and draw everyone else a moment in the past.
    Each player sees their own team as blue at the bottom: red-team players get the map turned half a circle (NET.f = -1).
    PeerJS only introduces the devices to each other by room code; it's downloaded when someone opens a room, never in normal play. */
-const NETV=3,ROOMID='battle-rigs-room-',RMODES=['tdm','hp','ctf'],RKEY='ABCDEFGHJKMNPQRSTUVWXYZ';
+const NETV=4,ROOMID='battle-rigs-room-',RMODES=['tdm','hp','ctf'],RKEY='ABCDEFGHJKMNPQRSTUVWXYZ';
 let ROOM=null,PEER=null,HC=null,PEERS=[],netMsg='',joinCode='',netTok=0,netOid=0;
 const secs=()=>performance.now()/1e3,fin=v=>typeof v==='number'&&isFinite(v),q3=v=>Math.round(v*1e3)/1e3;
 const myLo=()=>({op:LO.op,w:LO.w,rig:LO.rig,bw:LO.bw}),cleanLo=l=>{l=l||{};return {op:clamp(l.op|0,0,OPS.length-1),w:clamp(l.w|0,0,WEAPONS.length-1),rig:clamp(l.rig|0,0,RIG_TYPES.length-1),bw:clamp(l.bw|0,0,BRK.length-1)}};
