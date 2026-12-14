@@ -481,7 +481,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x39456f);
 // graphics level: 2 high, 1 medium (shadows every other frame, no ink lines on units), 0 low (no real shadows). "auto" steps down if the device can't keep up
 const GFX={set:'auto',q:2,slow:0,f:0};try{const v=JSON.parse(localStorage.getItem('riglook_gfx')||'null');if(v){GFX.set=['auto','high','medium','low'].includes(v.set)?v.set:'auto';GFX.q=GFX.set==='auto'?Math.max(0,Math.min(2,v.q|0)):{high:2,medium:1,low:0}[GFX.set]}}catch(e){}
 const gfxMax=()=>Math.min(DPR,[.8,1.25,2][GFX.q]); // sharpest picture each level may use
-function setGfx(q,set){GFX.q=q;if(set){GFX.set=set;GFX.lock=false;GFX.from=null}pxr=set?gfxMax():Math.min(pxr,gfxMax());renderer.setPixelRatio(pxr);renderer.setSize(innerWidth,innerHeight,false);sun.castShadow=q>0;INK.visible=q>1;U.forEach(u=>u.M.g.traverse(o=>{if(o.userData.blob)o.visible=q===0}));if(set)saveGfx()}
+function setGfx(q,set){GFX.q=q;if(set){GFX.set=set;GFX.lock=false;GFX.from=null}pxr=set?gfxMax():Math.min(pxr,gfxMax());renderer.setPixelRatio(pxr);renderer.setSize(innerWidth,innerHeight,false);sun.castShadow=q>0;INK.visible=q>1;U.forEach(u=>[u.M.g,u.rig&&u.rig.R.g].forEach(g=>g&&g.traverse(o=>{if(o.userData.blob)o.visible=q===0})));if(set)saveGfx()}
 function saveGfx(){const q=GFX.q;try{localStorage.setItem('riglook_gfx',JSON.stringify({set:GFX.set,q}))}catch(e){}}
 // many copies of one shape, split into 8x8-tile groups so anything off screen is skipped. list: [matrix, colour]
 function chunked(geo,mat,list,o){const ch={},p=new THREE.Vector3();list.forEach(e=>{p.setFromMatrixPosition(e[0]);const k=Math.floor(p.x/8)+','+Math.floor(p.z/8);(ch[k]=ch[k]||[]).push(e)});
@@ -664,7 +664,7 @@ function flip(g){const i=g.index.array;for(let k=0;k<i.length;k+=3){const t=i[k]
 const RAYS=[];for(let i=0;i<22;i++){const y=1-(i+.5)/22,r=Math.sqrt(1-y*y),a=i*2.39996;RAYS.push([Math.cos(a)*r,y,Math.sin(a)*r])}
 class Kit{constructor(){this.l={};this.pr=[]}
  add(limb,g,col,o,x,y,z,rx,ry,rz){o=o||{};const m=new THREE.Matrix4().compose(V3(x||0,y||0,z||0),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,rz||0)),V3(1,1,1));g.computeBoundingBox();const b=g.boundingBox,c=b.getCenter(V3(0,0,0)),h=b.getSize(V3(0,0,0)).multiplyScalar(.5);g.applyMatrix4(m);
-  const pr=o.noOcc?null:{c,h,inv:m.clone().invert(),limb,ell:!!o.ell};const L=this.l[limb]||(this.l[limb]={parts:[],off:[0,0,0]});L.parts.push({g,col:new THREE.Color(col),r:o.r==null?.62:o.r,m:o.m||0,e:o.e||0,pr});if(pr)this.pr.push(pr);return this}
+  const pr=o.noOcc?null:{c,h,inv:m.clone().invert(),limb,ell:!!o.ell};const L=this.l[limb]||(this.l[limb]={parts:[],off:[0,0,0]});L.parts.push({g,col:new THREE.Color(col),r:o.r==null?.62:o.r,m:o.m||0,e:o.e||0,alt:o.alt==null?null:new THREE.Color(o.alt),pr});if(pr)this.pr.push(pr);return this}
  bake(ground){const out={};const near=(ox,oy,oz,skip)=>{const N=[],R=.34;for(const p of this.pr){if(p===skip)continue;const o=this.l[p.limb].off,e=p.inv.elements,X=ox-o[0],Y=oy-o[1],Z=oz-o[2],hx=p.h.x,hy=p.h.y,hz=p.h.z;
     const px=e[0]*X+e[4]*Y+e[8]*Z+e[12]-p.c.x;if(px>hx+R||px<-hx-R)continue;const py=e[1]*X+e[5]*Y+e[9]*Z+e[13]-p.c.y;if(py>hy+R||py<-hy-R)continue;const pz=e[2]*X+e[6]*Y+e[10]*Z+e[14]-p.c.z;if(pz>hz+R||pz<-hz-R)continue;
     const a=Math.max(0,Math.abs(px)-hx),b=Math.max(0,Math.abs(py)-hy),c=Math.max(0,Math.abs(pz)-hz);if(a*a+b*b+c*c>R*R)continue;N.push(p,px,py,pz)}return N}; // only parts close enough to shade this corner
@@ -680,7 +680,7 @@ class Kit{constructor(){this.l={};this.pr=[]}
    for(const p of L.parts){const gp=p.g.attributes.position,gn=p.g.attributes.normal,ix=p.g.index.array,ge=p.g.attributes.edge;p.g.computeBoundingBox();const y0=p.g.boundingBox.min.y,yh=p.g.boundingBox.max.y-y0||1;for(let i=0;i<ix.length;i++)I[q++]=ix[i]+v;
     for(let i=0;i<gp.count;i++,v++){const x=gp.getX(i),y=gp.getY(i),z=gp.getZ(i),a=gn.getX(i),b=gn.getY(i),c=gn.getZ(i);P.set([x,y,z],v*3);N.set([a,b,c],v*3);M.set([p.r,p.m,p.e],v*3);let ao=1;
      if(!p.e){const o=L.off,wx=x+o[0]+a*.012,wy=y+o[1]+b*.012,wz=z+o[2]+c*.012;let s=0;const nb=near(wx,wy,wz,p.pr);if(nb.length)for(const r of RAYS){const g=r[0]*a+r[1]*b+r[2]*c<0?-1:1;s+=occ(nb,r[0]*g,r[1]*g,r[2]*g)}ao=1-Math.min(.62,s/RAYS.length*1.1)}
-     const sh=p.e?1:ao*(.74+.3*(y-y0)/yh),hi=p.e||!ge?0:ge.getX(i)*clamp(b+.3,0,1)*.13,q0=p.col;C.set([lerp(q0.r*lerp(sh,1,.0),1,hi),lerp(q0.g*sh,1,hi),lerp(q0.b*lerp(sh,1,.18),1,hi)],v*3)}}
+     const sh=p.e?1:ao*(.74+.3*(y-y0)/yh),hi=p.e||!ge?0:ge.getX(i)*clamp(b+.3,0,1)*.13,q0=p.col;const put=(A,c)=>A.set([lerp(c.r*sh,1,hi),lerp(c.g*sh,1,hi),lerp(c.b*lerp(sh,1,.18),1,hi)],v*3);put(C,q0);if(this.alt)put(L.C2||(L.C2=new Float32Array(C.length)),p.alt||q0)}}
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));g.setAttribute('aMat',new THREE.BufferAttribute(M,3));g.setIndex(new THREE.BufferAttribute(I,1));out[k]=g}
   return out}}
 // painted look: colour, light edges and soft shade are baked into the model; the material only adds light, a small gloss and a pale rim
@@ -806,48 +806,85 @@ function buildOperator(op,ringC){const G0=opKit(op),HIP=.44,g=new THREE.Group(),
  const ring=new THREE.Mesh(DISC,basic(me?0x2fd8ff:ringC,{map:ringTex,transparent:true,opacity:.95,depthWrite:false}));ring.scale.setScalar(me?.66:.58);ring.position.y=.03;g.add(ring);
  const shield=new THREE.Mesh(SPH,basic(0x7fe0ff,{transparent:true,opacity:.25,depthWrite:false}));shield.scale.setScalar(1.45);shield.position.y=.65;shield.visible=false;g.add(shield);
  const dk=toon(0x3a3d44),acc=toon(0xe8862a);return {g,body,up,lL,lR,aL,aR,gun,head,jets,mats,acc,dk,ring,shield,aRx:-.7,glow:mat.userData.glow}}
-function buildRig(ringC,T){T=T||RIG_TYPES[0];const ty=T.id;
- const g=new THREE.Group(),mats=[];const M=c=>{const m=toon(c);mats.push(m);return m};
- const ol=M(T.col[0]),tan=M(T.col[1]),dk=M(0x2e302b),or=M(ringC===TEAMC[1]?0xd23a30:0xe8862a),red=M(0xc8402a),eye=basic(ringC===TEAMC[1]?0xff5a4a:0x4ff4ff);
- const grp=(x,y,z)=>{const q=new THREE.Group();q.position.set(x,y,z);g.add(q);return q};
- const leg=x=>{const l=grp(x,1,0);part(l,BOX,dk,0,-.18,0,.36,.48,.42,.045);part(l,BOX,ol,0,-.6,.02,.44,.46,.5,.045);part(l,BOX,dk,0,-.9,.08,.5,.2,.72,.045);part(l,BOX,or,0,-.5,.28,.3,.18,.06,0);return l};
- const legL=leg(-.42),legR=leg(.42);
- const hips=grp(0,1.08,0);part(hips,BOX,dk,0,0,0,.82,.3,.52,.045);
- const torso=grp(0,1.66,0);
- part(torso,BOX,ol,0,0,0,1.3,.86,.96,.05);part(torso,BOX,tan,0,-.06,.47,1.0,.52,.1,.03);
- part(torso,CYL,eye,0,.12,.54,.36,.06,.36,0).rotation.x=Math.PI/2;part(torso,CYL,dk,0,.12,.52,.46,.05,.46,0).rotation.x=Math.PI/2;
- part(torso,BOX,dk,-.46,.14,.5,.18,.26,.04,0);part(torso,BOX,dk,.46,.14,.5,.18,.26,.04,0);
- part(torso,BOX,dk,0,.48,-.05,.74,.12,.62,.03);part(torso,BOX,or,0,-.32,0,1.32,.08,.98,0);
- const pod=x=>{const p=grp(x,2.38,-.2);
-  if(ty==='warhound'){part(p,CYL,dk,0,0,-.1,.22,.5,.22,.04);part(p,CYL,or,0,.26,-.1,.24,.06,.24,0)}
-  else if(ty==='longbow'){if(x<0){const t=part(p,CYL,dk,0,.25,0,.34,1.1,.34,.04);t.rotation.x=.55;part(p,CYL,or,0,.72,.3,.38,.08,.38,0).rotation.x=.55}else{part(p,CYL,tan,0,.1,0,.5,.06,.5,.03).rotation.x=-.5;part(p,BOX,dk,0,-.15,0,.08,.3,.08,0)}}
-  else if(ty==='ronin'){}
-  else if(ty==='bruiser'){part(p,CYL,dk,0,.02,-.05,.5,.46,.5,.04).rotation.z=Math.PI/2;part(p,CYL,tan,x>0?.2:-.2,.02,-.05,.4,.1,.4,0).rotation.z=Math.PI/2;part(p,BOX,or,0,.26,-.05,.2,.06,.3,0)}
-  else if(ty==='undertow'){part(p,CYL,dk,0,.02,0,.56,.16,.56,.04);part(p,CYL,tan,0,.16,0,.4,.12,.4,.03);part(p,SPH,basic(0xb08cff),0,.28,0,.28,.28,.28,0)}
-  else if(ty==='pioneer'){part(p,BOX,dk,0,0,0,.4,.34,.5,.04);for(let i=0;i<2;i++)for(let j=0;j<2;j++)part(p,BOX,red,-.08+i*.16,-.07+j*.14,.26,.1,.09,.04,0);part(p,BOX,dk,0,-.3,-.05,.12,.3,.12,.03)}
-  else{const f=part(p,BOX,tan,0,0,-.15,.08,.36,.6,.03);f.rotation.x=-.5;part(p,BOX,or,0,.12,-.28,.09,.08,.3,0).rotation.x=-.5}
-  if(ty==='ronin'){const h=part(p,BOX,tan,x>0?-.05:.05,.15,.1,.08,.7,.22,.03);h.rotation.z=x>0?-.45:.45;h.rotation.x=-.2}
-  if(ty==='warhound')for(let i=0;i<2;i++)for(let j=0;j<2;j++)part(p,BOX,red,-.08+i*.16,-.2+j*.14,.14,.08,.08,.03,0);return p};
- const podL=pod(.5),podR=pod(-.5); // facing +z, the right side is -x
- const armL=grp(.88,1.86,0);part(armL,BOX,ol,0,0,0,.42,.42,.52,.045);part(armL,BOX,dk,0,-.36,0,.26,.4,.3,.04);part(armL,BOX,tan,0,-.78,.06,.42,.52,.5,.045);part(armL,BOX,dk,0,-1.1,.08,.32,.24,.32,.04);
- const armR=grp(-.88,1.86,0);part(armR,BOX,ol,0,0,0,.42,.42,.52,.045);part(armR,BOX,dk,0,-.34,0,.26,.36,.3,.04);part(armR,BOX,tan,0,-.62,.22,.44,.42,.66,.045);
- if(ty==='warhound'){part(armR,CYL,dk,0,-.62,.7,.46,.5,.46,.04).rotation.x=Math.PI/2;part(armR,CYL,or,0,-.62,.5,.5,.08,.5,0).rotation.x=Math.PI/2;
-  part(armL,BOX,tan,0,-.72,.46,.8,.95,.12,.04);part(armL,BOX,or,0,-.5,.53,.8,.1,.02,0);part(armL,BOX,dk,0,-.9,.53,.4,.08,.02,0)}
- else if(ty==='longbow'){part(armR,CYL,dk,0,-.62,.75,.2,.5,.2,.04).rotation.x=Math.PI/2}
- else if(ty==='ronin'){part(armR,BOX,dk,0,-.62,.35,.14,.14,.4,.03);part(armR,BOX,or,0,-.62,.57,.4,.08,.08,0);part(armR,BOX,basic(0xdfe8f0),0,-.62,1.45,.07,.2,1.75,.03);part(armR,BOX,basic(0x7ff6ff),0,-.5,1.45,.03,.03,1.7,0);
-  part(armL,CYL,dk,0,-.95,.25,.5,.08,.5,.03).rotation.x=Math.PI/2;part(armL,CYL,basic(0x7ff6ff),0,-.95,.3,.3,.04,.3,0).rotation.x=Math.PI/2;part(torso,BOX,tan,0,.05,-.56,.5,.6,.1,.03)}
- else if(ty==='bruiser'){part(armR,CYL,dk,0,-.62,.85,.5,.95,.5,.045).rotation.x=Math.PI/2;part(armR,CYL,tan,0,-.62,1.3,.6,.16,.6,.04).rotation.x=Math.PI/2;part(armR,CYL,or,0,-.62,.55,.54,.1,.54,0).rotation.x=Math.PI/2;part(armR,CYL,basic(0x14121a),0,-.62,1.39,.36,.02,.36,0).rotation.x=Math.PI/2;
-  part(armL,BOX,dk,0,-1.1,.1,.56,.4,.56,.045);part(armL,BOX,or,0,-.92,.1,.58,.06,.58,0);part(torso,BOX,tan,0,.46,.2,1.1,.14,.5,.03);part(torso,BOX,dk,0,.05,-.56,.9,.5,.14,.03)}
- else if(ty==='undertow'){part(armR,BOX,dk,0,-.62,.6,.2,.16,.5,.03);const s=part(armR,CYL,M(0xc9d1d9),0,-.5,.95,.8,.08,.8,.03);for(let i=0;i<8;i++){const a=i*.785,tt=part(armR,BOX,dk,Math.sin(a)*.42,-.5,.95+Math.cos(a)*.42,.14,.07,.14,0);tt.rotation.y=a+.5}part(armR,CYL,or,0,-.45,.95,.3,.1,.3,0);
-  part(armL,CYL,tan,0,-1.05,.1,.6,.14,.6,.04);part(armL,SPH,basic(0xb08cff),0,-1.2,.1,.36,.36,.36,0);part(torso,BOX,tan,0,.05,-.56,.8,.5,.12,.03)}
- else if(ty==='pioneer'){part(armR,CYL,dk,0,-.62,.8,.26,.62,.26,.04).rotation.x=Math.PI/2;part(armR,CYL,or,0,-.62,.62,.3,.08,.3,0).rotation.x=Math.PI/2}
- else{part(armR,CYL,dk,0,-.62,.85,.14,.7,.14,.04).rotation.x=Math.PI/2;part(armR,CYL,dk,0,-.62,1.18,.22,.1,.22,.03).rotation.x=Math.PI/2;part(armR,SPH,basic(0xff8a2a),0,-.62,1.25,.12,.12,.12,0);
-  part(torso,CYL,tan,-.25,.05,-.6,.24,.7,.24,.04);part(torso,CYL,tan,.25,.05,-.6,.24,.7,.24,.04);part(torso,BOX,or,0,.05,-.6,.6,.06,.06,0)}
- const blob=new THREE.Mesh(DISC,basic(0x000000,{transparent:true,opacity:.3,depthWrite:false}));blob.scale.setScalar(1.05);blob.position.y=.015;g.add(blob);
- const ring=new THREE.Mesh(RING,basic(ringC,{transparent:true,opacity:.85,depthWrite:false}));ring.scale.setScalar(1.05);ring.position.y=.03;g.add(ring);
-g.scale.setScalar(T.scale||1);if(ty==='kestrel'){torso.scale.set(.88,.92,.9)}if(ty==='longbow'){legL.scale.x=legR.scale.x=.85}
- const parts=[legL,legR,hips,torso,podL,podR,armL,armR].map((p,i)=>({p,home:p.position.clone(),off:new THREE.Vector3(rand(-1.6,1.6),rand(2.5,4),rand(-1.2,1.6)),rot:rand(-2,2),d:i*.035}));
- return {g,legL,legR,torso,armR,armL,podL,podR,parts,mats}}
+/* ---- Rigs: piloted war mechs. No heads: an armoured hull with an optic, hydraulic legs, a held weapon. Same joints, reach and size as before, one sculpted mesh per joint ---- */
+const RIGG={},RIGH={legL:[-.42,1,0],legR:[.42,1,0],hips:[0,1.08,0],torso:[0,1.66,0],podL:[.5,2.38,-.2],podR:[-.5,2.38,-.2],armL:[.88,1.86,0],armR:[-.88,1.86,0]};
+// main armour, second armour, pale panels, accent
+const RIGPAL={pioneer:[0x64984f,0xeadbb2,0xf6efdc,0xffc23a],warhound:[0xf7b22c,0x515a78,0xeceef6,0xffd24a],longbow:[0xdcb878,0x80584a,0xf6ead0,0xffc23a],kestrel:[0x3a8ae6,0xf0f4fd,0xf0f4fd,0xffc23a],ronin:[0xcf3547,0x3a4060,0xeceef6,0xffcb47],bruiser:[0x1c98a2,0xf0ae3c,0xf8ecd0,0xffc23a],undertow:[0x8064d2,0xa2e6d6,0xeeeaff,0xb08cff]};
+// box that narrows or widens towards the top (tx, tz) and can lean forward (sh): the angled armour plate
+function gTap(w,h,d,r,tx,tz,sh){const g=gBox(w,h,d,r),p=g.attributes.position,N=g.attributes.normal,dx=(tx-1)/h,dz=(tz-1)/h,ds=(sh||0)/h;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=y+h/2,s=1+dx*k,t=1+dz*k,nx=N.getX(i)/s,nz=N.getZ(i)/t,ny=N.getY(i)-x*dx*nx-(z*dz+ds)*nz,l=Math.hypot(nx,ny,nz)||1;p.setXYZ(i,x*s,y,z*t+ds*k);N.setXYZ(i,nx/l,ny/l,nz/l)}return g}
+// a = my team's lights and trim (cyan, orange), b = enemies' (red)
+function rigKit(T){const id=T.id;if(RIGG[id])return RIGG[id];const K=new Kit(),S=K.l;K.alt=true;for(const k in RIGH)S[k]={parts:[],off:RIGH[k]};
+ const [main,sec,pale,acc]=RIGPAL[id]||[pop(T.col[0]),pop(T.col[1]),0xf4f0e6,0xffc23a],dark=0x2a2e48,steel=0x6d7594,soft={r:1},gl={r:.5},det={r:.6,noOcc:true},tr=0xff9a2e,TR={r:.55,alt:0xff3b3b},eye=0x4ff4ff,EY={r:1,e:1,noOcc:true,alt:0xff5a4a},E={r:1,e:1,noOcc:true},BK={r:1,noOcc:true},PI=Math.PI,on=k=>(...q)=>K.add(k,...q);
+ const t=on('torso'),aL=on('armL'),aR=on('armR'),h=on('hips'),heavy=id==='bruiser'||id==='warhound',light=id==='ronin'||id==='kestrel',w=heavy?1.14:light?.86:1;
+ // hydraulic legs: hip joint, thigh armour, knee pin, flared shin, split foot
+ [['legL',-1],['legR',1]].forEach(([k,sd])=>{const a=on(k);a(gCyl(.19,.34*w,.03,14),dark,soft,0,-.03,0,0,PI/2);
+  if(id==='kestrel'){ // reverse-jointed legs for speed
+   a(gTap(.3,.5,.36,.07,1.15,1.2,0),main,gl,0,-.25,-.04,.38);a(gCyl(.14,.38,.025,14),steel,gl,0,-.47,-.17,0,PI/2);a(gTap(.24,.52,.26,.06,1,1.15,-.2),dark,soft,0,-.68,-.0);a(gTap(.2,.36,.1,.035,1.1,1,-.12),sec,gl,0,-.66,.15)}
+  else{a(gTap(.36*w,.44,.42*w,.08,1.12,1.1,0),main,gl,0,-.24,.02,-.12);a(gCyl(.145,.46*w,.025,14),steel,gl,0,-.47,.1,0,PI/2);a(gTap(.48*w,.46,.52*w,.08,.78,.8,.03),main,gl,0,-.69,0);a(gTap(.3*w,.4,.12,.04,.85,1,-.03),sec,gl,0,-.66,.26*w,-.06);a(gBox(.16,.05,.04,.012),tr,TR,0,-.6,.335*w,-.06);a(gCap(V3(0,-.22,-.2),V3(0,-.62,-.27),.055,.04,8),steel,soft)}
+  a(gBox(.42*w,.14,.4,.05),dark,soft,0,-.91,.02);[-1,1].forEach(i=>a(gTap(.23*w,.17,.46,.05,.9,.72,-.05),sec,gl,i*.135*w,-.905,.28,0,i*.12));a(gTap(.34*w,.16,.26,.05,.85,.75,.03),sec,gl,0,-.91,-.22)});
+ h(gBox(.62,.28,.5,.07),dark,soft);h(gTap(.34,.34,.16,.05,1.25,1,.02),id==='ronin'?sec:main,gl,0,-.04,.26);h(gCyl(.1,.9,.02,12),steel,soft,0,-.06,0,0,PI/2);
+ t(gBox(.58,.34,.46,.08),dark,soft,0,-.46,0);
+ // round optic, tilted up towards the camera
+ const optic=(x,y,z,r,c)=>{const n=[0,Math.sin(.32),Math.cos(.32)],at=d=>[x,y+n[1]*d,z+n[2]*d];t(gCyl(r*1.55,.16,.03,18),dark,soft,...at(0),-.32);t(gCyl(r*1.28,.08,.02,18),c||steel,gl,...at(.07),-.32);t(gCyl(r,.04,.01,18),eye,EY,...at(.11),-.32);t(gCyl(r*.3,.02,.004,8),0xffffff,E,x-r*.35,y+n[1]*.135+r*.4,z+n[2]*.135-r*.1,-.32)};
+ // shoulder armour, arm piston
+ const sh=(a,sd,s,c,c2)=>{a(gCyl(.17,.4,.03,14),dark,soft,-sd*.2,0,0,0,PI/2);a(gBox(.25,.5,.28,.07),dark,soft,0,-.27,.02);a(gTap(.5*s,.46*s,.66*s,.09,.74,.82,0),c,gl,sd*(.25-.25*s),.07,0,0,0,-sd*.1);if(c2)a(gTap(.09,.3*s,.44*s,.03,1,.85,0),c2,gl,sd*(.235+.0*s),.06,0,0,0,sd*.14);a(gBox(.3*s,.06,.4*s,.02),tr,TR,sd*(.25-.25*s)-sd*.02,.07+.235*s,0,0,0,-sd*.1)};
+ const fore=(a,c)=>{a(gTap(.44,.42,.6,.08,.84,.86,-.02),c,gl,0,-.6,.1);a(gBox(.46,.08,.3,.02),steel,soft,0,-.52,.06)},bar=(a,r,l,z,c,ws,o)=>a(gCyl(r,l,.018,ws||16),c,o||gl,0,-.62,z),bore=(a,r,z)=>a(gCyl(r,.03,.005,14),0x14152a,BK,0,-.62,z);
+ const hand=(sd,c)=>{aL(gTap(.44,.46,.52,.08,.84,.86,0),c,gl,0,-.64,.04);aL(gBox(.46,.08,.4,.02),steel,soft,0,-.56,.03);aL(gBox(.3,.2,.3,.06),dark,soft,0,-.93,.08);[-.1,0,.1].forEach(x=>{aL(gBox(.085,.2,.1,.028),steel,gl,x,-1.02,.2,.25);aL(gBox(.08,.09,.14,.025),dark,soft,x,-1.11,.13)});aL(gBox(.09,.18,.1,.028),steel,gl,-.18,-.98,.04,0,0,-.3)};
+ const nozzle=(x,y,z,r)=>{t(gCyl(r,.16,.03,14),steel,gl,x,y,z,.35);t(gCyl(r*.72,.05,.01,14),tr,TR,x,y+.028,z-.08,.35)};
+
+ if(id==='pioneer'){ // the line trooper: boxy hull, big single optic in the hatch, two missile boxes
+  t(gTap(1.02,.86,.84,.11,1.2,1.1,.03),main,gl,0,.02,0);t(gTap(.74,.66,.2,.06,.84,1,-.07),sec,gl,0,.06,.47);optic(0,.13,.55,.17);t(gTap(.46,.14,.14,.04,1.15,1,.03),tr,TR,0,-.27,.5);[-1,1].forEach(sd=>{t(gBox(.1,.3,.06,.02),dark,soft,sd*.46,.1,.47,0,sd*.1);t(gBox(.06,.34,.4,.02),dark,soft,sd*.585,.04,-.05,0,0,-sd*.1)});
+  t(gBox(.92,.14,.7,.045),dark,soft,0,.47,-.03);t(gTap(.64,.2,.56,.055,.76,.78,-.02),sec,gl,0,.57,0);t(gBox(.16,.04,.36,.012),acc,det,0,.68,-.01);t(gBox(.84,.58,.22,.06),dark,soft,0,.04,-.5);t(gTap(.56,.36,.12,.04,.85,1,0),main,gl,0,.14,-.6);[-.24,.24].forEach(x=>nozzle(x,-.2,-.6,.12));t(gCyl(.018,.5,.003,6),dark,soft,.3,.75,-.32,PI/2);
+  [['podL',1],['podR',-1]].forEach(([k,sd])=>{const a=on(k),x=sd*.2;a(gBox(.14,.3,.2,.04),dark,soft,sd*.06,-.3,0);a(gTap(.5,.42,.64,.07,.9,.9,0),main,gl,x,-.04,.02);a(gBox(.3,.05,.34,.015),pale,det,x,.175,0);a(gBox(.42,.36,.06,.02),dark,soft,x,-.04,.34);[-1,1].forEach(i=>[-1,1].forEach(j=>a(gCyl(.072,.1,.012,12),tr,TR,x+i*.095,-.04+j*.085,.375)))});
+  sh(aR,-1,1,main,sec);fore(aR,main);aR(gTap(.3,.34,.62,.06,.85,.9,0),dark,soft,0,-.62,.48);aR(gBox(.32,.1,.4,.03),sec,gl,0,-.47,.5);aR(gBox(.16,.3,.2,.04),tr,TR,0,-.88,.45,.12);bar(aR,.13,.42,.86,dark);bar(aR,.18,.16,1.02,steel);bore(aR,.1,1.105);
+  sh(aL,1,1,main,sec);hand(1,main)}
+ else if(id==='warhound'){ // the breaching tank: low wedge hull, slit visor, slab shield, rotary scatter cannon
+  t(gTap(1.36,.78,1.02,.12,.8,.74,-.05),main,gl,0,0,0);t(gTap(1.22,.4,.3,.07,.9,.55,-.09),sec,gl,0,-.17,.48);[-.36,0,.36].forEach(x=>t(gBox(.11,.34,.05,.015),acc,det,x,-.16,.605,-.2,0,-.55));t(gTap(.92,.26,.2,.05,.9,1,-.05),dark,soft,0,.18,.4);t(gBox(.7,.1,.07,.025),eye,EY,0,.19,.49,-.2);t(gTap(1.0,.12,.34,.04,.9,.8,-.04),sec,gl,0,.35,.3);
+  t(gBox(.86,.16,.6,.05),dark,soft,0,.42,-.1);t(gTap(.6,.16,.5,.05,.75,.8,0),sec,gl,0,.52,-.1);t(gBox(.36,.04,.1,.012),tr,TR,0,.61,-.1);t(gBox(1.0,.6,.24,.07),sec,gl,0,-.02,-.5);[-.14,0,.14].forEach(y=>t(gBox(.6,.06,.06,.02),dark,soft,0,y,-.62));
+  [['podL',1],['podR',-1]].forEach(([k,sd])=>{const a=on(k);[0,1].forEach(i=>{a(gCyl(.11,.46-.08*i,.02,12),dark,soft,sd*(.0+.2*i),-.12,-.26,PI/2-.25);a(gCyl(.135,.1,.02,12),steel,gl,sd*(.0+.2*i),.07-.04*i,-.31,PI/2-.25)});a(gBox(.44,.1,.26,.03),tr,TR,sd*.1,-.24,-.23)});
+  sh(aR,-1,1.12,main,sec);fore(aR,main);bar(aR,.29,.26,.5,sec);for(let i=0;i<6;i++)aR(gCyl(.08,.44,.012,10),dark,soft,Math.sin(i*1.047)*.165,-.62+Math.cos(i*1.047)*.165,.77);bar(aR,.275,.09,.84,steel);bar(aR,.3,.07,.64,tr,16,TR);bar(aR,.07,.4,.78,steel);aR(gBox(.34,.24,.34,.06),dark,soft,0,-.9,.34);
+  sh(aL,1,1.12,main,sec);aL(gBox(.3,.34,.44,.07),dark,soft,0,-.62,.24);aL(gTap(.84,1.2,.16,.06,.9,1,0),sec,gl,0,-.66,.5);aL(gTap(.6,.62,.08,.03,.95,1,0),main,gl,0,-.8,.58);aL(gBox(.5,.13,.06,.02),dark,soft,0,-.3,.585);aL(gBox(.4,.05,.03,.01),eye,EY,0,-.3,.625);[-1,1].forEach(i=>aL(gBox(.09,.5,.05,.015),acc,det,i*.14,-.8,.625,0,0,-.5))}
+ else if(id==='longbow'){ // the siege platform: slab hull, offset twin gunsight, recoil frame, shoulder mortar
+  t(gTap(1.12,.86,.8,.1,1.02,.92,-.02),main,gl,0,.0,.06);t(gTap(.94,.3,.16,.05,.95,1,-.03),sec,gl,0,-.2,.47);t(gTap(.8,.4,.14,.05,.92,1,-.04),dark,soft,0,.14,.44);optic(.15,.15,.5,.135);optic(-.2,.13,.5,.08);t(gTap(.86,.1,.3,.03,.95,.9,-.03),sec,gl,0,.39,.42,.12);t(gBox(.5,.06,.05,.015),tr,TR,0,-.2,.56);
+  t(gBox(.96,.14,.6,.045),dark,soft,0,.45,-.06);t(gTap(.5,.16,.42,.045,.8,.8,0),sec,gl,.0,.54,.0);t(gBox(1.06,.74,.3,.08),sec,gl,0,.06,-.46);[-.3,.3].forEach(x=>{t(gCap(V3(x,-.26,-.66),V3(x,.4,-.66),.1,.1,12),steel,gl);t(gCyl(.125,.09,.02,12),tr,TR,x,.08,-.66,PI/2)});t(gBox(.3,.34,.12,.035),dark,soft,0,.06,-.64);
+  {const a=on('podR'),rx=-1.02,at=d=>[-.1,.2+d*.852,d*.523-.02],c=(r,l,d,col,o)=>a(gCyl(r,l,.03,18),col,o,...at(d),rx);a(gBox(.5,.34,.5,.07),sec,gl,-.08,-.22,-.02);c(.27,.95,0,dark,soft);c(.33,.3,-.26,main,gl);c(.3,.1,.02,tr,TR);c(.33,.2,.42,steel,gl);c(.22,.03,.525,0x14152a,BK);[-1,1].forEach(i=>a(gCap(V3(-.1+i*.3,-.12,-.08),V3(-.1+i*.3,.24,.12),.05,.05,8),steel,soft))}
+  {const a=on('podL');a(gTap(.52,.44,.56,.07,.94,.92,0),main,gl,.12,-.1,0);a(gBox(.4,.05,.42,.015),dark,soft,.12,.125,0);[-1,1].forEach(i=>[-1,1].forEach(j=>{a(gCyl(.075,.08,.012,10),tr,TR,.12+i*.095,.16,j*.1,PI/2)}));a(gBox(.3,.16,.05,.015),pale,det,.12,-.1,.285)}
+  sh(aR,-1,1,main,sec);fore(aR,main);aR(gTap(.28,.3,.5,.05,.85,.9,0),dark,soft,0,-.62,.45);bar(aR,.1,.36,.8,steel);bar(aR,.14,.1,.94,dark);bore(aR,.07,.995);
+  sh(aL,1,1,main,sec);hand(1,sec)}
+ else if(id==='kestrel'){ // the strike scout: narrow wedge hull, angled visor, twin jet engines with fins, fuel tanks
+  t(gTap(.64,.8,.62,.1,1.42,1.25,.06),main,gl,0,.02,-.02);t(gTap(.5,.5,.34,.07,.8,.62,-.13),sec,gl,0,.08,.46);t(gTap(.46,.2,.14,.04,.95,1,-.06),dark,soft,0,.2,.56);[-1,1].forEach(sd=>{t(gBox(.21,.075,.06,.02),eye,EY,sd*.105,.215,.625,-.25,sd*.2,sd*.28);t(gTap(.2,.36,.3,.05,.8,.8,0),dark,soft,sd*.42,.1,.28,0,sd*.2);t(gBox(.04,.24,.2,.012),tr,TR,sd*.52,.1,.28,0,sd*.2)});
+  t(gBox(.7,.12,.56,.04),dark,soft,0,.45,0);t(gTap(.46,.18,.6,.05,.6,.75,-.06),sec,gl,0,.54,.04);t(gBox(.12,.035,.36,.01),tr,TR,0,.635,.0);t(gBox(.5,.5,.2,.06),sec,gl,0,.06,-.44);[-1,1].forEach(sd=>{t(gCap(V3(sd*.17,-.2,-.6),V3(sd*.17,.26,-.6),.15,.15,12),tr,TR);t(gCyl(.16,.07,.012,12),dark,soft,sd*.17,.03,-.6,PI/2)});
+  [['podL',1],['podR',-1]].forEach(([k,sd])=>{const a=on(k),x=sd*.1;a(gBox(.12,.22,.22,.035),dark,soft,x*.6,-.28,-.02);a(gCyl(.2,.56,.05,14),main,gl,x,-.1,-.08,-.12);a(gCyl(.215,.12,.03,14),sec,gl,x,-.07,.16,-.12);a(gCyl(.14,.03,.005,12),0x14152a,BK,x,-.063,.225,-.12);a(gCyl(.16,.14,.02,14),steel,gl,x,-.142,-.4,-.12);a(gCyl(.11,.03,.005,12),tr,TR,x,-.152,-.475,-.12);a(gTap(.06,.34,.4,.02,1,.5,-.2),sec,gl,x+sd*.3,.0,-.16,0,0,-sd*1.25)});
+  sh(aR,-1,.84,main,sec);fore(aR,main);bar(aR,.11,.66,.72,dark);bar(aR,.17,.16,.5,tr,14,TR);aR(gCyl(.07,.5,.012,10),steel,gl,0,-.8,.6);bar(aR,.17,.2,1.08,steel);bore(aR,.13,1.185);aR(gCyl(.06,.1,.02,10),0xff8a2a,E,0,-.62,1.23);
+  sh(aL,1,.84,main,sec);hand(1,main)}
+ else if(id==='ronin'){ // the duelist: tall narrow hull, vertical optic, blade-like shoulder plates and stabilisers, energy sword
+  t(gTap(.6,.88,.58,.08,1.5,1.2,.05),sec,gl,0,.02,0);[-1,1].forEach(sd=>{t(gTap(.32,.66,.16,.045,1.2,1,.05),main,gl,sd*.235,.08,.38,0,sd*.38);t(gBox(.2,.05,.04,.012),acc,det,sd*.26,-.12,.46,0,sd*.38)});t(gTap(.2,.56,.14,.04,1,1,.03),dark,soft,0,.1,.44);t(gBox(.09,.38,.06,.02),eye,EY,0,.13,.525,.05);
+  t(gBox(.82,.12,.58,.04),dark,soft,0,.46,0);t(gTap(.54,.2,.6,.05,.62,.7,-.06),main,gl,0,.56,.02);t(gTap(.08,.22,.5,.025,1,.5,-.14),sec,gl,0,.72,-.08);t(gTap(.5,.66,.2,.06,1.2,1,0),main,gl,0,.04,-.42);t(gBox(.12,.5,.06,.02),tr,TR,0,.06,-.53);[-1,1].forEach(sd=>nozzle(sd*.2,-.28,-.46,.1));
+  [-1,1].forEach(sd=>h(gTap(.26,.4,.1,.03,1.15,1,-.04),main,gl,sd*.3,-.14,.27,-.15,sd*.3));
+  [['podL',1],['podR',-1]].forEach(([k,sd])=>{const a=on(k);a(gBox(.14,.24,.2,.035),dark,soft,-sd*.02,-.24,-.1);a(gTap(.42,.18,.4,.05,.8,.8,0),main,gl,sd*.04,-.08,-.04);a(gBox(.26,.05,.2,.015),dark,soft,sd*.04,.02,-.04);[0,1].forEach(i=>{a(gTap(.06,.46-.1*i,.24,.02,1,.45,-.08),i?sec:main,gl,sd*(.2+.06*i),-.04-.13*i,-.28,-.95,0,-sd*(.55+.25*i));a(gBox(.035,.3,.03,.01),tr,TR,sd*(.2+.06*i),.07-.13*i,-.22,-.95,0,-sd*(.55+.25*i))})});
+  const blade=(a,sd)=>{a(gCyl(.15,.36,.03,12),dark,soft,-sd*.2,0,0,0,PI/2);a(gBox(.22,.5,.26,.06),dark,soft,0,-.27,.02);a(gTap(.34,.22,.6,.06,.7,.75,0),main,gl,-sd*.04,.13,0,0,0,-sd*.3);a(gTap(.12,.6,.64,.04,1,.8,0),main,gl,sd*.16,-.08,0,0,0,sd*.2);a(gBox(.06,.38,.36,.02),sec,gl,sd*.235,-.1,0,0,0,sd*.2);a(gBox(.14,.05,.62,.015),acc,det,sd*.225,-.375,0,0,0,sd*.2)};
+  blade(aR,-1);fore(aR,sec);aR(gCyl(.08,.3,.012,10),dark,soft,0,-.62,.46);aR(gBox(.34,.16,.1,.035),steel,gl,0,-.62,.6);aR(gTap(.12,.14,.3,.03,1,1,0),sec,gl,0,-.62,.74);aR(gBox(.085,.24,1.4,.028),0xeef3ff,{r:.3},0,-.62,1.41);aR(gTap(.08,.24,.32,.02,1,.3,-.1),0xeef3ff,{r:.3},0,-.62,2.18);aR(gBox(.05,.06,1.4,.01),eye,EY,0,-.5,1.41);
+  blade(aL,1);hand(1,sec);aL(gCyl(.16,.05,.015,14),steel,gl,0,-.66,.32);aL(gCyl(.11,.03,.006,14),eye,EY,0,-.66,.35)}
+ else if(id==='bruiser'){ // the heavy gunner: massive hull, three-lens optic, ammo drums, huge cannon, power fist
+  t(gTap(1.3,1.0,1.02,.13,1.1,.96,0),main,gl,0,.02,0);t(gTap(.88,.52,.16,.06,.9,1,-.05),sec,gl,0,.1,.5);optic(0,.2,.56,.115);optic(-.22,.06,.56,.07);optic(.22,.06,.56,.07);t(gTap(1.0,.24,.2,.06,1.1,1,.04),dark,soft,0,-.3,.46);[-.3,-.1,.1,.3].forEach(x=>t(gBox(.1,.16,.05,.015),steel,gl,x,-.3,.585));
+  t(gTap(1.16,.2,.82,.06,.86,.86,-.02),sec,gl,0,.55,-.02);t(gBox(.6,.1,.46,.035),dark,soft,0,.67,-.04);t(gBox(.4,.04,.1,.012),tr,TR,0,.73,-.04);t(gBox(1.06,.7,.26,.08),sec,gl,0,0,-.52);t(gBox(.7,.12,.07,.025),tr,TR,0,.18,-.65);[-.3,.3].forEach(x=>nozzle(x,-.16,-.64,.14));
+  [['podL',1],['podR',-1]].forEach(([k,sd])=>{const a=on(k);a(gBox(.3,.2,.3,.04),dark,soft,sd*.08,-.26,-.12);a(gCyl(.25,.4,.03,16),steel,gl,sd*.1,-.04,-.12,0,PI/2);a(gCyl(.27,.09,.02,16),main,gl,sd*.28,-.04,-.12,0,PI/2);a(gCyl(.265,.08,.015,16),tr,TR,sd*.08,-.04,-.12,0,PI/2);a(gCyl(.1,.04,.01,10),dark,soft,sd*.335,-.04,-.12,0,PI/2)});
+  sh(aR,-1,1.22,sec,main);fore(aR,main);aR(gTap(.5,.5,.56,.09,.86,.9,0),dark,soft,0,-.62,.46);aR(gBox(.4,.12,.44,.035),sec,gl,0,-.36,.46);bar(aR,.25,.6,.92,steel,18);bar(aR,.3,.1,.8,tr,18,TR);bar(aR,.34,.26,1.23,sec,18);bar(aR,.36,.07,1.3,dark,18);bore(aR,.22,1.37);
+  sh(aL,1,1.22,sec,main);aL(gTap(.54,.46,.6,.09,.9,.9,0),main,gl,0,-.62,.03);aL(gBox(.57,.09,.5,.025),tr,TR,0,-.78,.03);aL(gTap(.66,.44,.62,.09,1.05,1,0),sec,gl,0,-1.04,.08);[-.225,-.075,.075,.225].forEach(x=>aL(gBox(.13,.3,.16,.04),dark,soft,x,-1.07,.41));aL(gBox(.62,.1,.08,.025),steel,gl,0,-.9,.43)}
+ else if(id==='undertow'){ // the controller: round-shouldered hull, large lens, gravity coils, saw launcher
+  t(gTap(1.1,.88,.86,.13,1.08,1,0),main,gl,0,.02,0);t(gTap(.8,.6,.16,.06,.9,1,-.05),sec,gl,0,.08,.46);optic(0,.12,.52,.2,pale);t(gBox(.6,.08,.08,.025),tr,TR,0,-.28,.46);t(gBox(.9,.14,.66,.045),dark,soft,0,.48,-.03);t(gCyl(.3,.16,.04,18),sec,gl,0,.57,-.03,PI/2);t(gCyl(.16,.06,.015,14),acc,E,0,.66,-.03,PI/2);t(gBox(.84,.56,.22,.06),sec,gl,0,.02,-.5);[-.2,.2].forEach(x=>nozzle(x,-.1,-.6,.12));
+  [['podL',1],['podR',-1]].forEach(([k,sd])=>{const a=on(k);a(gCyl(.28,.14,.03,16),steel,gl,sd*.12,-.2,0,PI/2);a(gCyl(.22,.2,.02,14),dark,soft,sd*.12,-.06,0,PI/2);a(gCyl(.24,.05,.012,16),acc,E,sd*.12,-.05,0,PI/2);a(gCyl(.28,.1,.03,16),main,gl,sd*.12,.09,0,PI/2)});
+  sh(aR,-1,1,main,sec);fore(aR,main);aR(gBox(.24,.2,.5,.05),dark,soft,0,-.62,.56);aR(gCyl(.42,.09,.02,24),0xdde4f2,{r:.3},0,-.5,.95,PI/2);for(let i=0;i<8;i++){const q=i*.785;aR(gBox(.15,.08,.15,.02),0xdde4f2,det,Math.sin(q)*.42,-.5,.95+Math.cos(q)*.42,0,q+.5)}aR(gCyl(.17,.1,.02,14),tr,TR,0,-.44,.95,PI/2);
+  sh(aL,1,1,main,sec);aL(gTap(.46,.46,.52,.08,.86,.86,0),main,gl,0,-.64,.04);aL(gCyl(.3,.12,.03,16),steel,gl,0,-.93,.08,PI/2);aL(gCyl(.2,.06,.015,14),acc,E,0,-1.01,.08,PI/2)}
+ else{t(gTap(1.02,.86,.84,.11,1.2,1.1,.03),main,gl);optic(0,.13,.5,.17);sh(aR,-1,1,main,sec);fore(aR,main);bar(aR,.15,.6,.7,dark);sh(aL,1,1,main,sec);hand(1,main)}
+ const a=K.bake(true),b={};for(const k in a){const g=a[k],n=new THREE.BufferGeometry();n.setIndex(g.index);for(const q in g.attributes)n.setAttribute(q,g.attributes[q]);n.setAttribute('color',new THREE.BufferAttribute(S[k].C2,3));b[k]=n}
+ return RIGG[id]={a,b}}
+function buildRig(ringC,T){T=T||RIG_TYPES[0];const me=ringC===MEC,foe=!me&&ringC!==TEAMC[0],G0=rigKit(T)[foe?'b':'a'],g=new THREE.Group(),mat=sculptMat(),J={};
+ for(const k in RIGH){const q=new THREE.Group();q.position.set(...RIGH[k]);if(G0[k]&&G0[k].index.count)q.add(inked(G0[k],mat));g.add(q);J[k]=q}
+ const blob=new THREE.Mesh(DISC,basic(0x000000,{transparent:true,opacity:.34,depthWrite:false}));blob.scale.setScalar(1.05);blob.position.y=.016;blob.visible=GFX.q===0;blob.userData.blob=1;g.add(blob);
+ const ring=new THREE.Mesh(DISC,basic(me?0x2fd8ff:ringC,{map:ringTex,transparent:true,opacity:.95,depthWrite:false}));ring.scale.setScalar(1.22);ring.position.y=.03;g.add(ring);g.scale.setScalar(T.scale||1);
+ const {legL,legR,hips,torso,podL,podR,armL,armR}=J,parts=[legL,legR,hips,torso,podL,podR,armL,armR].map((p,i)=>({p,home:p.position.clone(),off:new THREE.Vector3(rand(-1.6,1.6),rand(2.5,4),rand(-1.2,1.6)),rot:rand(-2,2),d:i*.035}));
+ return {g,legL,legR,torso,armR,armL,podL,podR,parts,mats:[mat]}}
 function buildBot(kind){
  const g=new THREE.Group(),mats=[];const M=c=>{const m=toon(c);mats.push(m);return m};
  const col={bot:0xc9c2b4,light:0xe5b35a,boss:0x8d96a8,strafer:0x7fb7d9}[kind];
@@ -2072,7 +2109,7 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(pxr);r
 addEventListener('resize',resize);resize();
 
 setGfx(GFX.q);
-{let i=0;const idle=window.requestIdleCallback||(f=>setTimeout(f,60)),next=()=>{if(i>=OPS.length)return;const o=OPS[i++],h=HI;HI=false;opKit(o);HI=h;idle(next)};setTimeout(()=>idle(next),600)}
+{let i=0;const idle=window.requestIdleCallback||(f=>setTimeout(f,60)),next=()=>{if(i>=OPS.length+RIG_TYPES.length)return;const n=i++,h=HI;HI=false;if(n<OPS.length)opKit(OPS[n]);else rigKit(RIG_TYPES[n-OPS.length]);HI=h;idle(next)};setTimeout(()=>idle(next),600)}
 /* ================= panel / menu ================= */
 function saveLo(){try{localStorage.setItem('riglook_loadout',JSON.stringify(LO))}catch(e){}netLo();
  const w=WEAPONS[(P&&mode==='trn')?P.w:LO.w];$('#lot').textContent=OPS[LO.op].name+' · '+WEAPONS[LO.w].name+' · '+RIG_TYPES[LO.rig].name;if(!running)updMenuLo()}
