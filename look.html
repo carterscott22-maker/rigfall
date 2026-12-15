@@ -795,7 +795,7 @@ function gunMesh(grp,w,mat,acc){while(grp.children.length)grp.remove(grp.childre
 const ringTex=canvasTex(128,128,g=>{const r=g.createRadialGradient(64,64,30,64,64,64);r.addColorStop(0,'rgba(255,255,255,.14)');r.addColorStop(.62,'rgba(255,255,255,.2)');r.addColorStop(.78,'rgba(255,255,255,.95)');r.addColorStop(.88,'rgba(255,255,255,.95)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128)});
 const TEAMC=[0x3d8bff,0xff4a3a],MEC=0x7dff5a;for(let i=2;i<10;i++)TEAMC[i]=TEAMC[1]; // Battle Royale: every other team is an enemy, so red
 function buildOperator(op,ringC){const G0=opKit(op),HIP=.44,g=new THREE.Group(),mat=sculptMat(),mats=[mat],me=ringC===MEC;
- const body=new THREE.Group();g.add(body);const mk=(k,par,x,y,z)=>{const q=new THREE.Group();q.position.set(x,y,z);q.add(inked(G0[k],mat));par.add(q);return q};
+ const body=new THREE.Group();g.add(body);{const h={hex:1.67,brask:1.7,juno:1.85,kade:1.9,moss:1.86,tess:1.94}[op.id]||1.7;body.scale.setScalar((1.42+.3*(h-1.67))/h)}const mk=(k,par,x,y,z)=>{const q=new THREE.Group();q.position.set(x,y,z);q.add(inked(G0[k],mat));par.add(q);return q};
  const lL=mk('lL',body,-.135,HIP,0),lR=mk('lR',body,.135,HIP,0),up=new THREE.Group();body.add(up);up.add(inked(G0.up,mat));
  // arms are modelled in their finished pose; aL/aR only add recoil around the shoulder
  const arm=(k,x,rx)=>{const a=new THREE.Group(),i=new THREE.Group(),s=inked(G0[k],mat);a.position.set(x,HIP+.29,0);s.position.set(-x,-HIP-.29,0);i.rotation.x=-rx;i.add(s);a.add(i);a.rotation.x=rx;up.add(a);return a};
@@ -2059,7 +2059,7 @@ const LOB={scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(30,1,.1,100),
  const pad=new THREE.Mesh(DISC,toon(0xffffff,{map:padT,transparent:true}));pad.receiveShadow=true;sc.add(pad);
  const glow=new THREE.Mesh(RING,basic(0x4ff4ff,{transparent:true,opacity:.5,depthWrite:false}));glow.scale.setScalar(1.15);glow.position.y=.02;sc.add(glow);LOB.glow=glow;
  LOB.cam.position.set(0,1.55,5.4);LOB.cam.lookAt(0,.75,0)}
-function lobbyModel(){if(LOB.g)LOB.scene.remove(LOB.g);HI=true;const o=buildOperator(OPS[LO.op],MEC);const fake={isP:true,w:LO.w,M:o};gunMesh(o.gun,WEAPONS[LO.w],camoMat(fake),o.acc);HI=false;o.g.scale.setScalar({tess:1.08,moss:1.14,kade:1.18,juno:1.18}[OPS[LO.op].id]||1.25);o.head.rotation.x=0;o.g.traverse(c=>{if(c.userData.out)c.visible=false});o.ring.visible=false;o.aR.rotation.x=-.7;LOB.scene.add(o.g);LOB.g=o.g;LOB.m=o}
+function lobbyModel(){if(LOB.g)LOB.scene.remove(LOB.g);HI=true;const o=buildOperator(OPS[LO.op],MEC);const fake={isP:true,w:LO.w,M:o};gunMesh(o.gun,WEAPONS[LO.w],camoMat(fake),o.acc);HI=false;o.g.scale.setScalar(({tess:1.08,moss:1.14,kade:1.18,juno:1.18}[OPS[LO.op].id]||1.25)/o.body.scale.x);o.head.rotation.x=0;o.g.traverse(c=>{if(c.userData.out)c.visible=false});o.ring.visible=false;o.aR.rotation.x=-.7;LOB.scene.add(o.g);LOB.g=o.g;LOB.m=o}
 function lobbyTick(dt){renderer.shadowMap.autoUpdate=true;LOB.t+=dt;if(LOB.g){LOB.g.rotation.y=.45+Math.sin(LOB.t*.5)*.35;LOB.m.up.position.y=Math.sin(LOB.t*2.2)*.012;if(mLevel(WEAPONS[LO.w].id)===5)CAMOM[4].color.setHSL((LOB.t*.25)%1,.75,.6)}LOB.glow.material.opacity=.35+.2*Math.sin(LOB.t*3);
  LOB.cam.aspect=innerWidth/innerHeight;LOB.cam.updateProjectionMatrix();renderer.render(LOB.scene,LOB.cam)}
 
