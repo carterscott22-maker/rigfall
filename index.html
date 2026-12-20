@@ -936,7 +936,7 @@ function arcChain(b,hit){const A=b.arc,sn=new Set([hit]);let x=hit.x,z=hit.z;
   if(best.alive!==undefined)hurtTarget(best,b.dmg*A.k,b.owner,b.src,'#7ff6ff');else hurtUnit(best,(best.rig&&b.rigDmg||b.dmg)*A.k,b.owner,b.src,'#7ff6ff');x=nx;z=nz}}
 // Focus weapons (w.ft): holding the aim slows you and tightens the cone over w.ft seconds, moving or not; a full (gold) cone gets the damage bonus
 const focOf=(u,w)=>u.focW===w.id?u.foc||0:0,SNAP=1.4; // SNAP: a tap fires from a cone this much wider, spread evenly, never focused
-function spread(u,w){return u.fest>0&&w.slug?w.base:w.ft?w.base+w.move*(1-focOf(u,w))+u.bloom:w.base+w.move*u.moveF+u.bloom}
+function spread(u,w){return u.fest>0&&w.slug?w.base:w.ft?w.base+w.move*(1-focOf(u,w))+u.bloom:w.base+w.move*u.moveF+u.bloom*(w.auto?.55+.45*Math.min(1,u.moveF):1)}
 const focused=(u,w)=>!!w.ft&&((u.fest>0&&!!w.slug)||focOf(u,w)>=1);
 function focusing(u,w){return !!w.ft&&!(u.fest>0&&w.slug)&&(u.isP||u.net?u.hold||u.brkAim:!!u.focHold)&&(u.brkAim||(u.rel<=0&&u.mag>0))&&!u.calling&&!u.ejecting&&!inDash(u)&&!(u.stunT>0)&&!grapBusy(u)}
 // Where the barrel is when aiming along a. Shots and the aim cone both start here, so the cone shows exactly where shots go.
@@ -1639,9 +1639,9 @@ function moveStep(u,w,dt){let sp=0;
  if(u.jump){const j=u.jump;j.t+=dt;const k=Math.min(1,j.t/j.dur);u.x=lerp(j.x0,j.x1,k);u.z=lerp(j.z0,j.z1,k);u.airY=4.4*k*(1-k);sp=1.6;if(u.visible&&Math.random()<.7)puff(u.x,u.airY+.3,u.z,0x6ff8ff,1,1,.14,.25);
   if(k>=1){u.jump=null;u.airY=0;unstick(u,.4);if(u.visible){puff(u.x,.15,u.z,0xdcd0b8,8,2.5,.15,.35);ring(u.x,u.z,0x4ff4ff,.8,.3)}}}
  else if(u.dashT>0){const dd=u.dashDur||.2,s=u.dashLen*(dashEase(clamp(1-(u.dashT-dt)/dd,0,1))-dashEase(clamp(1-u.dashT/dd,0,1)));moveBy(u,u.ddx*s,u.ddz*s,u.rig?.75:.4);u.dashT-=dt;if(u.dashT<1e-4)u.dashT=0;sp=1.6;if(u.shockPend)napalmDash(u);if(u.visible&&Math.random()<.8)puff(u.x,.35,u.z,u.rig?0xb0a080:0x6ff8ff,1,1,.14,.25)}
- else if(!u.ejecting){const base=(u.rig?RT(u).speed*(u.parry?.5:1):3.3*curW(u).mob*(u.stim>0?1.4:1)*(u.rush>0?HOLO.rushS:1)*(u.adr>0?HEAL.adrS:1))*(u.slowT>0?.6:1)*(u.lance?.5:1)*(w.ft?1-(1-w.fs)*u.focS:1);{const mm=Math.hypot(u.mx,u.mz);if(mm>1){u.mx/=mm;u.mz/=mm}}if(u.mx||u.mz){moveBy(u,u.mx*base*dt,u.mz*base*dt,u.rig?.75:.4);sp=Math.min(1,Math.hypot(u.mx,u.mz));u.phase+=dt*(u.rig?7:12)*sp;if(!aimingNow(u))u.face=angLerp(u.face,Math.atan2(u.mx,u.mz),Math.min(1,dt*14))}}
+ else if(!u.ejecting){const base=(u.rig?RT(u).speed*(u.parry?.5:1):3.3*curW(u).mob*(u.stim>0?1.4:1)*(u.rush>0?HOLO.rushS:1)*(u.adr>0?HEAL.adrS:1))*(u.slowT>0?.6:1)*(u.lance?.5:1)*(w.ft?1-(1-w.fs)*u.focS:1);{const mm=Math.hypot(u.mx,u.mz);if(mm>1||((u.isP||u.net)&&!u.aiming&&!u.hold&&mm>.2)){u.mx/=mm;u.mz/=mm}}if(u.mx||u.mz){moveBy(u,u.mx*base*dt,u.mz*base*dt,u.rig?.75:.4);sp=Math.min(1,Math.hypot(u.mx,u.mz));u.phase+=dt*(u.rig?7:12)*sp;if(!aimingNow(u))u.face=angLerp(u.face,Math.atan2(u.mx,u.mz),Math.min(1,dt*14))}}
  return sp}
-function bodyStep(u,sp,moved,dt){u.speed=sp;if(!isFinite(u.moveF))u.moveF=0;if(!isFinite(u.face))u.face=0;if(!isFinite(u.aimA))u.aimA=u.face;{const tg=Math.min(1.6,sp>0?Math.max(sp*.4,moved/dt/3.3):0);u.moveF+=(tg-u.moveF)*Math.min(1,dt*9)}}
+function bodyStep(u,sp,moved,dt){u.speed=sp;if(!isFinite(u.moveF))u.moveF=0;if(!isFinite(u.face))u.face=0;if(!isFinite(u.aimA))u.aimA=u.face;{let tg=Math.min(1.6,sp>0?Math.max(sp*.4,moved/dt/3.3):0);if(tg<1&&curW(u).auto)tg*=tg;u.moveF+=(tg-u.moveF)*Math.min(1,dt*9)}}
 function aimStep(u,dt){if(u.aiming)u.lastAim=now;if(aimingNow(u))u.face=angLerp(u.face,u.aimA,Math.min(1,dt*20))}
 function updUnit(u,dt){if(u.bld){updBld(u,dt);return}
  if(u.dead){u.deadT-=dt;if(u.deadT<=0&&!ended)respawn(u);return}
