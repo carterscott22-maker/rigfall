@@ -565,46 +565,10 @@ let world=new THREE.Group();scene.add(world);
 /* ================= levels ================= */
 // grid cell types: 0 floor 1 wall 2 crate 3 water 4 bush, out of bounds = border
 let G=null;
-const TOP=[
-"......bbb.....bbb......",
-".........R.R.R.........",
-".......................",
-"......##.......##......",
-".......................",
-".bb...........ccc......",
-".bb..................##",
-".......................",
-"...#.......b......bb...",
-"...#.......b......bb...",
-"...........b......bb...",
-"......cc...............",
-"...........www.........",
-"bb...........w.....c...",
-"bb.................c...",
-"bb......bbb............",
-"...##..........##......",
-".......................",
-"bbb.....##...##.....bbb"];
-const TOP2=[
-"......bbbb...bbbb......",
-".........R.R.R.........",
-".......................",
-"...cc.............cc...",
-"...cc.....###.....cc...",
-".......................",
-"bb...................bb",
-"bb.....#.......#.....bb",
-"bb.....#.......#.....bb",
-".......#.......#.......",
-".......................",
-"...ww.....bbb.....##...",
-"...ww.....bbb..........",
-".......................",
-"..........ccc.......bb.",
-"..........ccc.......bb.",
-".......................",
-".......................",
-"www....bb.....bb....www"];
+// Outpost: 29 x 29. Three lanes: walls split the middle from two bushy flank lanes, with Rig-wide gaps between them
+const TOP=["bbb.......................bbb","............R.R.R............",".............................","....##.................##....","....##..cc.........cc..##....","bb.........................bb","bb.........................bb","bb.....#.....ccc.....#.....bb","bb.....#.............#.....bb",".......#..bb.....bb..#.......","...cc..#..bb.....bb..#..cc...","...cc.....bb.....bb.....cc...","..........##.....##..........",".............................","....##.................##...."];
+// Dry Dock: 29 x 29. A canal cuts across each half; cross at the middle bridge or round either end to flank
+const TOP2=["bb.........................bb","............R.R.R............",".............................",".............................","....cc.................cc....","....cc.................cc....","....cc.......###.......cc....",".......bbb.........bbb.......",".......bbb.........bbb.......",".............................","...wwwwwwwww.....wwwwwwwww...",".............................","..........cc.....cc..........",".............................","ww...........bbb...........ww"];
 const MAPS=[{name:'Outpost',top:TOP},{name:'Dry Dock',top:TOP2}];
 // Skirmish: 35 x 53, about 2.2x the 3v3 arenas; three lanes (x = -12, 0, +12), each with a Rig-wide corridor
 const SKM_TOP=["bbb.............................bbb", "bbb.............................bbb", "..............R.R.R.R..............", "...................................", "...................................", ".........##.............##.........", "...................................", "................ccc................", "...................................", ".........##.............##.........", "bbb......##.............##......bbb", "bbb......##....cc.......##......bbb", "bbb......##....cc.......##......bbb", "bbb.............................bbb", "...................................", ".............bb....###.............", "ww...............................ww", "ww...............................ww", ".........##.............##.........", ".........##.............##.........", "cc.......##....bbbbb....##.......cc", "cc...............................cc", "...................................", ".....##.....................##.....", "...................................", "...................................", ".....###...bb.........bb...###....."];
@@ -626,17 +590,17 @@ function trnLevel(){const W=26,H=39,ox=-13,oz=-23,c=new Uint8Array(W*H);
  return finishLevel({W,H,ox,oz,c,spawns:[[[.5,7.5]],[[0,-20]]],ammo:[.5,2.5],ammoEvery:10})}
 // clearance map so Rigs path through 3-wide space
 // MAP RULE: every level must define an ammo point (L.ammo) in a central, contested spot; Breaker Ammo drops there every L.ammoEvery seconds (30 by default)
-function finishLevel(L){if(!L.ammo)throw new Error('Every map needs a central Breaker Ammo point');L.ammoEvery=L.ammoEvery||30;const W=L.W,H=L.H,cl=new Uint8Array(W*H);const ok=(c,r)=>c>=0&&r>=0&&c<W&&r<H&&(L.c[r*W+c]===0||L.c[r*W+c]===4);
+function finishLevel(L){if(!L.ammo)throw new Error('Every map needs a central Breaker Ammo point');L.ammoEvery=L.ammoEvery||30;const W=L.W,H=L.H,cl=new Uint8Array(W*H);const ok=(c,r)=>c>=0&&r>=0&&c<W&&r<H&&(L.c[r*W+c]===0||L.c[r*W+c]===3||L.c[r*W+c]===4);
  for(let r=0;r<H;r++)for(let c=0;c<W;c++){let k=1;for(let dr=-1;dr<=1&&k;dr++)for(let dc=-1;dc<=1;dc++)if(!ok(c+dc,r+dr)){k=0;break}cl[r*W+c]=k}L.cl=cl;return L}
 function cellAt(x,z){const cc=Math.floor(x-G.ox),r=Math.floor(z-G.oz);if(cc<0||r<0||cc>=G.W||r>=G.H)return 9;return G.c[r*G.W+cc]}
 const solidAt=(x,z)=>{const t=cellAt(x,z);return t===1||t===2||t===6||t===9};
 function blocked(x,z,r){const c0=Math.floor(x-r-G.ox),c1=Math.floor(x+r-G.ox),r0=Math.floor(z-r-G.oz),r1=Math.floor(z+r-G.oz);
- for(let rr=r0;rr<=r1;rr++)for(let cc=c0;cc<=c1;cc++){const t=(cc<0||rr<0||cc>=G.W||rr>=G.H)?9:G.c[rr*G.W+cc];if(t===0||t===4)continue;
+ for(let rr=r0;rr<=r1;rr++)for(let cc=c0;cc<=c1;cc++){const t=(cc<0||rr<0||cc>=G.W||rr>=G.H)?9:G.c[rr*G.W+cc];if(t===0||t===3||t===4)continue; // water (3) is shallow: walkable, just slower
   const bx=G.ox+cc,bz=G.oz+rr,px=clamp(x,bx,bx+1),pz=clamp(z,bz,bz+1),dx=x-px,dz=z-pz;if(dx*dx+dz*dz<r*r)return true}return false}
 function los(x1,z1,x2,z2){const d=Math.hypot(x2-x1,z2-z1),n=Math.ceil(d/.3);for(let i=1;i<n;i++){const k=i/n;if(solidAt(lerp(x1,x2,k),lerp(z1,z2,k)))return false}return true}
 function findPath(sx,sz,tx,tz,big){const W=G.W,H=G.H,N=W*H;
  const pc=(x,z)=>{const c=Math.floor(x-G.ox),r=Math.floor(z-G.oz);return(c<0||r<0||c>=W||r>=H)?-1:r*W+c};
- const pass=big?(i=>G.cl[i]===1):(i=>{const t=G.c[i];return t===0||t===4});
+ const pass=big?(i=>G.cl[i]===1):(i=>{const t=G.c[i];return t===0||t===3||t===4});
  let s=pc(sx,sz),t=pc(tx,tz);if(s<0||t<0)return null;
  if(!pass(t)){let best=-1,bd=1e9;for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++){const c=t%W+dc,r=(t/W|0)+dr;if(c<0||r<0||c>=W||r>=H)continue;const i=r*W+c;if(pass(i)&&dc*dc+dr*dr<bd){bd=dc*dc+dr*dr;best=i}}t=best;if(t<0)return null}
  const g=new Float32Array(N).fill(1e9),par=new Int32Array(N).fill(-1),closed=new Uint8Array(N),heap=[];
@@ -1026,10 +990,10 @@ function updOrbs(dt){for(let i=ORBS.length-1;i>=0;i--){const o=ORBS[i];o.x+=o.vx
 /* ================= abilities ================= */
 // Thrust: bursts out fast, then eases down to about running speed. inDash is the fast part only, when you can't fire and mines/pulls miss you
 const inDash=u=>!!u.jump||u.dashT>(u.dashDur||0)*.4,dashEase=k=>.4*k+.6*(1-(1-k)*(1-k));
-// Aimed thrust (drag the Thrust button). On foot, aiming at a wall, crate or water one tile thick hops you over it.
+// Aimed thrust (drag the Thrust button). On foot, aiming at a wall or crate one tile thick hops you over it.
 // hopSpot: where you'd land, or null. Scans up to 1.3 tiles for the obstacle, which must be at most ~1 tile thick
-function hopSpot(u,dx,dz){let s=0;for(;s<=1.3;s+=.1){const c=cellAt(u.x+dx*s,u.z+dz*s);if(c===9||c===5)return null;if(c===1||c===2||c===3||c===6)break}if(s>1.3)return null;
- let e=s;for(;e<s+1.5;e+=.1){const c=cellAt(u.x+dx*e,u.z+dz*e);if(c===9||c===5)return null;if(c===0||c===4)break}if(e>=s+1.5)return null;
+function hopSpot(u,dx,dz){let s=0;for(;s<=1.3;s+=.1){const c=cellAt(u.x+dx*s,u.z+dz*s);if(c===9||c===5)return null;if(c===1||c===2||c===6)break}if(s>1.3)return null;
+ let e=s;for(;e<s+1.5;e+=.1){const c=cellAt(u.x+dx*e,u.z+dz*e);if(c===9||c===5)return null;if(c===0||c===3||c===4)break}if(e>=s+1.5)return null;
  for(let k=e;k<e+1.4;k+=.1){const x=u.x+dx*k,z=u.z+dz*k;if(cellAt(x,z)===9)return null;if(!blocked(x,z,.42))return [x,z]}return null}
 function startHop(u,h,dx,dz){const d=Math.hypot(h[0]-u.x,h[1]-u.z);u.jump={x0:u.x,z0:u.z,x1:h[0],z1:h[1],t:0,dur:clamp(d/7.5,.34,.52)};u.ddx=dx;u.ddz=dz;u.face=Math.atan2(dx,dz);
  if(u.visible)puff(u.x,.2,u.z,0xdcd0b8,10,3,.18,.35);sfx('dash',volP(u,u.x,u.z,.6))}
@@ -1632,7 +1596,7 @@ function bldStatus(){const n=t=>SKM.B.filter(b=>b.team===t&&!b.bld.core&&!b.dead
  (up to 10), then step into your team's bank ring to bank them. First team to bank 25 wins, or the most after 4 minutes.
  One deposit of 3+ tags sends a blocker to the enemy bank: 3-5 small (3 grunts), 6-9 medium (drone + 3 grunts),
  10 large (2 drones + 4 grunts). A bank with a blocker alive is jammed: nobody can bank there until it is cleared. */
-const BANK={on:false,goal:15,time:180,cap:10,per:1,life:15,r:1.7,tiers:[{n:10,name:'Large',gr:4,dr:2},{n:6,name:'Medium',gr:3,dr:1},{n:3,name:'Small',gr:3,dr:0}],b:[],tags:[],blk:[[],[]],hudT:0};
+const BANK={on:false,goal:20,time:180,cap:10,per:1,life:15,r:1.7,tiers:[{n:10,name:'Large',gr:4,dr:2},{n:6,name:'Medium',gr:3,dr:1},{n:3,name:'Small',gr:3,dr:0}],b:[],tags:[],blk:[[],[]],hudT:0};
 const isOpU=u=>!u.dead&&!u.gr&&!u.bld&&!u.holo&&!(u.calling>0);
 const bankJammed=t=>BANK.blk[t].some(b=>!b.dead&&!b.gone); // a killed grunt is flagged gone (it is revived for a frame on its way out)
 function clearBank(){for(const B of BANK.b){B.lab.remove();world.remove(B.g)}for(const g of BANK.tags)world.remove(g.g);BANK.b=[];BANK.tags=[];BANK.blk=[[],[]];BANK.on=false}
@@ -1669,20 +1633,21 @@ function sendBlocker(from,tier){const to=1-from,B=BANK.b[to],L=BANK.blk[to];
  tall(u=>u.team===from?'Sent a '+tier.name+' blocker to their bank!':tier.name+' blocker on your bank! Clear it to bank again')}
 function updBank(dt){if(!BANK.on)return;
  for(let i=BANK.tags.length-1;i>=0;i--){const g=BANK.tags[i];g.t-=dt;g.ph+=dt*3;g.g.position.y=.45+Math.sin(g.ph)*.08;g.g.userData.m.rotation.y+=dt*2.5;g.g.visible=g.t>3||Math.sin(g.t*14)>0;
-  let got=null;if(g.t>0)for(const u of U){if(u.team!==g.team||!isOpU(u)||(u.tags||0)>=BANK.cap)continue;if(Math.hypot(u.x-g.x,u.z-g.z)<(u.rig?1.2:.85)){got=u;break}}
+  let got=null;if(g.t>0)for(const u of U){if(u.team!==g.team||u.rig||!isOpU(u)||(u.tags||0)>=BANK.cap)continue;if(Math.hypot(u.x-g.x,u.z-g.z)<(u.rig?1.2:.85)){got=u;break}}
   if(got){got.tags=(got.tags||0)+1;ring(g.x,g.z,0xffd24a,.6,.25);if(got.isP||got.net)snd(got,'zap');}
   if(got||g.t<=0){world.remove(g.g);BANK.tags.splice(i,1)}}
  for(const t of [0,1]){const B=BANK.b[t],jam=bankJammed(t);B.jam.visible=jam;B.rg.material.color.setHex(jam?0xff4a3a:TEAMC[t]);B.gem.rotation.y+=dt*1.5;
   for(const u of U){if(u.team!==t||!isOpU(u)||!(u.tags>0)||Math.hypot(u.x-B.x,u.z-B.z)>BANK.r+(u.rig?.6:.2))continue;
+   if(u.rig){if(now-(u.jamT||-9)>2){u.jamT=now;tell(u,'Eject from your Rig to bank tags')}continue}
    if(jam){if(now-(u.jamT||-9)>2){u.jamT=now;tell(u,'Bank jammed! Clear the blocker first')}continue}
    const n=u.tags;u.tags=0;u.banked=(u.banked||0)+n;score[t]+=n;if(u.ai)u.ai.bankAt=null;ring(B.x,B.z,0xffd24a,BANK.r+.4,.45);puff(B.x,1.2,B.z,0xffd24a,10,3,.15,.4);
    const tier=BANK.tiers.find(q=>n>=q.n);tell(u,'Banked '+n+' tag'+(n>1?'s':'')+(tier?'':' · bank 3+ at once to send a blocker'));if(tier)sendBlocker(t,tier);checkEnd()}}
  bankCleared();BANK.hudT-=dt;if(BANK.hudT<=0){BANK.hudT=.1;updBankHUD()}}
 function updBankHUD(){if(!BANK.on)return;for(const t of [0,1]){const B=BANK.b[t];B.n.textContent=(t?'Red':'Blue')+' bank '+score[t]+'/'+BANK.goal+(bankJammed(t)?' · JAMMED':'');place(B.lab,scr(B.x,2.2,B.z))}
- const n=P?P.tags||0:0;$('#tagC').textContent='Tags '+n+'/'+BANK.cap+(n>=10?' · Large blocker ready':n>=6?' · Medium blocker ready':n>=3?' · Small blocker ready':'')}
+ const n=P?P.tags||0:0;$('#tagC').textContent='Tags '+n+'/'+BANK.cap+(P&&P.rig?' · Rigs cannot pick up or bank tags':n>=10?' · Large blocker ready':n>=6?' · Medium blocker ready':n>=3?' · Small blocker ready':'')}
 const nearTag=(u,r)=>{let b=null,bd=r;for(const g of BANK.tags){if(g.team!==u.team)continue;const d=Math.hypot(g.x-u.x,g.z-u.z);if(d<bd){bd=d;b=g}}return b};
 // bots: bank when they hold enough (or nothing is left to grab), grab tags nearby, and go home to clear a jammed bank
-function bankGoal(u,t,inR){if(!BANK.on||u.gr||u.holo)return null;const my=BANK.b[u.team],busy=t&&inR&&Math.hypot(t.x-u.x,t.z-u.z)<4.5;if(busy)return null;
+function bankGoal(u,t,inR){if(!BANK.on||u.gr||u.holo||u.rig)return null;const my=BANK.b[u.team],busy=t&&inR&&Math.hypot(t.x-u.x,t.z-u.z)<4.5;if(busy)return null;
  const dh=Math.hypot(u.x-my.x,u.z-my.z);if(bankJammed(u.team)&&(u.tags>0||u.ai.def))return dh>3?[my.x,my.z]:null;
  if(u.tags>0){if(u.ai.bankAt==null)u.ai.bankAt=rand(3,8)|0;if(u.tags>=u.ai.bankAt||!nearTag(u,7))return [my.x,my.z]}
  const g=nearTag(u,11);return g?[g.x,g.z]:null}
@@ -1902,7 +1867,7 @@ function moveStep(u,w,dt){let sp=0;
  if(u.jump){const j=u.jump;j.t+=dt;const k=Math.min(1,j.t/j.dur);u.x=lerp(j.x0,j.x1,k);u.z=lerp(j.z0,j.z1,k);u.airY=4.4*k*(1-k);sp=1.6;if(u.visible&&Math.random()<.7)puff(u.x,u.airY+.3,u.z,0x6ff8ff,1,1,.14,.25);
   if(k>=1){u.jump=null;u.airY=0;unstick(u,.4);if(u.visible){puff(u.x,.15,u.z,0xdcd0b8,8,2.5,.15,.35);ring(u.x,u.z,0x4ff4ff,.8,.3)}}}
  else if(u.dashT>0){const dd=u.dashDur||.2,s=u.dashLen*(dashEase(clamp(1-(u.dashT-dt)/dd,0,1))-dashEase(clamp(1-u.dashT/dd,0,1)));moveBy(u,u.ddx*s,u.ddz*s,u.rig?.75:.4);u.dashT-=dt;if(u.dashT<1e-4)u.dashT=0;sp=1.6;if(u.shockPend)napalmDash(u);if(u.visible&&Math.random()<.8)puff(u.x,.35,u.z,u.rig?0xb0a080:0x6ff8ff,1,1,.14,.25)}
- else if(!u.ejecting){const base=(u.rig?RT(u).speed*(u.parry?.5:1):3.3*curW(u).mob*(u.stim>0?1.4:1)*(u.rush>0?HOLO.rushS:1)*(u.adr>0?HEAL.adrS:1))*(u.slowT>0?.6:1)*(u.lance?.5:1)*(w.ft?1-(1-w.fs)*u.focS:1);{const mm=Math.hypot(u.mx,u.mz);if(mm>1||((u.isP||u.net)&&!u.aiming&&!u.hold&&mm>.2)){u.mx/=mm;u.mz/=mm}}if(u.mx||u.mz){moveBy(u,u.mx*base*dt,u.mz*base*dt,u.rig?.75:.4);sp=Math.min(1,Math.hypot(u.mx,u.mz));u.phase+=dt*(u.rig?7:12)*sp;if(!aimingNow(u))u.face=angLerp(u.face,Math.atan2(u.mx,u.mz),Math.min(1,dt*14))}}
+ else if(!u.ejecting){const base=(u.rig?RT(u).speed*(u.parry?.5:1):3.3*curW(u).mob*(u.stim>0?1.4:1)*(u.rush>0?HOLO.rushS:1)*(u.adr>0?HEAL.adrS:1))*(u.slowT>0?.6:1)*(cellAt(u.x,u.z)===3?(u.rig?.85:.75):1)*(u.lance?.5:1)*(w.ft?1-(1-w.fs)*u.focS:1);{const mm=Math.hypot(u.mx,u.mz);if(mm>1||((u.isP||u.net)&&!u.aiming&&!u.hold&&mm>.2)){u.mx/=mm;u.mz/=mm}}if(u.mx||u.mz){moveBy(u,u.mx*base*dt,u.mz*base*dt,u.rig?.75:.4);if(u.visible&&cellAt(u.x,u.z)===3&&Math.random()<.3)puff(u.x+rand(-.2,.2),.08,u.z+rand(-.2,.2),0xbfefff,1,1.6,u.rig?.2:.12,.3);sp=Math.min(1,Math.hypot(u.mx,u.mz));u.phase+=dt*(u.rig?7:12)*sp;if(!aimingNow(u))u.face=angLerp(u.face,Math.atan2(u.mx,u.mz),Math.min(1,dt*14))}}
  return sp}
 function bodyStep(u,sp,moved,dt){u.speed=sp;if(!isFinite(u.moveF))u.moveF=0;if(!isFinite(u.face))u.face=0;if(!isFinite(u.aimA))u.aimA=u.face;{let tg=Math.min(1.6,sp>0?Math.max(sp*.4,moved/dt/3.3):0);if(tg<1&&curW(u).auto)tg*=tg;u.moveF+=(tg-u.moveF)*Math.min(1,dt*9)}}
 function aimStep(u,dt){if(u.aiming)u.lastAim=now;if(aimingNow(u))u.face=angLerp(u.face,u.aimA,Math.min(1,dt*20))}
@@ -2239,7 +2204,7 @@ function startMode(m){teardown();RD.on=false;mode=m;G=m==='trn'?trnLevel():m==='
  initAmmo();initHP();initCTF();initBank();initSKM();initGas();U.forEach((u,i)=>u.id=i);if(NET.on)netBegin();camX=P.x;camZ=P.z;document.body.classList.toggle('skm',m==='skm');document.body.classList.toggle('br',m==='br');document.body.classList.toggle('raid',m==='raid');document.body.classList.toggle('bank',m==='bank');
  document.body.classList.add('play');$('#top').style.display='flex';$('#score').classList.toggle('tdm',m!=='trn'&&m!=='br');$('#dps').style.display=m==='trn'?'':'none';
  $('#menu').classList.remove('on');$('#end').classList.remove('on');running=true;if(!AC)initAudio();if(AC&&AC.state==='suspended')AC.resume();
- toast(m==='bank'?'Tag Bank! Collect dog tags and bank 15 first':m==='raid'?'Daily Boss Raid: defeat '+RD.boss.name+' in 5 minutes!':m==='tdm'?'First to 15 kills!':m==='hp'?'Hold the hardpoint! First to 100':m==='ctf'?'Capture the Flag! First to 3 captures':m==='skm'?'Skirmish! Destroy the enemy Core or reach '+SKM.goal:m==='br'?'Battle Royale! Last Operator standing wins':'Training Ground')}
+ toast(m==='bank'?'Tag Bank! Collect dog tags and bank 20 first':m==='raid'?'Daily Boss Raid: defeat '+RD.boss.name+' in 5 minutes!':m==='tdm'?'First to 15 kills!':m==='hp'?'Hold the hardpoint! First to 100':m==='ctf'?'Capture the Flag! First to 3 captures':m==='skm'?'Skirmish! Destroy the enemy Core or reach '+SKM.goal:m==='br'?'Battle Royale! Last Operator standing wins':'Training Ground')}
 function checkEnd(){if(ended)return;if(mode==='raid'){raidEnd();return}
  if(mode==='br'){if(BR.ending)return;const al=brAlive();if(P.dead||al.length<=1){BR.ending=true;if(al.length===1)al[0].place=1;setTimeout(()=>{if(!ended&&mode==='br')endMatch()},1400)}return}const goal=mode==='bank'?BANK.goal:mode==='hp'?100:mode==='ctf'?CTF_CAPS:mode==='skm'?SKM.goal:15;
  if(mode==='ctf'&&CTF.ot&&score[0]!==score[1]){endMatch();return}
@@ -2721,7 +2686,7 @@ function renderSheet(){const k=sheetKind,B=$('#shB');if(!k)return;let h='';
    '<div class="scard"><h3 class="o">What\'s inside</h3><table class="odds"><tr><th>Crate</th><th>Chance</th><th>Reward</th></tr>'+CRATE.tiers.map(q=>'<tr><td style="color:'+q.col+'">'+q.name+'</td><td>'+Math.round(q.p*100)+'%</td><td>'+q.win+'</td></tr>').join('')+'</table></div>'}
  else if(k==='room'){$('#shT').textContent='Play with friends';h=roomSheet()}
  else if(k==='mode'){$('#shT').textContent='Gamemode';const md=LO.mode||'tdm';
-  h='<div class="modes">'+[['tdm','Team Deathmatch','3v3 against bots. First team to 15 kills, or the most after 3 minutes.'],['hp','Hardpoint','3v3 against bots. Hold the zone to score; it moves every 40 s. First to 100.'],['skm','Skirmish','4v4 on Crossfire with AI grunts and home bases. Destroy the enemy Core to win, or reach '+SKM.goal+' points (grunt 1, Operator 5, Rig or turret 10). 4 minutes.'],['ctf','Capture the Flag','3v3 against bots. Grab the enemy flag and run it home. First to 3 captures, 3 minutes.'],['br','Battle Royale','10 Operators, no teams, on Scrapyard. Break supply crates for Rig cells, grab Breaker Ammo from five boxes or fallen Operators, and stay ahead of the gas. Last one standing wins.'],['bank','Tag Bank','3v3 against bots. Every eliminated enemy drops a dog tag only your team can grab: bank them at your base. Die carrying tags and they are lost. Bank 3, 6 or 10 at once to drop a grunt and drone blocker on the enemy bank, which jams it until cleared. First to 15 banked, 3 minutes.'],['raid','Boss Raid · Daily',raidBlurb()],['trn','Training Ground','Dummies, a boss, a range lane and a sentry. No rewards.']].map(x=>'<button class="mode '+x[0]+' o" data-act="mode" data-m="'+x[0]+'" style="'+(md===x[0]?'outline:4px solid #ffd24a':'')+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>').join('')+'</div>'+
+  h='<div class="modes">'+[['tdm','Team Deathmatch','3v3 against bots. First team to 15 kills, or the most after 3 minutes.'],['hp','Hardpoint','3v3 against bots. Hold the zone to score; it moves every 40 s. First to 100.'],['skm','Skirmish','4v4 on Crossfire with AI grunts and home bases. Destroy the enemy Core to win, or reach '+SKM.goal+' points (grunt 1, Operator 5, Rig or turret 10). 4 minutes.'],['ctf','Capture the Flag','3v3 against bots. Grab the enemy flag and run it home. First to 3 captures, 3 minutes.'],['br','Battle Royale','10 Operators, no teams, on Scrapyard. Break supply crates for Rig cells, grab Breaker Ammo from five boxes or fallen Operators, and stay ahead of the gas. Last one standing wins.'],['bank','Tag Bank','3v3 against bots. Every eliminated enemy drops a dog tag only your team can grab: bank them at your base. Die carrying tags and they are lost. Bank 3, 6 or 10 at once to drop a grunt and drone blocker on the enemy bank, which jams it until cleared. First to 20 banked, 3 minutes. Rigs cannot carry tags.'],['raid','Boss Raid · Daily',raidBlurb()],['trn','Training Ground','Dummies, a boss, a range lane and a sentry. No rewards.']].map(x=>'<button class="mode '+x[0]+' o" data-act="mode" data-m="'+x[0]+'" style="'+(md===x[0]?'outline:4px solid #ffd24a':'')+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>').join('')+'</div>'+
    (md==='trn'||md==='skm'||md==='raid'?'':'<div class="maps"><span class="o">Map</span>'+MAPS.map((mp,i)=>'<button class="mp'+(i===LO.map?' sel':'')+'" data-act="map" data-i="'+i+'">'+mp.name+'</button>').join('')+'</div>')}
  else if(k==='settings'){$('#shT').textContent='Menu';h='<div class="sgrid"><div class="scard"><h3 class="o">Sound</h3><button class="sbtn" data-act="sound">'+(muted?'Sound off':'Sound on')+'</button></div>'+
    '<div class="scard"><h3 class="o">Performance</h3><p>Show frame rate, game ticks per second and the slowest frame (ms) in the corner.</p><button class="sbtn" data-act="fps">'+(FX.stats?'Hide':'Show')+' FPS counter</button></div>'+
