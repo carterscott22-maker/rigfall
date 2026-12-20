@@ -261,7 +261,7 @@ body.raid.play #bossH{display:block}body.raid #sb,body.raid #sr{display:none}
 #bossH .bb i{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(#ff7a5a,#c8302a);transition:width .15s}
 #bossH .bb.sh i{background:linear-gradient(#a8f0ff,#3a9ad6)}#bossH .bb s{position:absolute;top:0;bottom:0;width:3px;background:#111}
 #bossH .bt{font-size:calc(12px*var(--s));color:#ffd27a;margin-top:2px}
-.lb.bossl{display:none!important}body.raid #toast{top:calc(112px*var(--s))}
+#tagC{position:fixed;top:calc(50px*var(--s));left:50%;transform:translateX(-50%);display:none;font-size:calc(18px*var(--s));color:#ffd24a;pointer-events:none;white-space:nowrap}body.bank.play #tagC{display:block}body.bank #toast{top:calc(84px*var(--s))}.mode.bank{background:linear-gradient(135deg,#c89a2a,#6a4a12)}.lb.bossl{display:none!important}body.raid #toast{top:calc(112px*var(--s))}
 .mode.raid{background:linear-gradient(135deg,#c8403a,#7a1a3a)}
 
 </style></head><body><canvas id="c"></canvas>
@@ -339,7 +339,7 @@ body.raid.play #bossH{display:block}body.raid #sb,body.raid #sr{display:none}
 
 <div id="cx" class="ov"><div class="cxtop"><button class="cxb" data-act="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 class="o" id="cxT">Operators</h2><span id="cxN" class="o"></span><span style="flex:1"></span><div class="coins o"><svg viewBox="0 0 24 24" width="1.1em" height="1.1em"><circle cx="12" cy="12" r="10" fill="#ffc42e" stroke="#111" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#b07a10" stroke-width="2"/></svg><span id="cxC">0</span></div><button class="cxb" data-act="home" aria-label="Back to lobby"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M6 9v11h12V9" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg></button></div><div class="cxbody" id="cxB"></div></div>
 
-<div id="bossH" class="o"><div class="bn"><b id="bhN">Boss</b><span id="bhT"></span><em id="bhP">Phase 1</em></div><div class="bb" id="bhB"><i id="bhI"></i><s style="left:66%"></s><s style="left:33%"></s></div><div class="bt" id="bhX"></div></div>
+<div id="tagC" class="o"></div><div id="bossH" class="o"><div class="bn"><b id="bhN">Boss</b><span id="bhT"></span><em id="bhP">Phase 1</em></div><div class="bb" id="bhB"><i id="bhI"></i><s style="left:66%"></s><s style="left:33%"></s></div><div class="bt" id="bhX"></div></div>
 <div id="crate" class="ov" role="dialog" aria-label="Victory Crate"><div class="cin">
   <div id="cTier" class="o">Standard</div>
   <button id="cBox" aria-label="Break a clamp"><svg viewBox="0 0 230 200">
@@ -857,7 +857,7 @@ const volAt=(x,z)=>(VP=[x,z],P)?clamp(1.2-Math.hypot(x-P.x,z-P.z)/14,0,1):1;
 
 /* ================= state ================= */
 const volP=(u,x,z,k)=>{const v=volAt(x,z)*(k||1);return u.isP?1:v};
-const MATCH=()=>mode==='tdm'||mode==='hp'||mode==='ctf'||mode==='skm'||mode==='br'||mode==='raid';
+const MATCH=()=>mode==='tdm'||mode==='hp'||mode==='ctf'||mode==='skm'||mode==='br'||mode==='raid'||mode==='bank';
 let mode=null,now=0,running=false,P=null,matchT=0,score=[0,0],ended=false;
 const U=[],T=[],ORBS=[],TH=[],oldRigs=[],DEP=[],WELLS=[];let sentry=null;
 const dpsLog=[];
@@ -908,7 +908,7 @@ function hurtUnit(v,a,att,src,col){if(NET.cl)return;v.lastDmgSeen=now;if(v.dead|
  v.hp-=a;if(v.hp<=0){killUnit(v,att);if(mode==='br')checkEnd()}}
 function killUnit(v,att){if(v.bld){bldDown(v,att);return}if(v.holo){holoDown(v);return}if(v.gr){v.hp=0;v.dead=true;v.gone=true;v.burn=null;v.M.g.visible=false;v.lab.style.display='none';puff(v.x,.5,v.z,TEAMC[v.team],8,3,.18,.5,-6);
   if(att&&att.team!==v.team){att.gk=(att.gk||0)+1;if(mode==='skm'&&!att.gr){score[att.team]+=SKM.pts.gr;num(att,v.x,1.6,v.z,'+'+SKM.pts.gr,'#ffd24a');checkEnd()}}return}
- endGrap(v);if(v.flag)dropFlag(v,att);v.cloak=0;v.stunT=0;v.opStun=false;v.hp=0;if(mode==='br'){if(v.buster>0)dropBreaker(v.x,v.z,v.bw||0,v.buster);dropCells(v.x,v.z)}v.buster=0;v.burn=null;v.dead=true;v.deadT=mode==='br'?1e9:mode==='raid'?RAID.resp:MATCH()?3:2.5;if(mode==='br')v.place=U.filter(e=>!e.gr&&!e.bld&&!e.dead).length+1;v.deaths++;v.M.g.visible=false;v.lab.style.display='none';
+ endGrap(v);if(v.flag)dropFlag(v,att);if(BANK.on)bankDrop(v);v.cloak=0;v.stunT=0;v.opStun=false;v.hp=0;if(mode==='br'){if(v.buster>0)dropBreaker(v.x,v.z,v.bw||0,v.buster);dropCells(v.x,v.z)}v.buster=0;v.burn=null;v.dead=true;v.deadT=mode==='br'?1e9:mode==='raid'?RAID.resp:MATCH()?3:2.5;if(mode==='br')v.place=U.filter(e=>!e.gr&&!e.bld&&!e.dead).length+1;v.deaths++;v.M.g.visible=false;v.lab.style.display='none';
  puff(v.x,.6,v.z,OPS[v.op].c1,16,4,.22,.7,-6);puff(v.x,.6,v.z,0xffffff,8,3,.15,.4);sfx('boom',volAt(v.x,v.z));
  if(att&&att!==v){att.kills++;if(MATCH()){feed(att,v,att.team!==0,v.team!==0);if(mode==='tdm'){score[att.team]++;checkEnd()}else if(mode==='skm'&&att.team!==v.team){score[att.team]+=SKM.pts.op;checkEnd()}
  if((att.isP||att.net)&&att.team!==v.team){if(!NET.on)hitStop=.06;snd(att,'kill');mark(att,v,true)}}}
@@ -1616,7 +1616,7 @@ function updBld(u,dt){if(u.boss){bossUpdate(u,dt);return}if(u.dead)return;u.flas
  u.aimA=angLerp(u.aimA,want,Math.min(1,dt*6));if(Math.abs(angDiff(want,u.aimA))<.15&&u.fireCd<=0){u.mag=9999;shoot(u)}}
 function animBld(u,dt){if(u.boss){animBoss(u,dt);return}const o=u.M;u.visible=!u.dead;if(o.head&&!u.dead)o.head.rotation.y=u.aimA;if(o.gem){o.gem.rotation.y=now*1.2;o.gem.position.y=2.75+Math.sin(now*2)*.08}
  if(o.shield)o.shield.visible=!u.dead&&!coreOpen(u.team);const fc=u.flashT>0?0x553322:0;o.mats.forEach(m=>m.emissive&&m.emissive.setHex(fc))}
-function bldDown(v,att){if(v.bld.raid){raidDown(v,att);return}v.hp=0;v.dead=true;v.lab.style.display='none';const o=v.M;o.mats.forEach(m=>m.color&&m.color.multiplyScalar(.45));if(o.head)o.head.visible=false;if(o.gem)o.gem.visible=false;if(o.shield)o.shield.visible=false;
+function bldDown(v,att){if(v.bld.bank){bankDroneDown(v);return}if(v.bld.raid){raidDown(v,att);return}v.hp=0;v.dead=true;v.lab.style.display='none';const o=v.M;o.mats.forEach(m=>m.color&&m.color.multiplyScalar(.45));if(o.head)o.head.visible=false;if(o.gem)o.gem.visible=false;if(o.shield)o.shield.visible=false;
  bldTiles(v,0);finishLevel(G);SKM.mmB=null;flash(v.x,1,v.z,0xff8a3a,2.2,.4);puff(v.x,1,v.z,0x6a6a6a,22,4,.4,.9,2);puff(v.x,1,v.z,0xffb347,12,5,.25,.5);shake=Math.max(shake,.35*volAt(v.x,v.z)+.1);sfx('boom',1);
  const bt=1-v.team,tn=v.team?'Red':'Blue';
  if(v.bld.core){SKM.cw=bt;toast(tn+' Core destroyed!');setTimeout(()=>{if(!ended)endMatch()},1200);return}
@@ -1624,9 +1624,66 @@ function bldDown(v,att){if(v.bld.raid){raidDown(v,att);return}v.hp=0;v.dead=true
  if(left<2&&core){core.hp-=SKM.coreHit;core.flashT=.3;core.lastDmg=now;dmgNum(core.x,3.4,core.z,'-'+SKM.coreHit,'#ff8a5a');flash(core.x,2,core.z,0xff8a3a,1.6,.3);ring(core.x,core.z,TEAMC[v.team],2.2,.5);
   toast(tn+' turret destroyed! '+tn+' Core loses '+SKM.coreHit);if(core.hp<=0){killUnit(core,att);return}}
  else toast(tn+' turret destroyed!'+(left===2?' '+tn+' Core is exposed':''));checkEnd()}
-function bldPush(e,u){if(e.dead)return false;if(U.some(g=>g.gr&&g.team===u.team&&!g.dead&&Math.hypot(g.x-e.x,g.z-e.z)<7))return true;if(u.rig&&e.hp<e.max*.5)return true;return e.bld.core||(!!e.bld.raid&&!(e.boss&&e.shield>0))}
+function bldPush(e,u){if(e.dead)return false;if(U.some(g=>g.gr&&g.team===u.team&&!g.dead&&Math.hypot(g.x-e.x,g.z-e.z)<7))return true;if(u.rig&&e.hp<e.max*.5)return true;return e.bld.core||!!e.bld.bank||(!!e.bld.raid&&!(e.boss&&e.shield>0))}
 function bldDefend(u){let b=null,bd=26;for(const s of SKM.B){if(s.team!==u.team||s.dead||now-s.lastDmg>4)continue;const d=Math.hypot(s.x-u.x,s.z-u.z);if(d<bd){bd=d;b=s}}return b}
 function bldStatus(){const n=t=>SKM.B.filter(b=>b.team===t&&!b.bld.core&&!b.dead).length;return 'Turrets: Blue '+n(0)+'/3, Red '+n(1)+'/3'+(coreOpen(1)?' · Red Core exposed':'')+(coreOpen(0)?' · Blue Core exposed':'')}
+/* ===================== Tag Bank =====================
+ 3v3. Every eliminated Operator drops 2 dog tags plus every tag they were carrying. Walk over tags to pick them up
+ (up to 10), then step into your team's bank ring to bank them. First team to bank 25 wins, or the most after 4 minutes.
+ One deposit of 3+ tags sends a blocker to the enemy bank: 3-5 small (3 grunts), 6-9 medium (drone + 3 grunts),
+ 10 large (2 drones + 4 grunts). A bank with a blocker alive is jammed: nobody can bank there until it is cleared. */
+const BANK={on:false,goal:25,time:240,cap:10,per:2,life:15,r:1.7,tiers:[{n:10,name:'Large',gr:4,dr:2},{n:6,name:'Medium',gr:3,dr:1},{n:3,name:'Small',gr:3,dr:0}],b:[],tags:[],blk:[[],[]],hudT:0};
+const isOpU=u=>!u.dead&&!u.gr&&!u.bld&&!u.holo&&!(u.calling>0);
+const bankJammed=t=>BANK.blk[t].some(b=>!b.dead&&!b.gone); // a killed grunt is flagged gone (it is revived for a frame on its way out)
+function clearBank(){for(const B of BANK.b){B.lab.remove();world.remove(B.g)}for(const g of BANK.tags)world.remove(g.g);BANK.b=[];BANK.tags=[];BANK.blk=[[],[]];BANK.on=false}
+function initBank(){clearBank();BANK.on=mode==='bank';BANK.tags=[];BANK.blk=[[],[]];BANK.b=[];if(!BANK.on)return;
+ for(const t of [0,1]){const sp=G.spawns[t];let x=0,z=0;sp.forEach(s=>{x+=s[0];z+=s[1]});x/=sp.length;z/=sp.length;const p=openAt(x,z-Math.sign(z||1)*3.5);
+  const g=new THREE.Group();g.position.set(p[0],0,p[1]);world.add(g);
+  const disc=new THREE.Mesh(DISC,basic(TEAMC[t],{transparent:true,opacity:.22,depthWrite:false}));disc.scale.setScalar(BANK.r);disc.position.y=.03;g.add(disc);
+  const rg=new THREE.Mesh(RING,basic(TEAMC[t],{transparent:true,opacity:.9,depthWrite:false}));rg.scale.setScalar(BANK.r);rg.position.y=.05;g.add(rg);
+  part(g,CYL,toon(0x3a3f4a),0,.35,0,.7,.7,.7);const gem=part(g,OCT,basic(0xffd24a),0,1.05,0,.38,.5,.38,0);
+  const jam=new THREE.Mesh(CYL,basic(0xff4a3a,{transparent:true,opacity:.18,depthWrite:false}));jam.scale.set(BANK.r*2,2.2,BANK.r*2);jam.position.y=1.1;jam.visible=false;g.add(jam);
+  const lab=mkLabel((t?'en':'al')+' bd','<div class="n o"></div>');
+  BANK.b[t]={team:t,x:p[0],z:p[1],g,rg,gem,jam,lab,n:lab.firstChild}}
+ for(const u of U)u.tags=0;for(const t of [0,1])U.filter(u=>u.ai&&u.team===t).forEach((u,i)=>u.ai.def=i===0);updBankHUD()}
+function tagMesh(){const g=new THREE.Group();const m=part(g,OCT,toon(0xffd24a,{emissive:0x6a4a00}),0,0,0,.36,.5,.36,.04);const gl=new THREE.Mesh(SPH,basic(0xffd24a,{transparent:true,opacity:.3,blending:THREE.AdditiveBlending,depthWrite:false}));gl.scale.setScalar(.75);g.add(gl);const r=new THREE.Mesh(RING,basic(0xffd24a,{transparent:true,opacity:.7,depthWrite:false}));r.scale.setScalar(.5);r.position.y=-.4;g.add(r);g.userData.m=m;return g}
+function dropTags(x,z,n){for(let i=0;i<n;i++){const a=rand(0,6.283),p=openAt(x+Math.cos(a)*rand(.3,1.3),z+Math.sin(a)*rand(.3,1.3)),g=tagMesh();g.position.set(p[0],.45,p[1]);world.add(g);BANK.tags.push({x:p[0],z:p[1],g,t:BANK.life,ph:rand(0,6)})}}
+function bankDrop(v){const n=(v.tags||0)+BANK.per;v.tags=0;dropTags(v.x,v.z,n);puff(v.x,.6,v.z,0xffd24a,8,2.5,.15,.4)}
+function bankDroneMesh(team){const g=new THREE.Group(),mats=[];const M=c=>{const m=toon(c);mats.push(m);return m};const h=new THREE.Group();h.position.y=1.5;g.add(h);
+ part(h,BOX,M(0x2e3038),0,0,0,.62,.3,.62);part(h,BOX,M(TEAMC[team]),0,.2,0,.42,.1,.42);const mt=M(0x8a919c);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(q=>part(h,CYL,mt,q[0]*.42,.12,q[1]*.42,.34,.04,.34));part(h,BOX,basic(team?0xff6a5a:0x7fd0ff),0,-.02,.32,.3,.1,.03,0);return {g,mats,head:h}}
+function bankDrone(x,z,team){const M=bankDroneMesh(team);M.g.position.set(x,0,z);world.add(M.g);
+ const lab=mkLabel((team?'en':'al')+' bd','<div class="n o">Blocker</div><div class="h o"></div><div class="bar"><i></i></div>');
+ const u={id:U.length,team,x,z,face:0,aimA:0,hp:300,max:300,bld:{kind:'drone',core:false,r:.6,lh:2.5,bank:true},name:'Blocker Drone',dead:false,rig:null,calling:0,hidden:false,reveal:0,shield:0,
+  vx:0,vz:0,lastShot:-9,lastDmg:-99,lastAim:-9,kills:0,deaths:0,dmg:0,salvo:[],mag:9999,fireCd:0,bloom:0,moveF:0,rel:0,visible:true,flashT:0,M,lab,ai:null,tT:0,tgt:null};
+ u.lN=lab.querySelector('.n');u.lH=lab.querySelector('.h');u.lB=lab.querySelector('.bar i');U.push(u);return u}
+function bankDroneDown(v){v.hp=0;v.dead=true;v.lab.style.display='none';v.M.g.visible=false;flash(v.x,1.5,v.z,0xff8a3a,1.6,.3);puff(v.x,1.5,v.z,0x6a6a6a,12,3,.3,.6,2);sfx('boom',volAt(v.x,v.z))}
+function bankCleared(){for(const t of [0,1])if(BANK.blk[t].length&&!bankJammed(t)){BANK.blk[t]=[];tall(u=>u.team===t?'Bank cleared! You can bank again':'Their blocker is down');ring(BANK.b[t].x,BANK.b[t].z,TEAMC[t],BANK.r+.6,.5)}}
+// a blocker from team `from` lands on the other team's bank
+function sendBlocker(from,tier){const to=1-from,B=BANK.b[to],L=BANK.blk[to];
+ for(let i=0;i<tier.dr;i++){const a=i*Math.PI+rand(-.4,.4),p=openAt(B.x+Math.sin(a)*1.4,B.z+Math.cos(a)*1.4);L.push(bankDrone(p[0],p[1],from))}
+ for(let i=0;i<tier.gr;i++){const a=rand(0,6.283),p=openAt(B.x+Math.sin(a)*2.4,B.z+Math.cos(a)*2.4);
+  const g=makeUnit({team:from,op:0,w:0,gr:true,name:'Grunt',hp:80,max:80,ai:null,gai:{t:rand(.3,.8),wps:[p,[B.x+rand(-1,1),B.z+rand(-1,1)]],i:1,tgt:null}});g.id=U.indexOf(g);g.x=p[0];g.z=p[1];g.face=Math.atan2(B.x-p[0],B.z-p[1]);g.aimA=g.face;g.bankB=to;L.push(g)}
+ ring(B.x,B.z,0xff4a3a,BANK.r+1,.6);flash(B.x,1.5,B.z,0xff4a3a,2.4,.35);puff(B.x,1.5,B.z,0xff8a7a,16,4,.2,.5);sfx('rig',volAt(B.x,B.z)+.3);
+ tall(u=>u.team===from?'Sent a '+tier.name+' blocker to their bank!':tier.name+' blocker on your bank! Clear it to bank again')}
+function updBank(dt){if(!BANK.on)return;
+ for(let i=BANK.tags.length-1;i>=0;i--){const g=BANK.tags[i];g.t-=dt;g.ph+=dt*3;g.g.position.y=.45+Math.sin(g.ph)*.08;g.g.userData.m.rotation.y+=dt*2.5;g.g.visible=g.t>3||Math.sin(g.t*14)>0;
+  let got=null;if(g.t>0)for(const u of U){if(!isOpU(u)||(u.tags||0)>=BANK.cap)continue;if(Math.hypot(u.x-g.x,u.z-g.z)<(u.rig?1.2:.85)){got=u;break}}
+  if(got){got.tags=(got.tags||0)+1;ring(g.x,g.z,0xffd24a,.6,.25);if(got.isP||got.net)snd(got,'zap');}
+  if(got||g.t<=0){world.remove(g.g);BANK.tags.splice(i,1)}}
+ for(const t of [0,1]){const B=BANK.b[t],jam=bankJammed(t);B.jam.visible=jam;B.rg.material.color.setHex(jam?0xff4a3a:TEAMC[t]);B.gem.rotation.y+=dt*1.5;
+  for(const u of U){if(u.team!==t||!isOpU(u)||!(u.tags>0)||Math.hypot(u.x-B.x,u.z-B.z)>BANK.r+(u.rig?.6:.2))continue;
+   if(jam){if(now-(u.jamT||-9)>2){u.jamT=now;tell(u,'Bank jammed! Clear the blocker first')}continue}
+   const n=u.tags;u.tags=0;u.banked=(u.banked||0)+n;score[t]+=n;if(u.ai)u.ai.bankAt=null;ring(B.x,B.z,0xffd24a,BANK.r+.4,.45);puff(B.x,1.2,B.z,0xffd24a,10,3,.15,.4);
+   const tier=BANK.tiers.find(q=>n>=q.n);tell(u,'Banked '+n+' tag'+(n>1?'s':'')+(tier?'':' · bank 3+ at once to send a blocker'));if(tier)sendBlocker(t,tier);checkEnd()}}
+ bankCleared();BANK.hudT-=dt;if(BANK.hudT<=0){BANK.hudT=.1;updBankHUD()}}
+function updBankHUD(){if(!BANK.on)return;for(const t of [0,1]){const B=BANK.b[t];B.n.textContent=(t?'Red':'Blue')+' bank '+score[t]+'/'+BANK.goal+(bankJammed(t)?' · JAMMED':'');place(B.lab,scr(B.x,2.2,B.z))}
+ const n=P?P.tags||0:0;$('#tagC').textContent='Tags '+n+'/'+BANK.cap+(n>=10?' · Large blocker ready':n>=6?' · Medium blocker ready':n>=3?' · Small blocker ready':'')}
+const nearTag=(u,r)=>{let b=null,bd=r;for(const g of BANK.tags){const d=Math.hypot(g.x-u.x,g.z-u.z);if(d<bd){bd=d;b=g}}return b};
+// bots: bank when they hold enough (or nothing is left to grab), grab tags nearby, and go home to clear a jammed bank
+function bankGoal(u,t,inR){if(!BANK.on||u.gr||u.holo)return null;const my=BANK.b[u.team],busy=t&&inR&&Math.hypot(t.x-u.x,t.z-u.z)<4.5;if(busy)return null;
+ const dh=Math.hypot(u.x-my.x,u.z-my.z);if(bankJammed(u.team)&&(u.tags>0||u.ai.def))return dh>3?[my.x,my.z]:null;
+ if(u.tags>0){if(u.ai.bankAt==null)u.ai.bankAt=rand(3,8)|0;if(u.tags>=u.ai.bankAt||!nearTag(u,7))return [my.x,my.z]}
+ const g=nearTag(u,11);return g?[g.x,g.z]:null}
 /* ===================== Boss Raid: daily missions =====================
  You and 2 bots against one giant boss Rig, with grunt reinforcements. 5 minutes; you respawn after 20 s,
  but if the whole squad is down at once the raid fails.
@@ -1969,6 +2026,7 @@ function aiUpdate(u,dt){const A=u.ai;if(u.dead)return;u.hold=false;u.aiming=fals
   for(const q of WELLS)if(q.u.team!==u.team&&q.t>.35&&!(u.rig&&RT(u).id==='warhound')){const ex=u.x-q.x,ez=u.z-q.z,ed=Math.hypot(ex,ez)||.01;if(ed<q.r+.3){mx=ex/ed;mz=ez/ed;if(!u.rig&&u.dashC>0&&Math.random()<dt*1.5){u.mx=mx;u.mz=mz;pressDash(u)}}}
  if(u.rig&&u.rig.hp<u.rig.max*.75&&!u.charge){let c=null,cd=u.rig.hp<u.rig.max*.4?11:7;for(const q of CELLS){const d=Math.hypot(q.x-u.x,q.z-u.z);if(d<cd){cd=d;c=q}}if(c)[mx,mz]=navTo(u,c.x,c.z)}
  // stuck check
+ if(BANK.on){const g=bankGoal(u,t,t?Math.hypot(t.x-u.x,t.z-u.z)<=w.range*.97:false);if(g)[mx,mz]=navTo(u,g[0],g[1])}
  if(CTF.on){const g=ctfGoal(u,t,t?Math.hypot(t.x-u.x,t.z-u.z)<=w.range*.97:false);if(g)[mx,mz]=navTo(u,g[0],g[1])}
  A.stT=(A.stT||0)+dt;if(A.stT>.8){if((mx||mz)&&Math.hypot(u.x-(A.sx||0),u.z-(A.sz||0))<.25){A.path=null;A.sd=-(A.sd||1)}A.stT=0;A.sx=u.x;A.sz=u.z}
  u.mx=mx;u.mz=mz}
@@ -2158,7 +2216,7 @@ function prewarm(){try{const tmp=new THREE.Group();RIG_TYPES.forEach((t,i)=>{con
 function teardown(){running=false;ended=false;CELLS.length=0;DEP.length=0;WELLS.length=0;FIRES.length=0;BRD.length=0;for(const k in CRATES){CRATES[k].lab.remove();delete CRATES[k]}LFX.length=0;ACTQ.length=0;tickAcc=0;hitStop=0;CTF.on=false;CTF.f=[];scene.remove(world);world=new THREE.Group();scene.add(world);
  HPZ.on=false;U.forEach(u=>u.lab.remove());BOXES.forEach(A=>{if(A.lab)A.lab.remove();A.g=null;A.lab=null});BOXES.length=1;T.forEach(t=>t.lab.remove());U.length=0;T.length=0;ORBS.length=0;TH.length=0;oldRigs.length=0;dpsLog.length=0;
  BP.forEach(b=>{b.on=false;b.m.visible=false});PP.forEach(p=>{p.life=0;p.m.visible=false});$('#feed').innerHTML='';$('#dead').style.display='none';P=null;G=null;pendLO=null;netReset()}
-function startMode(m){teardown();RD.on=false;mode=m;G=m==='trn'?trnLevel():m==='br'?brLevel():tdmLevel(m==='skm'?SKM_TOP:m==='raid'?RAID_TOP:MAPS[mapI()].top);buildLevel();now=0;score=[0,0];BR.ending=false;matchT=m==='raid'?RAID.time:m==='ctf'?CTF_TIME:m==='skm'?SKM.time:m==='br'?1e9:180;prewarm();
+function startMode(m){teardown();RD.on=false;mode=m;G=m==='trn'?trnLevel():m==='br'?brLevel():tdmLevel(m==='skm'?SKM_TOP:m==='raid'?RAID_TOP:MAPS[mapI()].top);buildLevel();now=0;score=[0,0];BR.ending=false;matchT=m==='bank'?BANK.time:m==='raid'?RAID.time:m==='ctf'?CTF_TIME:m==='skm'?SKM.time:m==='br'?1e9:180;prewarm();
  const TS=m==='skm'?4:3;
  if(NET.cl)netUnits();else P=makeUnit({team:0,op:LO.op,w:LO.w,bw:LO.bw,isP:true,name:PROG.call||'Operator'});
  if(m==='br'){const names=BOTNAMES.slice().sort(()=>Math.random()-.5);for(let i=1;i<10;i++)makeUnit({team:i,op:rOp(),w:rand(0,WEAPONS.length)|0,rigT:rand(0,RIG_TYPES.length)|0,name:names[i-1],ai:{t:0}});
@@ -2176,17 +2234,17 @@ function startMode(m){teardown();RD.on=false;mode=m;G=m==='trn'?trnLevel():m==='
   const ft=()=>{groundText('RANGE LANE',-9,10.8,4);[4,6,8,10,12].forEach(d=>groundText(d+' tiles',-11.5+d,14.6,2.2,'rgba(255,240,200,.85)'));groundText('EVADE TEST',9.5,9.6,3.6,'rgba(255,120,110,.85)')};
   (document.fonts&&document.fonts.load?document.fonts.load('48px "Lilita One"').catch(()=>0):Promise.resolve()).then(()=>{if(mode==='trn')ft()})}
  if(m==='skm')[0,1].forEach(t=>U.filter(u=>u.team===t&&u.ai).forEach((u,i)=>u.ai.lane=[0,2,1,1][i%4]));
- initAmmo();initHP();initCTF();initSKM();initGas();U.forEach((u,i)=>u.id=i);if(NET.on)netBegin();camX=P.x;camZ=P.z;document.body.classList.toggle('skm',m==='skm');document.body.classList.toggle('br',m==='br');document.body.classList.toggle('raid',m==='raid');
+ initAmmo();initHP();initCTF();initBank();initSKM();initGas();U.forEach((u,i)=>u.id=i);if(NET.on)netBegin();camX=P.x;camZ=P.z;document.body.classList.toggle('skm',m==='skm');document.body.classList.toggle('br',m==='br');document.body.classList.toggle('raid',m==='raid');document.body.classList.toggle('bank',m==='bank');
  document.body.classList.add('play');$('#top').style.display='flex';$('#score').classList.toggle('tdm',m!=='trn'&&m!=='br');$('#dps').style.display=m==='trn'?'':'none';
  $('#menu').classList.remove('on');$('#end').classList.remove('on');running=true;if(!AC)initAudio();if(AC&&AC.state==='suspended')AC.resume();
- toast(m==='raid'?'Daily Boss Raid: defeat '+RD.boss.name+' in 5 minutes!':m==='tdm'?'First to 15 kills!':m==='hp'?'Hold the hardpoint! First to 100':m==='ctf'?'Capture the Flag! First to 3 captures':m==='skm'?'Skirmish! Destroy the enemy Core or reach '+SKM.goal:m==='br'?'Battle Royale! Last Operator standing wins':'Training Ground')}
+ toast(m==='bank'?'Tag Bank! Collect dog tags and bank 25 first':m==='raid'?'Daily Boss Raid: defeat '+RD.boss.name+' in 5 minutes!':m==='tdm'?'First to 15 kills!':m==='hp'?'Hold the hardpoint! First to 100':m==='ctf'?'Capture the Flag! First to 3 captures':m==='skm'?'Skirmish! Destroy the enemy Core or reach '+SKM.goal:m==='br'?'Battle Royale! Last Operator standing wins':'Training Ground')}
 function checkEnd(){if(ended)return;if(mode==='raid'){raidEnd();return}
- if(mode==='br'){if(BR.ending)return;const al=brAlive();if(P.dead||al.length<=1){BR.ending=true;if(al.length===1)al[0].place=1;setTimeout(()=>{if(!ended&&mode==='br')endMatch()},1400)}return}const goal=mode==='hp'?100:mode==='ctf'?CTF_CAPS:mode==='skm'?SKM.goal:15;
+ if(mode==='br'){if(BR.ending)return;const al=brAlive();if(P.dead||al.length<=1){BR.ending=true;if(al.length===1)al[0].place=1;setTimeout(()=>{if(!ended&&mode==='br')endMatch()},1400)}return}const goal=mode==='bank'?BANK.goal:mode==='hp'?100:mode==='ctf'?CTF_CAPS:mode==='skm'?SKM.goal:15;
  if(mode==='ctf'&&CTF.ot&&score[0]!==score[1]){endMatch();return}
  if(mode==='ctf'&&matchT<=0&&score[0]===score[1]&&!CTF.ot){CTF.ot=true;matchT=CTF_OT;tall(()=>'Overtime! Next capture wins');sfx('rig',1);return}
  if(score[0]>=goal||score[1]>=goal||matchT<=0)endMatch()}
 function matchRewards(win){if(!MATCH()||!P)return '';if(NET.on){return '<span>Room match · no coins, medals or crates</span>'}const id=OPS[P.op].id,m0=opMedals(id);let coins=win>0?50:win<0?20:30;const team=U.filter(u=>(mode==='br'||u.team===0)&&!u.gr&&!u.bld);
- const key=u=>mode==='br'?u.kills:mode==='skm'?u.kills*5+(u.gk||0)-u.deaths*2:mode==='hp'?(u.zoneT||0)+u.kills:mode==='ctf'?(u.caps||0)*30+u.kills*3-u.deaths:u.kills*10-u.deaths;const mvp=team.every(u=>u===P||key(u)<=key(P));if(mvp)coins+=10;
+ const key=u=>mode==='bank'?(u.banked||0)*4+u.kills*3-u.deaths:mode==='br'?u.kills:mode==='skm'?u.kills*5+(u.gk||0)-u.deaths*2:mode==='hp'?(u.zoneT||0)+u.kills:mode==='ctf'?(u.caps||0)*30+u.kills*3-u.deaths:u.kills*10-u.deaths;const mvp=team.every(u=>u===P||key(u)<=key(P));if(mvp)coins+=10;
  const day=dayKey();let fw=false;const cr=win>0&&earnCrate(),cw=crateDay().n;if(win>0&&PROG.day!==day){PROG.day=day;coins+=150;fw=true}
  const dm=win>0?(m0<750?8:m0<1000?6:5):win<0?(m0<100?0:-Math.min(8,Math.round(2+6*(m0-100)/900))):0;
  PROG.coins+=coins;PROG.medals[id]=Math.max(0,m0+dm);saveProg();const r0=rankOf(m0)[0],r1=rankOf(PROG.medals[id]);
@@ -2197,9 +2255,9 @@ function showEnd(){const w0=world;setTimeout(()=>{if(world===w0&&ended)$('#end')
 function goLobby(){const r=NET.on;toMenu();if(!r&&crateDay().n>0)openCrate()}
 function endMatch(){ended=true;running=false;$('#eA').textContent=NET.on?'Back to room':'Play again';$('#eM').textContent=NET.on?'Leave room':'Lobby';if(NET.h)netEnd();if(mode==='br'){endBR();return}if(mode==='raid'){endRaid();return}const win=mode==='skm'&&SKM.cw!==null?(SKM.cw===0?1:-1):score[0]>score[1]?1:score[0]<score[1]?-1:0;$('#eR').innerHTML=matchRewards(win);
  $('#eT').textContent=win>0?'Victory!':win<0?'Defeat':'Draw';$('#eT').style.color=win>0?'#ffd24a':win<0?'#ff6a6a':'#fff';
- $('#eS').textContent='Blue '+score[0]+' – '+score[1]+' Red'+(mode==='skm'&&SKM.cw!==null?' (points) · '+(SKM.cw===0?'Red':'Blue')+' Core destroyed':mode==='hp'||mode==='skm'?' (points)':mode==='ctf'?' (captures)'+(CTF.ot?' · overtime':''):' (kills)')+' · '+(mode==='skm'?SKM_MAP.name:MAPS[mapI()].name);$('#end thead').innerHTML='<tr><th>Operator</th><th>Kills</th><th>Deaths</th><th>Damage</th>'+(mode==='hp'?'<th>Zone time</th>':mode==='ctf'?'<th>Captures</th>':mode==='skm'?'<th>Grunts</th>':'')+'</tr>';
+ $('#eS').textContent='Blue '+score[0]+' – '+score[1]+' Red'+(mode==='skm'&&SKM.cw!==null?' (points) · '+(SKM.cw===0?'Red':'Blue')+' Core destroyed':mode==='bank'?' (tags banked)':mode==='hp'||mode==='skm'?' (points)':mode==='ctf'?' (captures)'+(CTF.ot?' · overtime':''):' (kills)')+' · '+(mode==='skm'?SKM_MAP.name:MAPS[mapI()].name);$('#end thead').innerHTML='<tr><th>Operator</th><th>Kills</th><th>Deaths</th><th>Damage</th>'+(mode==='bank'?'<th>Banked</th>':mode==='hp'?'<th>Zone time</th>':mode==='ctf'?'<th>Captures</th>':mode==='skm'?'<th>Grunts</th>':'')+'</tr>';
  const rows=U.filter(u=>!u.gr&&!u.bld).sort((a,b)=>b.kills-a.kills||a.deaths-b.deaths);const tb=$('#eB');tb.innerHTML='';
- rows.forEach(u=>{const tr=document.createElement('tr');tr.className=u.isP?'me':u.team?'rd':'bl';[u.name+(u.isP?' (you)':'')+' · '+WEAPONS[u.w].name,u.kills,u.deaths,Math.round(u.dmg)].concat(mode==='hp'?[Math.round(u.zoneT||0)+'s']:mode==='ctf'?[u.caps||0]:mode==='skm'?[u.gk||0]:[]).forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)});
+ rows.forEach(u=>{const tr=document.createElement('tr');tr.className=u.isP?'me':u.team?'rd':'bl';[u.name+(u.isP?' (you)':'')+' · '+WEAPONS[u.w].name,u.kills,u.deaths,Math.round(u.dmg)].concat(mode==='bank'?[u.banked||0]:mode==='hp'?[Math.round(u.zoneT||0)+'s']:mode==='ctf'?[u.caps||0]:mode==='skm'?[u.gk||0]:[]).forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)});
  showEnd()}
 function endBR(){const pl=P.place||1,win=pl===1?1:pl<=4?0:-1;$('#eR').innerHTML=matchRewards(win);
  $('#eT').textContent=pl===1?'Victory! #1':'#'+pl+' of 10';$('#eT').style.color=pl===1?'#ffd24a':pl<=4?'#fff':'#ff6a6a';
@@ -2207,8 +2265,8 @@ function endBR(){const pl=P.place||1,win=pl===1?1:pl<=4?0:-1;$('#eR').innerHTML=
  const rows=U.filter(u=>!u.gr&&!u.bld).sort((a,b)=>(a.place||0)-(b.place||0)||b.kills-a.kills);const tb=$('#eB');tb.innerHTML='';
  rows.forEach(u=>{const tr=document.createElement('tr');tr.className=u.isP?'me':'rd';[u.place?'#'+u.place:'alive',u.name+(u.isP?' (you)':'')+' · '+WEAPONS[u.w].name,u.kills,Math.round(u.dmg)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)});
  showEnd()}
-function toMenu(){if(NET.h&&running)netAll({t:'stop'});else if(NET.cl&&running&&!NET.stop)leaveRoom();teardown();mode=null;document.body.classList.remove('play','skm','br','raid');$('#top').style.display='none';$('#score').classList.remove('tdm');$('#end').classList.remove('on');$('#menu').classList.add('on');updMenuLo();if(NET.h){roomSync();openSheet('room')}}
-const MODES={tdm:'Team Deathmatch',hp:'Hardpoint',ctf:'Capture the Flag',skm:'Skirmish',br:'Battle Royale',raid:'Boss Raid',trn:'Training Ground'};
+function toMenu(){if(NET.h&&running)netAll({t:'stop'});else if(NET.cl&&running&&!NET.stop)leaveRoom();teardown();mode=null;document.body.classList.remove('play','skm','br','raid','bank');clearBank();$('#top').style.display='none';$('#score').classList.remove('tdm');$('#end').classList.remove('on');$('#menu').classList.add('on');updMenuLo();if(NET.h){roomSync();openSheet('room')}}
+const MODES={tdm:'Team Deathmatch',hp:'Hardpoint',ctf:'Capture the Flag',skm:'Skirmish',br:'Battle Royale',bank:'Tag Bank',raid:'Boss Raid',trn:'Training Ground'};
 function updMenuLo(){const o=OPS[LO.op],m=opMedals(o.id),r=rankOf(m);
  {const c=crateDay(),l=CRATE.perDay-c.w,b=$('#crP');b.classList.toggle('rdy',c.n>0);b.classList.toggle('none',!c.n&&l<1);$('#crN').textContent=c.n>0?c.n+' to open!':l>0?l+' crate'+(l>1?'s':'')+' left today':'More crates tomorrow'}
  $('#lFr').textContent=ROOM?'In room '+ROOM.code:'Host or join';$('#battleB').textContent=NET.on?'ROOM':'BATTLE';
@@ -2255,7 +2313,7 @@ function simStep(dt){now+=dt;for(const u of U){u.px=u.x;u.pz=u.z;u.pd=u.dashT>0}
   updCells(dt);updLFX(dt);
   for(let i=U.length-1;i>=0;i--)if(U[i].gone){const g=U[i];g.lab.remove();world.remove(g.M.g);U.splice(i,1)}
   updOldRigs(dt);updAmmo(dt);updTargets(dt);updBullets(dt);updOrbs(dt);updThrows(dt);updSyr(dt);updDeps(dt);updWells(dt);updFires(dt);updGas(dt);updBRD(dt);
-  if(MATCH()&&!ended){matchT-=dt;updHP(dt);updCTF(dt);updSKM(dt);updRaid(dt);if(matchT<=0)checkEnd()}}
+  if(MATCH()&&!ended){matchT-=dt;updHP(dt);updCTF(dt);updSKM(dt);updRaid(dt);updBank(dt);if(matchT<=0)checkEnd()}}
 function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000;const dt=Math.min(.05,Math.max(0,raw));last=t;if(!(dt>0))return;if(raw<.25)perfTick(raw);
  try{
  if(mode===null&&!running){lobbyTick(dt);return}
@@ -2661,7 +2719,7 @@ function renderSheet(){const k=sheetKind,B=$('#shB');if(!k)return;let h='';
    '<div class="scard"><h3 class="o">What\'s inside</h3><table class="odds"><tr><th>Crate</th><th>Chance</th><th>Reward</th></tr>'+CRATE.tiers.map(q=>'<tr><td style="color:'+q.col+'">'+q.name+'</td><td>'+Math.round(q.p*100)+'%</td><td>'+q.win+'</td></tr>').join('')+'</table></div>'}
  else if(k==='room'){$('#shT').textContent='Play with friends';h=roomSheet()}
  else if(k==='mode'){$('#shT').textContent='Gamemode';const md=LO.mode||'tdm';
-  h='<div class="modes">'+[['tdm','Team Deathmatch','3v3 against bots. First team to 15 kills, or the most after 3 minutes.'],['hp','Hardpoint','3v3 against bots. Hold the zone to score; it moves every 40 s. First to 100.'],['skm','Skirmish','4v4 on Crossfire with AI grunts and home bases. Destroy the enemy Core to win, or reach '+SKM.goal+' points (grunt 1, Operator 5, Rig or turret 10). 4 minutes.'],['ctf','Capture the Flag','3v3 against bots. Grab the enemy flag and run it home. First to 3 captures, 3 minutes.'],['br','Battle Royale','10 Operators, no teams, on Scrapyard. Break supply crates for Rig cells, grab Breaker Ammo from five boxes or fallen Operators, and stay ahead of the gas. Last one standing wins.'],['raid','Boss Raid · Daily',raidBlurb()],['trn','Training Ground','Dummies, a boss, a range lane and a sentry. No rewards.']].map(x=>'<button class="mode '+x[0]+' o" data-act="mode" data-m="'+x[0]+'" style="'+(md===x[0]?'outline:4px solid #ffd24a':'')+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>').join('')+'</div>'+
+  h='<div class="modes">'+[['tdm','Team Deathmatch','3v3 against bots. First team to 15 kills, or the most after 3 minutes.'],['hp','Hardpoint','3v3 against bots. Hold the zone to score; it moves every 40 s. First to 100.'],['skm','Skirmish','4v4 on Crossfire with AI grunts and home bases. Destroy the enemy Core to win, or reach '+SKM.goal+' points (grunt 1, Operator 5, Rig or turret 10). 4 minutes.'],['ctf','Capture the Flag','3v3 against bots. Grab the enemy flag and run it home. First to 3 captures, 3 minutes.'],['br','Battle Royale','10 Operators, no teams, on Scrapyard. Break supply crates for Rig cells, grab Breaker Ammo from five boxes or fallen Operators, and stay ahead of the gas. Last one standing wins.'],['bank','Tag Bank','3v3 against bots. Eliminated Operators drop dog tags: grab them and bank them at your base. Bank 3, 6 or 10 at once to drop a grunt and drone blocker on the enemy bank, which jams it until cleared. First to 25 banked, 4 minutes.'],['raid','Boss Raid · Daily',raidBlurb()],['trn','Training Ground','Dummies, a boss, a range lane and a sentry. No rewards.']].map(x=>'<button class="mode '+x[0]+' o" data-act="mode" data-m="'+x[0]+'" style="'+(md===x[0]?'outline:4px solid #ffd24a':'')+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>').join('')+'</div>'+
    (md==='trn'||md==='skm'||md==='raid'?'':'<div class="maps"><span class="o">Map</span>'+MAPS.map((mp,i)=>'<button class="mp'+(i===LO.map?' sel':'')+'" data-act="map" data-i="'+i+'">'+mp.name+'</button>').join('')+'</div>')}
  else if(k==='settings'){$('#shT').textContent='Menu';h='<div class="sgrid"><div class="scard"><h3 class="o">Sound</h3><button class="sbtn" data-act="sound">'+(muted?'Sound off':'Sound on')+'</button></div>'+
    '<div class="scard"><h3 class="o">Performance</h3><p>Show frame rate, game ticks per second and the slowest frame (ms) in the corner.</p><button class="sbtn" data-act="fps">'+(FX.stats?'Hide':'Show')+' FPS counter</button></div>'+
