@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Battle Rigs">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="claude:search" content="A playable browser prototype of a mobile top-down hero shooter. Play a 3v3 Team Deathmatch against bots or test weapons in a training ground. Move with a left joystick, aim a spread cone with the right stick, switch between nine weapons and six operators, dash with a thrust pack, throw gadgets and call in a mech Rig that forms around you. Chunky cartoon 3D arena in the style of arcade brawler games.">
+<meta name="claude:search" content="A playable browser prototype of a mobile top-down hero shooter. Play a 3v3 Team Deathmatch against bots or test weapons in a training ground. Move with a left joystick, aim a spread cone with the right stick, switch between nine weapons and six operators, dash with a thrust pack, use equipment and call in a mech Rig that forms around you. Chunky cartoon 3D arena in the style of arcade brawler games.">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
 <style>
 /* VOICE: loud, juicy arcade brawler; military sci-fi skin
@@ -198,6 +198,62 @@ body:not(.play) #amm{display:none!important}
 .odds{width:100%;border-collapse:collapse;font-family:system-ui,sans-serif;font-size:14px}.odds td,.odds th{text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid #3a3448;vertical-align:top}
 #rot{display:none;position:fixed;inset:0;background:rgba(12,10,18,.94);place-items:center;font-size:26px;text-align:center;padding:24px;line-height:1.2;z-index:9}
 @media (orientation:portrait) and (max-width:760px){#rot{display:grid}}
+
+/* ---- collection screens: card grid -> detail page (Operators, Weapons, Rigs) ---- */
+#cx{z-index:7;background:radial-gradient(ellipse at 50% 25%,#2f62b8,#1a2d63 75%);padding:0;overflow:hidden}
+#cx.det{background:linear-gradient(90deg,rgba(12,14,30,.94) 0,rgba(12,14,30,.78) 30%,rgba(12,14,30,0) 40%,rgba(12,14,30,0) 61%,rgba(12,14,30,.78) 67%,rgba(12,14,30,.94) 100%)}
+.cxtop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:max(8px,env(safe-area-inset-top)) 12px 6px;z-index:2}
+.cxb{font:inherit;width:calc(62px*var(--s));height:calc(46px*var(--s));min-height:44px;min-width:52px;background:#3a4256;border:3px solid #111;border-radius:12px;box-shadow:0 4px 0 #111;color:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
+.cxb svg{width:60%;height:60%}
+.cxb:active{transform:translateY(3px);box-shadow:0 1px 0 #111}
+#cxT{margin:0;font-weight:400;font-size:calc(26px*var(--s))}
+#cxN{color:#8fd0ff;font-size:calc(20px*var(--s))}
+.cxbody{position:absolute;top:calc(66px*var(--s));left:0;right:0;bottom:0;overflow:auto;padding:6px 14px 18px;touch-action:pan-y}
+#cx.det .cxbody{overflow:visible;padding:0}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(250px*var(--s)),1fr));gap:calc(12px*var(--s))}
+.cc{position:relative;display:flex;height:calc(150px*var(--s));min-height:112px;padding:0;border:3px solid #111;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 5px 0 #111;cursor:pointer;font:inherit;color:#fff;text-align:left}
+.cc:active{transform:translateY(3px);box-shadow:0 2px 0 #111}
+.cc.sel{outline:4px solid #ffd24a;outline-offset:-2px}
+.cc .pic{flex:1;background-repeat:no-repeat;background-size:auto 100%;background-position:left bottom}
+.cc .pic.fit{background-size:auto 96%;background-position:22% 30%}
+.cc .pic.wpn{background-size:78% auto;background-position:40% 30%}.cc .pic.svg{display:grid;place-items:center}.cc .pic.svg svg{width:46%;height:56%}
+.cc .nm{position:absolute;right:calc(58px*var(--s));bottom:calc(28px*var(--s));font-size:calc(24px*var(--s));line-height:1}
+.cc .sub{position:absolute;left:0;right:calc(50px*var(--s));bottom:0;padding:3px 10px;background:rgba(10,12,24,.78);font-size:calc(14px*var(--s));display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden}
+.cc .tag{position:absolute;left:6px;top:6px;background:#ffd24a;color:#111;font-style:normal;font-size:calc(12px*var(--s));padding:1px 8px;border:2px solid #111;border-radius:8px}
+.cc .st{width:calc(50px*var(--s));flex:none;background:rgba(10,12,24,.6);border-left:3px solid #111;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:4px 0}
+.ci{width:calc(28px*var(--s));height:calc(28px*var(--s));min-width:22px;min-height:22px;border-radius:50%;border:2px solid #111;background:#2a3350;display:grid;place-items:center;padding:0;position:relative;color:#fff;font:inherit;font-size:calc(14px*var(--s))}
+.ci svg{width:76%;height:76%}
+.ci.off{filter:grayscale(1) brightness(.55)}
+.ci.lv{background:#ffd24a;color:#111}
+.cxtabs{display:flex;gap:8px;margin:0 0 10px}
+.dl{position:absolute;left:14px;top:2px;bottom:12px;width:30%;display:flex;flex-direction:column;gap:8px}
+.dl>*{flex:none}.dr>*{flex:none}.dnm{font-size:calc(40px*var(--s));line-height:1.1;padding-top:2px}
+.dchip{align-self:flex-start;background:#e2453a;border:3px solid #111;border-radius:10px;padding:2px 12px;font-size:calc(16px*var(--s))}
+.dpr{display:flex;align-items:center;gap:8px;font-size:calc(16px*var(--s))}
+.dd{font-family:system-ui,sans-serif;font-size:calc(13px*var(--s));color:#dfe4f2;line-height:1.3;margin:0;overflow:auto;max-height:5.3em;flex:none}
+.dsel{margin-top:auto;font:inherit;font-size:calc(26px*var(--s));color:#111;background:#ffd24a;border:3px solid #111;border-radius:14px;box-shadow:0 5px 0 #111;padding:8px;cursor:pointer;min-height:52px}
+.dsel.own{background:#5fe03a}
+.dsel:active{transform:translateY(3px);box-shadow:0 2px 0 #111}
+.dr{position:absolute;right:14px;top:0;bottom:12px;width:33%;display:flex;flex-direction:column;gap:8px;overflow:auto;touch-action:pan-y}
+.dic{display:flex;flex-wrap:wrap;gap:calc(7px*var(--s));justify-content:flex-end;padding:4px 2px 6px}
+.dic .ci{width:calc(46px*var(--s));height:calc(46px*var(--s));min-width:42px;min-height:42px;border-width:3px;cursor:pointer;box-shadow:0 3px 0 #111;font-size:calc(20px*var(--s))}
+.dic .ci.pk{outline:3px solid #ffd24a;outline-offset:2px}
+.dic .ci em{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);font-style:normal;font-size:calc(10px*var(--s));background:#111;padding:0 5px;border-radius:6px;white-space:nowrap}
+.dinfo,.dst{background:rgba(20,24,44,.88);border:3px solid #111;border-radius:12px;padding:8px 10px}
+.dinfo b{font-weight:400;font-size:calc(17px*var(--s))}
+.dinfo p{font-family:system-ui,sans-serif;font-size:13px;margin:4px 0;color:#dfe4f2;line-height:1.3}
+.dinfo .sbtn{margin-top:4px}
+.arow{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid rgba(255,255,255,.12)}
+.arow svg{width:30px;height:30px;flex:none}
+.arow span{flex:1;font-family:system-ui,sans-serif;font-size:12px;color:#dfe4f2}
+.arow span b{font-family:'Lilita One',system-ui;font-size:15px;display:block;color:#fff}
+.arow .sbtn{min-height:36px;font-size:13px;padding:3px 9px}
+.dst{flex:none}.dst div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:calc(15px*var(--s))}
+.dst div:last-child{border:0}
+.dst div span{color:#8fd0ff;font-family:system-ui,sans-serif;font-size:13px;align-self:center}
+#lTap{position:absolute;left:36%;right:36%;top:24%;bottom:28%;background:none;border:0;cursor:pointer;padding:0}
+.lbad{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:6px;pointer-events:none;background:rgba(10,12,24,.55);border:3px solid #111;border-radius:12px;padding:4px 6px}
+.lbad .ci{width:calc(34px*var(--s));height:calc(34px*var(--s))}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="labels"></div>
@@ -244,7 +300,7 @@ body:not(.play) #amm{display:none!important}
     <button id="menuB" class="lbtn sq" data-sheet="settings" aria-label="Menu"><svg viewBox="0 0 24 24" width="1.2em" height="1.2em"><path d="M4 6h16M4 12h16M4 18h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button>
   </div>
   <div class="lob ll">
-    <button class="lbtn side" data-sheet="ops">Operator<small id="lOp">Jax</small></button>
+    <button class="lbtn side" data-sheet="ops">Operators<small id="lOp">Jax</small></button>
     <button class="lbtn side" data-sheet="weapons">Weapons<small id="lW">Warden R-9</small></button>
     <button class="lbtn side" data-sheet="rigs">Rigs<small id="lR">Pioneer</small></button>
   </div>
@@ -252,6 +308,7 @@ body:not(.play) #amm{display:none!important}
     <button id="friB" class="lbtn side" data-sheet="room">Friends<small id="lFr">Host or join</small></button>
     <button class="lbtn side soon" data-soon="Faction">Faction<small>Clan · soon</small></button>
   </div>
+  <button id="lTap" aria-label="Inspect your Operator"></button><div id="lBad" class="lbad"></div>
   <div class="lname o"><span id="lName">Jax</span><small id="lMed">0 medals · Bronze</small></div>
   <div class="lob lbl">
     <button class="lbtn wide soon" data-soon="Battle Pass">Battle Pass<small>Soon</small></button>
@@ -270,6 +327,8 @@ body:not(.play) #amm{display:none!important}
   <div class="ph"><h2 class="o" id="shT">Operator</h2><button class="x" id="shX">Close</button></div>
   <div id="shB"></div>
 </div></div>
+
+<div id="cx" class="ov"><div class="cxtop"><button class="cxb" data-act="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 class="o" id="cxT">Operators</h2><span id="cxN" class="o"></span><span style="flex:1"></span><div class="coins o"><svg viewBox="0 0 24 24" width="1.1em" height="1.1em"><circle cx="12" cy="12" r="10" fill="#ffc42e" stroke="#111" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#b07a10" stroke-width="2"/></svg><span id="cxC">0</span></div><button class="cxb" data-act="home" aria-label="Back to lobby"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M6 9v11h12V9" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg></button></div><div class="cxbody" id="cxB"></div></div>
 
 <div id="crate" class="ov" role="dialog" aria-label="Victory Crate"><div class="cin">
   <div id="cTier" class="o">Standard</div>
@@ -364,13 +423,14 @@ const OPS=[
  {id:'juno',name:'Juno',gadget:'stim',gname:'Overdrive',gdesc:'Overdrive: +40% move speed for 4 seconds.',cd:17.5,c1:0x1f8a86,c2:0xd9dde2,visor:0xffa23a,skin:0xc98b5e,vshape:'band'},
  {id:'brask',name:'Brask',gadget:'arc',gname:'Arc Knife',gdesc:'Arc Knife: thrown straight, sticks to what it hits, 50 burst damage. Stuns Rigs for 1.5 s and slows Operators.',cd:12.25,c1:0x6d7440,c2:0x3d3529,visor:0x9dff5a,skin:0xf2c29b,vshape:'lens'},
  {id:'kade',name:'Cable',gadget:'hook',gname:'Grapple',gdesc:'Grapple: fire a hook 7.2 tiles. Hook an enemy to zip in next to them; hook a wall up to 2 tiles thick to vault over it (thicker walls reel you in to them).',cd:14,c1:0x2b3f6b,c2:0xb89a68,visor:0xc46bff,skin:0xa86b45,vshape:'mono'},
- {id:'moss',name:'Moss',gadget:'beacon',gname:'Beacon',gdesc:'Field Beacon: drops a beacon for 6 s. You and teammates on foot within 2.2 tiles start healing 1 s after being hit instead of 3. Enemies can shoot it (50 health).',cd:17.5,c1:0xd6cfb8,c2:0x2f6b4f,visor:0x7dffb0,skin:0x8a5a3c,vshape:'bars'},
+ {id:'moss',name:'Moss',gadget:'syringe',gname:'Heal Dart',gdesc:'Heal Dart: drag to fire a syringe that heals the first teammate it hits for 40% of their health (half the cooldown back if it misses). Tap to throw it at your feet instead: it bursts and heals you and teammates within 2.5 tiles for 25%.',cd:14,c1:0xd6cfb8,c2:0x2f6b4f,visor:0x7dffb0,skin:0x8a5a3c,vshape:'bars'},
  {id:'tess',name:'Tess',gadget:'mines',gname:'Mines',gdesc:'Hidden Mines: throws 3 nearly invisible mines up to 6 tiles. When an enemy comes within 1.5 tiles, a mine flashes red, then explodes half a second later for 30 damage. They last 20 s.',cd:14,c1:0x6b3d78,c2:0xc9c3d6,visor:0xff5ad0,helm:0x6b3d78,vshape:'vee',bench:true}, // benched: kept for later, hidden from every pick list
  {id:'echo',name:'Echo',gadget:'clone',gname:'Holo Clone',gdesc:'Holo Clone: sends out a hologram of you with your current health for 8 s. It pushes toward enemies, strafes, thrusts and fires harmless shots like a real player, but it can\'t shoot.',cd:15,c1:0x9c7f45,c2:0x3a3640,visor:0xffb020,helm:0x9c7f45,vshape:'tee'},
 ];
 const rOp=()=>{const r=OPS.map((o,i)=>i).filter(i=>!OPS[i].bench);return r[rand(0,r.length)|0]};
-const selfGad=g=>g==='stim'||g==='beacon',gadR=g=>g==='mines'?6:g==='clone'?6:7.5;
+const selfGad=g=>g==='stim'||g==='beacon',gadR=g=>g==='mines'?6:g==='clone'?6:g==='syringe'?8:7.5;
 const GICON={
+ syringe:'<g transform="rotate(45 12 12)"><rect x="8" y="2.5" width="8" height="2.2" rx=".6" fill="#fff" stroke="#111" stroke-width="1.2"/><rect x="11" y="4.6" width="2" height="2" fill="#111"/><rect x="9.2" y="6.5" width="5.6" height="10" rx="1" fill="#f2f2f2" stroke="#111" stroke-width="1.4"/><rect x="10.4" y="10" width="3.2" height="5.6" fill="#7dffb0"/><path d="M12 16.6v5" stroke="#111" stroke-width="1.8"/></g>',
  beacon:'<path d="M7 21l5-9 5 9z" fill="#2f6b4f" stroke="#111" stroke-width="1.4"/><circle cx="12" cy="9" r="3.4" fill="#7dffb0" stroke="#111" stroke-width="1.4"/><path d="M5 4a9 9 0 000 10M19 4a9 9 0 010 10" fill="none" stroke="#fff" stroke-width="1.8"/>',
  mines:'<ellipse cx="12" cy="8" rx="6" ry="3.6" fill="#c9c3d6" stroke="#111" stroke-width="1.4"/><circle cx="12" cy="7.4" r="1.6" fill="#ff3a2a"/><ellipse cx="6.5" cy="17" rx="5" ry="3.2" fill="#c9c3d6" stroke="#111" stroke-width="1.4"/><circle cx="6.5" cy="16.5" r="1.4" fill="#ff3a2a"/><ellipse cx="17.5" cy="17" rx="5" ry="3.2" fill="#c9c3d6" stroke="#111" stroke-width="1.4"/><circle cx="17.5" cy="16.5" r="1.4" fill="#ff3a2a"/>',
  frag:'<circle cx="12" cy="14" r="6.5" fill="#3d4a30" stroke="#111" stroke-width="1.4"/><rect x="9.5" y="4" width="5" height="4" fill="#ccc" stroke="#111" stroke-width="1.2"/><circle cx="12" cy="14" r="2" fill="#ff5a3a"/>',
@@ -401,9 +461,9 @@ const OPUP={hex:{g:['Cluster Frag','The frag bursts into 5 bomblets that scatter
  juno:{g:['Overclock','Overdrive lasts 5 s instead of 4 and instantly reloads your weapon'],p:['Dexterity','Weapon reloads are 15% faster']},
  brask:{g:['Live Wire','Arc Knife stuns Rigs for 2.5 s, slows Operators for 3 s, and its burst radius is 25% bigger'],p:['Ghost Exit','Cloaks you for 3 s after ejecting from your Rig']},
  kade:{g:['Barbed Hook','Hooking an enemy deals 20 damage and slows them for 1.5 s'],p:['Freerunner','Thrust pack recharges 20% faster']},
- moss:{g:['Hardened','Field Beacon has 100 health instead of 50 and lasts 8 s instead of 6'],p:['Quick Recovery','You recover health 20% faster']},
+ moss:{g:['Adrenaline','Anyone you heal gets +25% move speed for 2 s'],p:['Quick Recovery','You recover health 20% faster']},
  tess:{g:['Shock Mines','Mines stun Operators for 1 s. After that, they can\'t be mine-stunned again for 3 s'],p:['Bushwhacker','All your damage to enemies in bushes is 10% higher']},
- echo:{g:['EMP Collapse','When your clone is destroyed, or you press your gadget again to set it off, it bursts in an EMP: enemy Operators within 2.8 tiles can\'t shoot, use gadgets or thrust for 2.5 s'],p:['Second Wind','Dropping below 30 health gives you +30% move speed for 3 s (once every 15 s)']}};
+ echo:{g:['EMP Collapse','When your clone is destroyed, or you press your equipment again to set it off, it bursts in an EMP: enemy Operators within 2.8 tiles can\'t shoot, use equipment or thrust for 2.5 s'],p:['Second Wind','Dropping below 30 health gives you +30% move speed for 3 s (once every 15 s)']}};
 // Rig upgrades: one Core upgrade and one chassis upgrade per Rig (player only, like Operator upgrades)
 const RGCOST={c:3000,k:2500};
 // Warhound's front armour: share of damage blocked, without and with Bulwark
@@ -422,6 +482,7 @@ const rankOf=m=>{let r=RANKS[0];for(const x of RANKS)if(m>=x[1])r=x;return r};
 const ROAD=[[25,100,''],[50,150,''],[100,200,''],[150,250,''],[200,300,''],[250,300,'Silver player card'],[350,400,''],[500,500,'Gold player card'],[750,750,'Platinum player card'],[1000,1000,'Champion player card']];
 let PROG={coins:0,ups:{},op:{},rig:{},medals:{},road:{},call:'Operator',day:'',crate:{day:'',w:0,n:0}};
 try{const p=JSON.parse(localStorage.getItem('rigfall_prog')||'null');if(p)PROG=Object.assign(PROG,p)}catch(e){}
+PROG.aug=Object.assign({own:{},eq:{}},PROG.aug);
 function saveProg(){try{localStorage.setItem('rigfall_prog',JSON.stringify(PROG))}catch(e){}}
 const upLv=id=>PROG.ups[id]||0;
 const dayKey=()=>{const t=new Date();return t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate()};
@@ -447,7 +508,8 @@ const opMedals=id=>PROG.medals[id]||0;
 // rooms: upgrades are off for everyone, so matches are even. NET: h = hosting, cl = joined someone's room (see the "rooms" section)
 const NET={on:false,h:false,cl:false,ev:[],fx:[],mu:-1,map:0,f:1};
 const hasRig=(u,id,k)=>!!(u&&u.isP&&!NET.on&&u.rig&&RT(u).id===id&&PROG.rig&&PROG.rig[id]&&PROG.rig[id][k]);
-const thrustCd=u=>hasOp(u,'kade','p')?2.88:3.6;
+const thrustCd=u=>(hasOp(u,'kade','p')?2.88:3.6)/(hasAug(u,'coil')?1.15:1);
+const hasAug=(u,id)=>!!(u&&u.isP&&!NET.on&&PROG.aug&&PROG.aug.own[id]&&(PROG.aug.eq[OPS[u.op].id]||[]).includes(id));
 const hasOp=(u,id,k)=>!!(u&&u.isP&&!NET.on&&OPS[u.op].id===id&&PROG.op[id]&&PROG.op[id][k]);
 
 const BOTNAMES=['Vex','Kilo','Raze','Nova','Dusk','Tank','Rook','Jinx','Bolt','Ash'];
@@ -646,7 +708,7 @@ function buildOperator(op,ringC){
  const aL=arm(.27,-.95,.5),aR=arm(-.27,-.7,-.08); // facing +z, the right hand is on the -x side
  if(op.gadget==='hook'){q(aL,BOX,gm,0,-.27,.1,.13,.12,.2);q(aL,CYL,dk,0,-.27,.22,.07,.08,.07).rotation.x=Math.PI/2;q(aL,BOX,vis,-.07,-.25,.1,.02,.05,.12,0)}
  if(op.gadget==='clone'){q(aL,BOX,gm,0,-.27,.1,.14,.1,.17);q(aL,BOX,vis,0,-.205,.1,.1,.02,.12,0);q(up,BOX,vis,0,HIP+.3,-.355,.2,.05,.02,0)}
- if(op.gadget==='beacon'){q(up,CYL,gm,-.13,HIP+.5,-.27,.13,.2,.13);q(up,CYL,c2,-.13,HIP+.62,-.27,.07,.12,.07);q(up,SPH,vis,-.13,HIP+.72,-.27,.13,.13,.13)}
+ if(op.gadget==='syringe'){q(up,BOX,c2,0,HIP+.36,-.3,.34,.3,.16);q(up,BOX,wht,0,HIP+.36,-.385,.16,.05,.01,0);q(up,BOX,wht,0,HIP+.36,-.385,.05,.16,.01,0);[-1,1].forEach(sd=>q(up,CYL,vis,sd*.2,HIP+.36,-.3,.06,.24,.06,0));q(aL,BOX,gm,0,-.27,.1,.13,.11,.2);q(aL,CYL,vis,0,-.2,.13,.05,.22,.05,0).rotation.x=Math.PI/2}
  if(op.gadget==='mines')[-1,1].forEach(sd=>{q(up,CYL,gm,sd*.27,HIP+.02,.02,.2,.1,.2).rotation.z=Math.PI/2;q(up,CYL,vis,sd*.325,HIP+.02,.02,.1,.03,.1,0).rotation.z=Math.PI/2});
  const gun=new THREE.Group();gun.position.set(-GUNX,HIP+.12,.18);up.add(gun);
  // head: big rounded helmet with comms pods and fin; visor over the eyes; jaw or respirator below
@@ -796,6 +858,7 @@ function makeUnit(o){
  const u=Object.assign({team:0,op:0,w:0,isP:false,name:'',x:0,z:0,face:0,hp:HP,max:HP,mag:1,rel:0,fireCd:0,bloom:0,moveF:0,speed:0,phase:0,kick:0,dashC:1,dashRe:0,dashT:0,ddx:0,ddz:1,dashLen:1.6,
   gcd:0,stim:0,meter:0,rig:null,calling:0,ejecting:0,hop:0,dead:false,deadT:0,lastDmg:-99,lastShot:-9,lastAim:-9,aimA:0,burst:0,pend:false,hold:false,aiming:false,
   hidden:false,reveal:0,shield:0,kills:0,deaths:0,dmg:0,wck:'',wc:null,mx:0,mz:0,vx:0,vz:0,flashT:0,salvo:[],ai:null,visible:true},o);
+ if(u.isP&&o.max==null&&hasAug(u,'plate')){u.max+=AUGV.plate;u.hp=u.max}
  u.M=buildOperator(grt(u)?GRUNT_OP[u.team]:OPS[u.op],u.isP?MEC:TEAMC[u.team]);world.add(u.M.g);gunMesh(u.M.gun,grt(u)?GRUNTW:WEAPONS[u.w],camoMat(u),u.M.acc);
  if(u.bw===undefined)u.bw=Math.random()*BRK.length|0;
  u.lab=mkLabel((u.isP?'me':u.team===0?'al':'en')+(grt(u)?' gr':''),'<div class="n o"></div><div class="h o"></div><div class="bar"><i></i></div>'+(u.isP?'<div class="am"><i></i><b></b></div>':''));
@@ -810,7 +873,7 @@ function setLoadout(u,op,w){if(op!==u.op){const vis=u.M.g.visible;world.remove(u
 function spawnPoint(team){const sp=G.spawns[team];if(!MATCH())return sp[0];let best=sp[0],bs=-1;
  for(const s of sp){let d=1e9;for(const e of U)if(e.team!==team&&!e.dead)d=Math.min(d,Math.hypot(e.x-s[0],e.z-s[1]));if(d+rand(0,2)>bs){bs=d+rand(0,2);best=s}}return best}
 function respawn(u){if(u.isP&&pendLO){setLoadout(u,pendLO.op,pendLO.w);pendLO=null;saveLo()}if(u.net&&(u.lo.op!==u.op||u.lo.w!==u.w))setLoadout(u,u.lo.op,u.lo.w);
- const s=spawnPoint(u.team);u.x=s[0]+rand(-.2,.2);u.z=s[1];u.face=u.team===0?Math.PI:0;u.aimA=u.face;u.hp=u.max;u.dead=false;u.mag=curW(u).mag;u.rel=0;u.bloom=0;u.dashC=1;u.shield=MATCH()?1.5:0;u.stim=0;u.rush=0;u.lastHp=u.max;u.burst=0;u.pend=false;
+ const s=spawnPoint(u.team);u.x=s[0]+rand(-.2,.2);u.z=s[1];u.face=u.team===0?Math.PI:0;u.aimA=u.face;u.hp=u.max;u.dead=false;u.mag=curW(u).mag;u.rel=0;u.bloom=0;u.dashC=1;u.shield=MATCH()?1.5:0;u.stim=0;u.rush=0;u.adr=0;u.lastHp=u.max;u.burst=0;u.pend=false;
  u.M.g.visible=true;ring(u.x,u.z,u.isP?MEC:TEAMC[u.team],1.1,.5);if(u.ai){u.ai.path=null;u.ai.tgt=null}}
 
 /* ================= targets (training) ================= */
@@ -823,7 +886,7 @@ function hurtTarget(t,a,att,src,col){if(!t.alive)return;a=Math.max(1,Math.round(
  if(t.hp<=0){t.hp=0;t.alive=false;t.burn=null;t.dieT=0;t.resp=t.kind==='boss'?3:2;puff(t.x,.8,t.z,0xcfcfcf,14,3,.25,.6,-6);puff(t.x,.8,t.z,0xffb347,8,4,.18,.4);sfx('boom')}}
 function creditPlayer(att,a,src){if(NET.on)return;const w=WEAPONS.find(w=>w.id===src);if(!w)return;const before=mLevel(w.id);mastery[w.id]=(mastery[w.id]||0)+a;mDirty=true;const after=mLevel(w.id);
  if(after>before){toast(w.name+' mastery '+after+': '+MPERK[after-1]+' unlocked!');if(P&&P.isP&&WEAPONS[P.w].id===w.id)gunMesh(P.M.gun,WEAPONS[P.w],camoMat(P),P.M.acc);saveLo();ring(att.x,att.z,0xffd24a,1.6,.6)}}
-function gainMeter(att,a){if(!att)return;att.dmg+=a;if(att.rig&&!att.calling){if(!(att.fest>0))att.rig.sup=Math.min(100,att.rig.sup+a*RIGS.supPerDmg)}else if(!att.rig)att.meter=Math.min(100,att.meter+a*RIGS.meterPerDmg)}
+function gainMeter(att,a){if(!att)return;att.dmg+=a;if(att.rig&&!att.calling){if(!(att.fest>0))att.rig.sup=Math.min(100,att.rig.sup+a*RIGS.supPerDmg)}else if(!att.rig)att.meter=Math.min(100,att.meter+a*RIGS.meterPerDmg*(hasAug(att,'link')?1.1:1))}
 
 /* ================= combat ================= */
 function hurtUnit(v,a,att,src,col){if(NET.cl)return;v.lastDmgSeen=now;if(v.dead||v.calling>0)return;if(v.bld&&v.bld.core&&!coreOpen(v.team)){if(att&&Math.random()<.4)num(att,v.x,3,v.z,'SHIELDED','#7fe0ff');return}if(att&&att.team!==v.team){att.aggT=now;att.aggOn=v}if(v.bld)a=Math.max(1,Math.round(a));if(v.rig&&att&&!att.rig&&hasOp(att,'hex','p'))a*=1.15;if(!v.rig&&!v.bld&&att!==v&&hasOp(att,'tess','p')&&cellAt(v.x,v.z)===4)a*=1.1;if(v.parry&&!BRKSRC.has(src)){v.parry.stored+=a;const blk=hasRig(v,'ronin','c')?.85:.7;if(att&&Math.random()<.5)num(att,v.x,2.8,v.z,'BLOCKED','#7ff6ff');a=Math.max(1,Math.round(a*(1-blk)))}if(v.charge>0){if(att)num(att,v.x,2.8,v.z,'BLOCKED','#cdb98c');return}if(v.shield>0){if(att)num(att,v.x,1.6,v.z,'SHIELD','#7fe0ff');return}
@@ -929,7 +992,7 @@ function noCharge(u,fn){const r=u&&u.rig,s=r&&r.sup;fn();if(r)r.sup=s}
 function tickBurn(v,dt,isT){const b=v.burn;if(!b)return;b.t-=dt;b.acc+=dt;if(Math.random()<.35)puff(v.x+rand(-.3,.3),rand(.4,1.2)*(v.rig?2:1),v.z+rand(-.3,.3),Math.random()<.5?0xff8a2a:0xffd04a,1,1.2,.12,.3,-2);
  if(b.acc>=.5){b.acc-=.5;if(isT)(b.nap?noCharge(b.att,()=>hurtTarget(v,BURN.op/2,b.att,'burn','#ff9a3a')):hurtTarget(v,BURN.op/2,b.att,'burn','#ff9a3a'));else (b.nap?noCharge(b.att,()=>hurtUnit(v,(v.rig?BURN.rig:BURN.op)/2,b.att,'burn','#ff9a3a')):hurtUnit(v,(v.rig?BURN.rig:BURN.op)/2,b.att,'burn','#ff9a3a'))}if(b.t<=0)v.burn=null}
 function startReload(u){const w=curW(u);if(u.rel>0||u.mag>=w.mag)return;u.rel=relTime(u,w);u.burst=0}
-function relTime(u,w){return w.rel*(!u.rig&&hasOp(u,'juno','p')?.85:1)}
+function relTime(u,w){return w.rel*(!u.rig&&hasOp(u,'juno','p')?.85:1)/(!u.rig&&hasAug(u,'hands')?1.15:1)}
 // Slug Fest hit: shove 1 tile; an Operator the wall stops takes slam damage. Rigs budge a little, Warhound never
 function festHit(v,b){ring(v.x,v.z,0xffc24a,1.1,.25);if(v.dead||v.bld||v.calling>0||v.shield>0||v.charge>0)return;if(v.rig){if(RT(v).id!=='warhound')moveBy(v,b.dx*.3,b.dz*.3,.75);return}
  endGrap(v);const x=v.x,z=v.z;moveBy(v,b.dx*FEST.knock,b.dz*FEST.knock,.4);puff(v.x,.3,v.z,0xd8ccb0,6,2.5,.18,.3);
@@ -966,10 +1029,10 @@ function pressDash(u,ax,az){if(u.dead||u.calling||u.ejecting||grapBusy(u)||u.jum
  if(u.visible)puff(u.x,.2,u.z,u.rig?0x9a8a70:0xdcd0b8,8,2.5,.18,.35);sfx('dash',volP(u,u.x,u.z,.6));}
 function cluster(u,x,z){for(let i=0;i<5;i++){const a=i/5*6.283+rand(-.3,.3),d=rand(1.2,2.4);let x1=x+Math.sin(a)*d,z1=z+Math.cos(a)*d;if(solidAt(x1,z1)){x1=x+Math.sin(a)*.6;z1=z+Math.cos(a)*.6}
   const m=new THREE.Mesh(SPH,basic(0xff5a2a));m.scale.setScalar(.16);world.add(m);TH.push({k:'bomb',m,u,x0:x,z0:z,x1,z1,t:0,dur:.28+rand(0,.12),h:.7,fuse:.2+i*.06,land:false})}}
-function useGadget(u,tx,tz){const op=OPS[u.op];if(holoArmed(u)&&!u.dead){if(u.empT>now){tell(u,'Gadget jammed by EMP');return}holoDown(holoOf(u));tell(u,'EMP Collapse!');return}if(u.gcd>0||u.dead||u.calling>0||u.rig||u.stunT>0)return;if(u.flag){tell(u,'No gadgets while carrying the flag');return}if(u.empT>now){tell(u,'Gadget jammed by EMP');return}if(op.gadget==='clone'&&NET.on){tell(u,'Holo Clone works in solo matches only for now');return}u.gcd=op.cd;
+function useGadget(u,tx,tz){const op=OPS[u.op];if(holoArmed(u)&&!u.dead){if(u.empT>now){tell(u,'Equipment jammed by EMP');return}holoDown(holoOf(u));tell(u,'EMP Collapse!');return}if(u.gcd>0||u.dead||u.calling>0||u.rig||u.stunT>0)return;if(u.flag){tell(u,'No equipment while carrying the flag');return}if(u.empT>now){tell(u,'Equipment jammed by EMP');return}if(op.gadget==='clone'&&NET.on){tell(u,'Holo Clone works in solo matches only for now');return}u.gcd=u.gcdMax=op.cd*(hasAug(u,'charge')?.9:1);
  if(op.gadget==='clone'){spawnHolo(u,tx,tz);return}
  if(op.gadget==='stim'){u.stim=4;if(hasOp(u,'juno','g')){u.stim=5;u.mag=priW(u).mag;u.rel=0}ring(u.x,u.z,0x4ff4ff,1.3,.45);puff(u.x,.6,u.z,0x4ff4ff,12,3,.12,.5);sfx('zap',volP(u,u.x,u.z));tell(u,'Overdrive!');return}
- if(op.gadget==='beacon'){dropBeacon(u);return}
+ if(op.gadget==='syringe'){Math.hypot(tx-u.x,tz-u.z)<1.2?healBurst(u):healDart(u,tx,tz);return}
  if(op.gadget==='hook'){let dx=tx-u.x,dz=tz-u.z,d=Math.hypot(dx,dz);if(d<.05){dx=Math.sin(u.face);dz=Math.cos(u.face);d=1}startHook(u,dx/d,dz/d);return}
  let dx=tx-u.x,dz=tz-u.z,d=Math.hypot(dx,dz)||.01;const R=gadR(op.gadget);if(d>R){dx*=R/d;dz*=R/d;d=R}
  u.face=Math.atan2(dx,dz);u.lastAim=now;sfx('throw',volP(u,u.x,u.z));if(u.hidden)u.reveal=1;
@@ -1002,6 +1065,28 @@ function boomMine(d){const u=d.u;explode(d.x,d.z,MINE.r,MINE.dmg,u,0xff4a3a,'gad
  if(hasOp(u,'tess','g'))for(const v of U)if(v.team!==d.team&&!v.dead&&!v.bld&&Math.hypot(v.x-d.x,v.z-d.z)<MINE.r+.4)stunOp(v,MINE.stun)}
 // stun an Operator on foot (no moving, shooting, thrust, gadget or Rig call); 3 s of immunity after it ends so stuns can't chain
 function stunOp(v,t){if(v.rig||v.calling>0||v.shield>0||now<(v.stunImm||0))return;endGrap(v);v.stunT=t;v.opStun=true;v.stunImm=now+t+3;v.dashT=0;dmgNum(v.x,2,v.z,'STUNNED','#9ff')}
+/* ---- Moss: Heal Dart. Drag to fire a syringe that heals the first teammate it hits; tap to throw it at your feet, where it bursts
+   and heals you and teammates nearby. A dart that hits nobody gives half the cooldown back. Adrenaline: anyone healed runs faster for a moment. */
+const SYR=[],HEAL={dart:.4,burst:.25,r:2.5,spd:16,range:8,adr:2,adrS:1.25};
+function syrMesh(){const g=new THREE.Group(),m=part(g,CYL,toon(0xf2f2f2),0,0,0,.1,.3,.1,0),v=part(g,CYL,basic(0x7dffb0),0,0,.02,.075,.2,.075,0),n=part(g,CYL,toon(0x9aa0a8),0,0,.22,.025,.16,.025,0),k=part(g,BOX,toon(0x2f6b4f),0,0,-.17,.16,.04,.04,0);
+ m.rotation.x=v.rotation.x=n.rotation.x=Math.PI/2;world.add(g);return g}
+function healable(v){return !v.dead&&!v.rig&&!v.bld&&!v.holo&&!v.gr&&!(v.calling>0)}
+function healUnit(v,a,by){const h=Math.min(v.max-v.hp,a);if(h>0){v.hp+=h;dmgNum(v.x,1.6,v.z,'+'+Math.round(h),'#7dffb0')}puff(v.x,1,v.z,0x7dffb0,6,2,.1,.4);if(hasOp(by,'moss','g')){v.adr=HEAL.adr;if(v!==by)tell(v,'Adrenaline!')}}
+function healDart(u,tx,tz){let dx=tx-u.x,dz=tz-u.z;const d=Math.hypot(dx,dz)||1;dx/=d;dz/=d;const a=Math.atan2(dx,dz),x=u.x+dx*.5,z=u.z+dz*.5,g=syrMesh();
+ g.rotation.y=a;g.position.set(x,.7,z);SYR.push({k:'dart',u,team:u.team,g,x,z,dx,dz,trav:0});u.face=u.aimA=a;u.kick=1;sfx('shot',volP(u,u.x,u.z,.4));tell(u,'Heal Dart!')}
+function healBurst(u){const a=u.face,g=syrMesh();g.position.set(u.x,.8,u.z);g.rotation.y=a;
+ SYR.push({k:'burst',u,team:u.team,g,x0:u.x,z0:u.z,x:u.x+Math.sin(a)*.7,z:u.z+Math.cos(a)*.7,t:0,dur:.3});tell(u,'Heal Burst!')}
+function burstAt(s){ring(s.x,s.z,0x7dffb0,HEAL.r,.5);flash(s.x,.5,s.z,0x7dffb0,1.2,.2);puff(s.x,.3,s.z,0x7dffb0,16,3,.14,.6);puff(s.x,.2,s.z,0xf2f2f2,4,2,.06,.3);sfx('zap',volAt(s.x,s.z));
+ for(const v of U)if(v.team===s.team&&healable(v)&&Math.hypot(v.x-s.x,v.z-s.z)<HEAL.r)healUnit(v,v.max*HEAL.burst,s.u)}
+function hurtMate(u){let best=null,bf=.6;for(const v of U){if(v===u||v.team!==u.team||!healable(v))continue;const f=v.hp/v.max;if(f<bf&&Math.hypot(v.x-u.x,v.z-u.z)<HEAL.range-.5&&los(u.x,u.z,v.x,v.z)){bf=f;best=v}}return best}
+function updSyr(dt){for(let i=SYR.length-1;i>=0;i--){const s=SYR[i];let done=false;
+ if(s.k==='burst'){s.t+=dt;const f=Math.min(1,s.t/s.dur);s.g.position.set(lerp(s.x0,s.x,f),.8*(1-f)+Math.sin(f*Math.PI)*.5+.05,lerp(s.z0,s.z,f));s.g.rotation.x=f*2.5;if(f>=1){burstAt(s);done=true}}
+ else{const step=HEAL.spd*dt,n=Math.ceil(step/.25),st=step/n;let hit=null,end=false;
+  for(let k=0;k<n&&!end;k++){s.x+=s.dx*st;s.z+=s.dz*st;s.trav+=st;if(solidAt(s.x,s.z)||s.trav>=HEAL.range){end=true;break}
+   for(const v of U)if(v!==s.u&&v.team===s.team&&healable(v)&&Math.hypot(v.x-s.x,v.z-s.z)<.5){hit=v;end=true;break}}
+  s.g.position.set(s.x,.7,s.z);
+  if(end){done=true;if(hit)healUnit(hit,hit.max*HEAL.dart,s.u);else{puff(s.x,.6,s.z,0x7dffb0,4,1.5,.08,.25);if(!s.u.dead&&s.u.gcd>0){s.u.gcd=Math.max(0,s.u.gcd-OPS[s.u.op].cd*.5);tell(s.u,'Missed: half the cooldown back')}}}}
+ if(done){world.remove(s.g);SYR.splice(i,1)}}}
 /* ---- Echo: Holo Clone. A hologram unit (gr+holo) that pushes, strafes, aims and thrusts like a player but never shoots ----
    Enemies treat it as a real Operator. It gives no kill, score or feed entry. One clone per Echo at a time. */
 const HOLO={life:8,empR:2.8,emp:2.5,low:30,rushT:3,rushS:1.3,rushCd:15};
@@ -1554,15 +1639,15 @@ function moveStep(u,w,dt){let sp=0;
  if(u.jump){const j=u.jump;j.t+=dt;const k=Math.min(1,j.t/j.dur);u.x=lerp(j.x0,j.x1,k);u.z=lerp(j.z0,j.z1,k);u.airY=4.4*k*(1-k);sp=1.6;if(u.visible&&Math.random()<.7)puff(u.x,u.airY+.3,u.z,0x6ff8ff,1,1,.14,.25);
   if(k>=1){u.jump=null;u.airY=0;unstick(u,.4);if(u.visible){puff(u.x,.15,u.z,0xdcd0b8,8,2.5,.15,.35);ring(u.x,u.z,0x4ff4ff,.8,.3)}}}
  else if(u.dashT>0){const dd=u.dashDur||.2,s=u.dashLen*(dashEase(clamp(1-(u.dashT-dt)/dd,0,1))-dashEase(clamp(1-u.dashT/dd,0,1)));moveBy(u,u.ddx*s,u.ddz*s,u.rig?.75:.4);u.dashT-=dt;if(u.dashT<1e-4)u.dashT=0;sp=1.6;if(u.shockPend)napalmDash(u);if(u.visible&&Math.random()<.8)puff(u.x,.35,u.z,u.rig?0xb0a080:0x6ff8ff,1,1,.14,.25)}
- else if(!u.ejecting){const base=(u.rig?RT(u).speed*(u.parry?.5:1):3.3*curW(u).mob*(u.stim>0?1.4:1)*(u.rush>0?HOLO.rushS:1))*(u.slowT>0?.6:1)*(u.lance?.5:1)*(w.ft?1-(1-w.fs)*u.focS:1);{const mm=Math.hypot(u.mx,u.mz);if(mm>1){u.mx/=mm;u.mz/=mm}}if(u.mx||u.mz){moveBy(u,u.mx*base*dt,u.mz*base*dt,u.rig?.75:.4);sp=Math.min(1,Math.hypot(u.mx,u.mz));u.phase+=dt*(u.rig?7:12)*sp;if(!aimingNow(u))u.face=angLerp(u.face,Math.atan2(u.mx,u.mz),Math.min(1,dt*14))}}
+ else if(!u.ejecting){const base=(u.rig?RT(u).speed*(u.parry?.5:1):3.3*curW(u).mob*(u.stim>0?1.4:1)*(u.rush>0?HOLO.rushS:1)*(u.adr>0?HEAL.adrS:1))*(u.slowT>0?.6:1)*(u.lance?.5:1)*(w.ft?1-(1-w.fs)*u.focS:1);{const mm=Math.hypot(u.mx,u.mz);if(mm>1){u.mx/=mm;u.mz/=mm}}if(u.mx||u.mz){moveBy(u,u.mx*base*dt,u.mz*base*dt,u.rig?.75:.4);sp=Math.min(1,Math.hypot(u.mx,u.mz));u.phase+=dt*(u.rig?7:12)*sp;if(!aimingNow(u))u.face=angLerp(u.face,Math.atan2(u.mx,u.mz),Math.min(1,dt*14))}}
  return sp}
 function bodyStep(u,sp,moved,dt){u.speed=sp;if(!isFinite(u.moveF))u.moveF=0;if(!isFinite(u.face))u.face=0;if(!isFinite(u.aimA))u.aimA=u.face;{const tg=Math.min(1.6,sp>0?Math.max(sp*.4,moved/dt/3.3):0);u.moveF+=(tg-u.moveF)*Math.min(1,dt*9)}}
 function aimStep(u,dt){if(u.aiming)u.lastAim=now;if(aimingNow(u))u.face=angLerp(u.face,u.aimA,Math.min(1,dt*20))}
 function updUnit(u,dt){if(u.bld){updBld(u,dt);return}
  if(u.dead){u.deadT-=dt;if(u.deadT<=0&&!ended)respawn(u);return}
  const w=curW(u);const px=u.x,pz=u.z;
- u.gcd=Math.max(0,u.gcd-dt);u.stim=Math.max(0,u.stim-dt);u.rush=Math.max(0,(u.rush||0)-dt);if(!u.rig&&!u.dead&&hasOp(u,'echo','p')){if(u.hp>0&&u.hp<HOLO.low&&(u.lastHp==null?u.max:u.lastHp)>=HOLO.low&&now>=(u.rushCd||0)){u.rush=HOLO.rushT;u.rushCd=now+HOLO.rushCd;ring(u.x,u.z,0xffb020,1.3,.45);puff(u.x,.6,u.z,0xffb020,12,3,.12,.5);sfx('zap',volP(u,u.x,u.z));tell(u,'Second Wind!')}u.lastHp=u.hp}u.shield=Math.max(0,u.shield-dt);u.reveal=Math.max(0,u.reveal-dt);u.cloak=Math.max(0,(u.cloak||0)-dt);u.slowT=Math.max(0,(u.slowT||0)-dt);u.flashT-=dt;u.stunT=Math.max(0,(u.stunT||0)-dt);if(u.stunT<=0||u.rig)u.opStun=false;if(u.stunT>0&&!u.rig&&!u.opStun)u.stunT=0;if(u.empT>now&&u.visible&&Math.random()<.35)puff(u.x+rand(-.4,.4),rand(.6,1.6),u.z+rand(-.4,.4),0x6fd0ff,1,2,.06,.14);if(u.lance)updLance(u,dt);if(u.stunT>0){u.mx=0;u.mz=0;u.hold=false;u.pend=false;u.burst=0;if(u.visible&&Math.random()<.5)puff(u.x+rand(-1,1),rand(1,2.6),u.z+rand(-1,1),Math.random()<.5?0x9ff:0xffffff,1,3,.06,.14)}
- if(!u.rig){if(u.dashC<1){u.dashRe+=dt;if(u.dashRe>=thrustCd(u)){u.dashRe=0;u.dashC=1}}u.meter=Math.min(100,u.meter+dt*.45)}
+ u.gcd=Math.max(0,u.gcd-dt);u.stim=Math.max(0,u.stim-dt);u.rush=Math.max(0,(u.rush||0)-dt);u.adr=Math.max(0,(u.adr||0)-dt);if(!u.rig&&!u.dead&&hasOp(u,'echo','p')){if(u.hp>0&&u.hp<HOLO.low&&(u.lastHp==null?u.max:u.lastHp)>=HOLO.low&&now>=(u.rushCd||0)){u.rush=HOLO.rushT;u.rushCd=now+HOLO.rushCd;ring(u.x,u.z,0xffb020,1.3,.45);puff(u.x,.6,u.z,0xffb020,12,3,.12,.5);sfx('zap',volP(u,u.x,u.z));tell(u,'Second Wind!')}u.lastHp=u.hp}u.shield=Math.max(0,u.shield-dt);u.reveal=Math.max(0,u.reveal-dt);u.cloak=Math.max(0,(u.cloak||0)-dt);u.slowT=Math.max(0,(u.slowT||0)-dt);u.flashT-=dt;u.stunT=Math.max(0,(u.stunT||0)-dt);if(u.stunT<=0||u.rig)u.opStun=false;if(u.stunT>0&&!u.rig&&!u.opStun)u.stunT=0;if(u.empT>now&&u.visible&&Math.random()<.35)puff(u.x+rand(-.4,.4),rand(.6,1.6),u.z+rand(-.4,.4),0x6fd0ff,1,2,.06,.14);if(u.lance)updLance(u,dt);if(u.stunT>0){u.mx=0;u.mz=0;u.hold=false;u.pend=false;u.burst=0;if(u.visible&&Math.random()<.5)puff(u.x+rand(-1,1),rand(1,2.6),u.z+rand(-1,1),Math.random()<.5?0x9ff:0xffffff,1,3,.06,.14)}
+ if(!u.rig){if(u.dashC<1){u.dashRe+=dt;if(u.dashRe>=thrustCd(u)){u.dashRe=0;u.dashC=1}}u.meter=Math.min(100,u.meter+dt*.45*(hasAug(u,'link')?1.1:1))}
  else{const r=u.rig;if(r.dashC<1){r.dashRe+=dt;if(r.dashRe>=RT(u).dashCd){r.dashRe=0;r.dashC=1}}r.sup=Math.min(100,r.sup+dt*1.25);if(!u.calling&&!u.ejecting){r.hp-=RIGS.drain*dt;if(r.hp<=0){r.hp=0;eject(u,true)}}}
  if(!u.rig&&!u.holo&&u.hp<u.max&&now-u.lastDmg>(nearBeacon(u)?BEACON.delay:3))u.hp=Math.min(u.max,u.hp+u.max*.13*(hasOp(u,'moss','p')?1.2:1)*(inGas(u)?.5:1)*dt);
  
@@ -1615,7 +1700,7 @@ function animUnit(u,dt){if(u.bld){animBld(u,dt);return}if(u.isP&&mLevel(WEAPONS[
  o.body.rotation.x=lx*.38;o.body.rotation.z=lz*.34;if(ln){o.g.position.y+=ln*.07;o.lL.rotation.x=lerp(o.lL.rotation.x,.55,ln);o.lR.rotation.x=lerp(o.lR.rotation.x,-.35,ln)}
  if(u.rig){const rg=u.rig.R.g;rg.position.set(u.x,0,u.z);rg.rotation.order='YXZ';rg.rotation.x=lx*.17;rg.rotation.z=lz*.15}
  o.gun.position.z=.18-u.kick*.1;o.aR.rotation.x=o.aRx+u.kick*.15;
- const jet=u.dashT>0||u.jump?1:u.stim>0||u.rush>0?.45:0;o.jets.forEach(j=>{const s=lerp(j.scale.x,jet?.22+Math.random()*.08:.01,.5);j.scale.set(s,s*1.6,s)});
+ const jet=u.dashT>0||u.jump?1:u.stim>0||u.rush>0||u.adr>0?.45:0;o.jets.forEach(j=>{const s=lerp(j.scale.x,jet?.22+Math.random()*.08:.01,.5);j.scale.set(s,s*1.6,s)});
  const SC=grt(u)?.82:1.08;
  if(u.rig){o.g.visible=u.rig.t<.3;o.g.scale.setScalar(SC*Math.max(.01,1-u.rig.t/.3));u.rig.R.g.visible=u.visible||u.team===0}
  else{o.g.scale.setScalar(SC);o.g.visible=u.visible&&!(u.holo&&u.team!==0&&Math.sin(now*9+u.hai.ph)>.97)} // enemy clones glitch for a blink now and then
@@ -1657,10 +1742,10 @@ function aiUpdate(u,dt){const A=u.ai;if(u.dead)return;u.hold=false;u.aiming=fals
   if(u.buster&&!u.rig&&!u.lance&&Math.random()<dt*2)botBreaker(u,t,d);
   if(!u.rig){
    if(u.dashC>0&&now-u.lastDmg<.3&&Math.random()<dt*2.5){const s=Math.random()<.5?-1:1;u.mx=-(dz/d)*s;u.mz=(dx/d)*s;pressDash(u)}
-   const g=OPS[u.op].gadget;if(u.gcd<=0&&Math.random()<dt*.8){if(g==='stim'){if(u.hp<u.max*.6)useGadget(u,u.x,u.z)}else if(g==='hook'){if(d>2.8&&d<HOOKR-.4&&u.hp>u.max*.45&&!t.rig){const h=hookCast(u,dx/d,dz/d);if(h.k==='foe')useGadget(u,t.x,t.z)}}else if(g==='beacon'){if(u.hp<u.max*.6&&!u.flag&&!nearBeacon(u))useGadget(u,u.x,u.z)}else if(g==='mines'){if(d>2.4&&d<9&&!u.flag){const k=Math.min(6,d*.6)/d;useGadget(u,u.x+dx*k,u.z+dz*k)}}else if(d<7.2)useGadget(u,t.x+t.vx*.4,t.z+t.vz*.4)}
+   const g=OPS[u.op].gadget;if(u.gcd<=0&&Math.random()<dt*.8){if(g==='stim'){if(u.hp<u.max*.6)useGadget(u,u.x,u.z)}else if(g==='hook'){if(d>2.8&&d<HOOKR-.4&&u.hp>u.max*.45&&!t.rig){const h=hookCast(u,dx/d,dz/d);if(h.k==='foe')useGadget(u,t.x,t.z)}}else if(g==='syringe'){const m=hurtMate(u);if(u.hp<u.max*.6)useGadget(u,u.x,u.z);else if(m)useGadget(u,m.x,m.z)}else if(g==='mines'){if(d>2.4&&d<9&&!u.flag){const k=Math.min(6,d*.6)/d;useGadget(u,u.x+dx*k,u.z+dz*k)}}else if(d<7.2)useGadget(u,t.x+t.vx*.4,t.z+t.vz*.4)}
    if(u.meter>=100&&(d<4||Math.random()<dt*.15))callRig(u)}
   else if(u.rig.sup>=100&&!u.calling&&(RT(u).sup.id==='parry'?(now-u.lastDmgSeen<.4&&d<7):d<RT(u).sup.range*(RT(u).sup.id==='barrage'?1:.9)))rigSalvo(u,t.x,t.z)}
- else{if(!u.rig&&!u.flag&&u.hp<u.max*.6&&OPS[u.op].gadget==='beacon'&&u.gcd<=0&&!nearBeacon(u)&&Math.random()<dt*2)useGadget(u,u.x,u.z);
+ else{if(!u.rig&&u.gcd<=0&&OPS[u.op].gadget==='syringe'&&Math.random()<dt*2){const m=hurtMate(u);if(u.hp<u.max*.6)useGadget(u,u.x,u.z);else if(m)useGadget(u,m.x,m.z)}
   if(low){[mx,mz]=navTo(u,home[0],home[1])}
   else{let gx,gz;if(A.zox===undefined){A.zox=rand(-1.4,1.4);A.zoz=rand(-1.4,1.4)}
    const AB=myBox(u.team);if(AB.active&&!u.buster&&!u.rig&&(!(HPZ.on||mode==='skm')||Math.hypot(AB.x-u.x,AB.z-u.z)<6||ammoRunner(u.team)===u)){gx=AB.x;gz=AB.z}else if(HPZ.on){const z=hpZone();gx=z[0]+A.zox;gz=z[1]+A.zoz}else if(A.seen&&now-A.seen<4){gx=A.lx;gz=A.lz}else if(mode==='skm'&&bldDefend(u)){const b=bldDefend(u);gx=b.x;gz=b.z+(b.team?2.5:-2.5)}else{let ne=null,nd=1e9;const ln=mode==='skm'&&A.lane!==undefined?SKM_LX[A.lane]:null;for(const e of U){if(e.team===u.team||e.dead||e.bld)continue;if(ln!==null&&Math.abs(e.x-ln)>7)continue;const dd=Math.hypot(e.x-u.x,e.z-u.z);if(dd<nd){nd=dd;ne=e}}
@@ -1701,7 +1786,7 @@ function nearestFoe(u,range,sight){let best=null,bd=range;for(const e of U){if(e
 // (it's an action like the others, so it works the same for someone playing in a friend's room)
 function tapFire(){const w=curW(P);if(P.burst>0||P.pend||P.fireCd>.15||inDash(P)||P.calling||P.ejecting||P.stunT>0||(P.rel>0&&P.mag<=0))return;const t=nearestFoe(P,w.range+.5,!w.lob)||(mode==='br'?nearCrate(P,w.range+.5):null);
  P.aimA=t?aimAt(P,w,t.x,t.z):P.face;P.aimD=t?Math.hypot(t.x-P.x,t.z-P.z):w.range;P.lastAim=now;act('tap',w.auto?(P.rig?2:3):1)}
-function gadgetAuto(u){if(u.rig){eject(u,false);return}const gg=OPS[u.op].gadget,t=nearestFoe(u,gg==='hook'?HOOKR:gg==='mines'?9:7.5);if(t&&gg==='mines'){const d=Math.hypot(t.x-u.x,t.z-u.z)||1,k=Math.min(6,d*.6)/d;useGadget(u,u.x+(t.x-u.x)*k,u.z+(t.z-u.z)*k)}else if(t)useGadget(u,t.x,t.z);else useGadget(u,u.x+Math.sin(u.face)*5,u.z+Math.cos(u.face)*5)}
+function gadgetAuto(u){if(u.rig){eject(u,false);return}if(OPS[u.op].gadget==='syringe'){useGadget(u,u.x,u.z);return}const gg=OPS[u.op].gadget,t=nearestFoe(u,gg==='hook'?HOOKR:gg==='mines'?9:7.5);if(t&&gg==='mines'){const d=Math.hypot(t.x-u.x,t.z-u.z)||1,k=Math.min(6,d*.6)/d;useGadget(u,u.x+(t.x-u.x)*k,u.z+(t.z-u.z)*k)}else if(t)useGadget(u,t.x,t.z);else useGadget(u,u.x+Math.sin(u.face)*5,u.z+Math.cos(u.face)*5)}
 function rigBtnAuto(u){if(u.rig){const t=nearestFoe(u,9);if(t)rigSalvo(u,t.x,t.z);else rigSalvo(u,u.x+Math.sin(u.face)*6,u.z+Math.cos(u.face)*6)}else callRig(u)}
 const ctl=()=>running&&!panelOpen&&P&&!P.dead;
 addEventListener('pointerdown',e=>{if(!running||panelOpen||e.target.closest('#top,.ov'))return;
@@ -1857,7 +1942,7 @@ function updHUD(dt){
   bGad.style.setProperty('--p',100);if(gI.dataset.k!=='eject'){gI.dataset.k='eject';gI.innerHTML=GICON.eject}gadt.textContent='Eject';bGad.classList.remove('off');
   pips.innerHTML='<i class="'+(r.dashC?'f':'')+'"></i>';bDash.style.setProperty('--p',r.dashC?100:r.dashRe/4*100)}
  else{bRig.style.setProperty('--p',P.meter);bRig.style.setProperty('--rc','#4ff4ff');bRig.classList.toggle('ready',P.meter>=100);bRig.classList.toggle('off',P.meter<100);rigt.textContent=P.meter>=100?'Call '+RIG_TYPES[LO.rig].name:'Rig '+(P.meter|0)+'%';
-  const op=OPS[P.op];if(gI.dataset.k!==op.gadget){gI.dataset.k=op.gadget;gI.innerHTML=GICON[op.gadget]}const arm=holoArmed(P);gadt.textContent=arm?'Detonate':P.gcd>0?Math.ceil(P.gcd)+'s':op.gname;bGad.style.setProperty('--p',arm?100:(1-P.gcd/op.cd)*100);bGad.classList.toggle('off',P.gcd>0&&!arm);
+  const op=OPS[P.op];if(gI.dataset.k!==op.gadget){gI.dataset.k=op.gadget;gI.innerHTML=GICON[op.gadget]}const arm=holoArmed(P);gadt.textContent=arm?'Detonate':P.gcd>0?Math.ceil(P.gcd)+'s':op.gname;bGad.style.setProperty('--p',arm?100:(1-P.gcd/(P.gcdMax||op.cd))*100);bGad.classList.toggle('off',P.gcd>0&&!arm);
   pips.innerHTML='<i class="'+(P.dashC>0?'f':'')+'"></i>';bDash.style.setProperty('--p',P.dashC>=1?100:P.dashRe/thrustCd(P)*100)}
  bDash.classList.toggle('off',!!P.flag);if(P.flag){bGad.classList.add('off');bRig.classList.add('off');bRig.classList.remove('ready');rigt.textContent='Flag carrier';gadt.textContent='Flag carrier'}}
 
@@ -1924,7 +2009,8 @@ function updMenuLo(){const o=OPS[LO.op],m=opMedals(o.id),r=rankOf(m);
  $('#lOp').textContent=o.name;$('#lW').textContent=WEAPONS[LO.w].name+' · '+BRK[LO.bw].name;$('#lR').textContent=RIG_TYPES[LO.rig].name;$('#lName').textContent=o.name+' · '+WEAPONS[LO.w].name;
  $('#lMed').innerHTML='';const sp=document.createElement('span');sp.className='rk';sp.style.background=r[2];sp.textContent=r[0];$('#lMed').append(m+' medals ',sp);
  $('#csName').textContent=PROG.call||'Operator';const tot=OPS.reduce((a,o)=>a+opMedals(o.id),0);$('#csRank').textContent=tot+' total medals';
- $('#coinT').textContent=PROG.coins.toLocaleString();$('#gmT').textContent=MODES[LO.mode||'tdm']+(LO.mode==='trn'?'':' · '+mapName());lobbyModel()}
+ $('#coinT').textContent=PROG.coins.toLocaleString();$('#gmT').textContent=MODES[LO.mode||'tdm']+(LO.mode==='trn'?'':' · '+mapName());
+ {const eq=augEq(o.id);$('#lBad').innerHTML=ci(GICON[o.gadget])+eq.map(a=>a&&PROG.aug.own[a]?ci(AUGM[a].ic):ci(SVGI.plus,'off')).join('')}lobbyModel()}
 // ---- lobby showcase scene: the selected Operator on a pad
 const LOB={scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(30,1,.1,100),g:null,t:0};
 {const sc=LOB.scene;sc.add(new THREE.HemisphereLight(0xfff6ea,0x4a4060,.85));const l=new THREE.DirectionalLight(0xffffff,.7);l.position.set(-3,6,5);sc.add(l);
@@ -1934,8 +2020,11 @@ const LOB={scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(30,1,.1,100),
  const pad=new THREE.Mesh(DISC,basic(0xffffff,{map:padT,transparent:true}));sc.add(pad);
  const glow=new THREE.Mesh(RING,basic(0x4ff4ff,{transparent:true,opacity:.5,depthWrite:false}));glow.scale.setScalar(1.15);glow.position.y=.02;sc.add(glow);LOB.glow=glow;
  LOB.cam.position.set(0,1.55,5.4);LOB.cam.lookAt(0,.75,0)}
-function lobbyModel(){if(LOB.g)LOB.scene.remove(LOB.g);const o=buildOperator(OPS[LO.op],MEC);const fake={isP:true,w:LO.w,M:o};gunMesh(o.gun,WEAPONS[LO.w],camoMat(fake),o.acc);o.g.scale.setScalar(1.25);o.ring.visible=false;o.aR.rotation.x=-.7;LOB.scene.add(o.g);LOB.g=o.g;LOB.m=o}
-function lobbyTick(dt){LOB.t+=dt;if(LOB.g){LOB.g.rotation.y=.45+Math.sin(LOB.t*.5)*.35;LOB.m.up.position.y=Math.sin(LOB.t*2.2)*.012;if(mLevel(WEAPONS[LO.w].id)===5)CAMOM[4].color.setHSL((LOB.t*.25)%1,.75,.6)}LOB.glow.material.opacity=.35+.2*Math.sin(LOB.t*3);
+function lobbyModel(){if(LOB.g)LOB.scene.remove(LOB.g);const v=LOB.view; // v: what a detail page is showing; otherwise your selected Operator
+ if(v&&v.k==='w'){const q=gunGroup(v.i);q.h.rotation.y=Math.PI/2-.95;q.g.position.y=1.05;q.g.scale.setScalar(1.9);LOB.scene.add(q.g);LOB.g=q.g;LOB.m={up:new THREE.Object3D()};return}
+ if(v&&v.k==='rig'){const r=buildRig(MEC,RIG_TYPES[v.i]);noRing(r.g);const w=new THREE.Group();w.add(r.g);w.scale.setScalar(.5);LOB.scene.add(w);LOB.g=w;LOB.m={up:new THREE.Object3D()};return}
+ const o=buildOperator(OPS[v&&v.k==='op'?v.i:LO.op],MEC);const fake={isP:true,w:LO.w,M:o};gunMesh(o.gun,WEAPONS[LO.w],camoMat(fake),o.acc);o.g.scale.setScalar(1.25);o.ring.visible=false;o.aR.rotation.x=-.7;LOB.scene.add(o.g);LOB.g=o.g;LOB.m=o}
+function lobbyTick(dt){LOB.t+=dt;if(toastT>0){toastT-=dt;if(toastT<=0)$('#toast').classList.remove('on')}if(LOB.g){LOB.g.rotation.y=.45+Math.sin(LOB.t*.5)*.35;LOB.m.up.position.y=Math.sin(LOB.t*2.2)*.012;if(mLevel(WEAPONS[LO.w].id)===5)CAMOM[4].color.setHSL((LOB.t*.25)%1,.75,.6)}LOB.glow.material.opacity=.35+.2*Math.sin(LOB.t*3);
  LOB.cam.aspect=innerWidth/innerHeight;LOB.cam.updateProjectionMatrix();renderer.render(LOB.scene,LOB.cam)}
 
 
@@ -1959,7 +2048,7 @@ function simStep(dt){now+=dt;for(const u of U){u.px=u.x;u.pz=u.z;u.pd=u.dashT>0}
   for(const u of U)updUnit(u,dt);
   updCells(dt);updLFX(dt);
   for(let i=U.length-1;i>=0;i--)if(U[i].gone){const g=U[i];g.lab.remove();world.remove(g.M.g);U.splice(i,1)}
-  updOldRigs(dt);updAmmo(dt);updTargets(dt);updBullets(dt);updOrbs(dt);updThrows(dt);updDeps(dt);updWells(dt);updFires(dt);updGas(dt);updBRD(dt);
+  updOldRigs(dt);updAmmo(dt);updTargets(dt);updBullets(dt);updOrbs(dt);updThrows(dt);updSyr(dt);updDeps(dt);updWells(dt);updFires(dt);updGas(dt);updBRD(dt);
   if(MATCH()&&!ended){matchT-=dt;updHP(dt);updCTF(dt);updSKM(dt);if(matchT<=0)checkEnd()}}
 function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000;const dt=Math.min(.05,Math.max(0,raw));last=t;if(!(dt>0))return;if(raw<.25)perfTick(raw);
  try{
@@ -2231,6 +2320,112 @@ function roomAct(a,b){
  if(a==='rhost')hostRoom();else if(a==='rjoin')joinRoom($('#rmIn').value);else if(a==='rleave')leaveRoom();else if(a==='rteam'){if(HC)HC.send({t:'team'})}
  else if(a==='rcopy'){const l=location.origin+location.pathname+'#room='+ROOM.code;(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('Invite link copied')).catch(()=>{netMsg='Invite link: '+l;roomUI()})}
  else if(NET.h&&a==='rstart')roomStart();else if(NET.h&&!NET.match){if(a==='rmode')ROOM.mode=b.dataset.v;else if(a==='rmap')ROOM.map=+b.dataset.v;else if(a==='rbots')ROOM.bots=!ROOM.bots;netMsg='';roomSync()}}
+// ===================== Augments: 2 slots per Operator, same 5 choices for everyone (solo matches only, like upgrades) =====================
+const AUG=[
+ {id:'plate',name:'Plating',desc:'+10 max health',ic:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z" fill="#8fb4ff" stroke="#111" stroke-width="1.6"/><path d="M12 8v8M8 12h8" stroke="#fff" stroke-width="2.4"/>'},
+ {id:'charge',name:'Quick Charge',desc:'Equipment cooldown 10% shorter',ic:'<circle cx="12" cy="12.5" r="8.5" fill="#ffd24a" stroke="#111" stroke-width="1.6"/><path d="M13.5 6l-5 7.5h3.5l-1.5 5 5-7.5H12z" fill="#fff" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/>'},
+ {id:'coil',name:'Thruster Coil',desc:'Thrust recharges 15% faster',ic:'<path d="M3 6l7 6-7 6V6zM11 6l7 6-7 6V6z" fill="#4ff4ff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/><path d="M19 7v10" stroke="#fff" stroke-width="2.2"/>'},
+ {id:'hands',name:'Fast Hands',desc:'Reload 15% faster',ic:'<rect x="7" y="3" width="8" height="18" rx="2" fill="#e8862a" stroke="#111" stroke-width="1.6"/><path d="M7 8.5h8M7 13.5h8" stroke="#111" stroke-width="1.4"/><path d="M18 6a7.5 7.5 0 010 12" fill="none" stroke="#fff" stroke-width="2.2"/>'},
+ {id:'link',name:'Rig Link',desc:'Rig meter charges 10% faster',ic:'<rect x="5" y="4" width="14" height="11" rx="2" fill="#9dff5a" stroke="#111" stroke-width="1.6"/><circle cx="12" cy="9.5" r="2.6" fill="#111"/><path d="M8 15v6M16 15v6" stroke="#111" stroke-width="2.4"/>'}],
+ AUGM=Object.fromEntries(AUG.map(a=>[a.id,a])),AUGCOST=2000,AUGV={plate:10};
+const augEq=id=>(PROG.aug&&PROG.aug.eq[id])||[null,null];
+const SVGI={
+ g:'<path d="M12 2.5l2.8 6 6.5.6-5 4.3 1.5 6.4L12 16.5l-5.8 3.3 1.5-6.4-5-4.3 6.5-.6z" fill="#ffc42e" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/>',
+ p:'<path d="M12 21s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 6-8 11-8 11z" fill="#5fe03a" stroke="#111" stroke-width="1.5"/>',
+ plus:'<path d="M12 6v12M6 12h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+ back:'<path d="M15 4l-8 8 8 8" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>',
+ home:'<path d="M3 11l9-8 9 8M6 9v11h12V9" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/>',
+ core:'<circle cx="12" cy="12" r="8" fill="#ff7a3a" stroke="#111" stroke-width="1.6"/><circle cx="12" cy="12" r="3.4" fill="#fff" stroke="#111" stroke-width="1.2"/>',
+ chassis:'<rect x="4" y="5" width="16" height="14" rx="2" fill="#9aa3b2" stroke="#111" stroke-width="1.6"/><path d="M4 10h16M9 5v14" stroke="#111" stroke-width="1.4"/>',
+ gun:'<path d="M3 9h14l2 2v2H9l-1 5H5l1-5H3z" fill="#e8862a" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/>',
+ sup:'<path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 16.5 5.5 21l2-7.5L2 9h7z" fill="#ff5a8a" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/>',
+ mast:'<path d="M6 3h12v6a6 6 0 01-12 0z" fill="#ffd24a" stroke="#111" stroke-width="1.5"/><path d="M9 21h6M12 15v6" stroke="#111" stroke-width="2"/>',
+ rocket:'<path d="M5 19l3-6 9-9 3 3-9 9z" fill="#c9c3d6" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/><path d="M5 19l2.5-1M15 6l3 3" stroke="#ff5a3a" stroke-width="2"/>'};
+const ci=(svg,cls,attr,lab)=>'<span class="ci '+(cls||'')+'" '+(attr?attr+' role="button" tabindex="0"':'')+'>'+(svg.startsWith('<')?'<svg viewBox="0 0 24 24">'+svg+'</svg>':svg)+(lab?'<em>'+lab+'</em>':'')+'</span>';
+const hx=c=>'#'+(c>>>0).toString(16).padStart(6,'0');
+const dark=c=>{const r=(c>>16&255)*.45|0,g=(c>>8&255)*.45|0,b=(c&255)*.45|0;return hx(r<<16|g<<8|b)};
+// ---- card portraits: each model is rendered once to a small picture and cached
+const PORT={c:{}};
+function portrait(key,make,face){if(PORT.c[key])return PORT.c[key];const S=192;
+ if(!PORT.rt){PORT.rt=new THREE.WebGLRenderTarget(S,S);PORT.sc=new THREE.Scene();PORT.sc.add(new THREE.HemisphereLight(0xfff6ea,0x4a4060,1));const l=new THREE.DirectionalLight(0xffffff,.8);l.position.set(-2,5,6);PORT.sc.add(l);PORT.cam=new THREE.PerspectiveCamera(28,1,.05,200);PORT.cv=document.createElement('canvas');PORT.cv.width=PORT.cv.height=S;PORT.px=new Uint8Array(S*S*4)}
+ let url='';try{const obj=make();PORT.sc.add(obj);obj.updateMatrixWorld(true);const bx=new THREE.Box3().setFromObject(obj),sz=bx.getSize(new THREE.Vector3()),ct=bx.getCenter(new THREE.Vector3());
+  let h,ty;if(face){h=sz.y*.4;ty=bx.max.y-h*.52}else{h=Math.max(sz.y,sz.x,sz.z*.8)*1.12;ty=ct.y}
+  const d=h/2/Math.tan(PORT.cam.fov*Math.PI/360)+sz.z*.5;PORT.cam.position.set(ct.x+d*.18,ty+h*.06,ct.z+d);PORT.cam.lookAt(ct.x,ty,ct.z);
+  const oc=renderer.getClearColor(new THREE.Color()),oa=renderer.getClearAlpha();renderer.setClearColor(0,0);renderer.setRenderTarget(PORT.rt);renderer.clear();renderer.render(PORT.sc,PORT.cam);renderer.readRenderTargetPixels(PORT.rt,0,0,S,S,PORT.px);renderer.setRenderTarget(null);renderer.setClearColor(oc,oa);PORT.sc.remove(obj);
+  const g=PORT.cv.getContext('2d'),im=g.createImageData(S,S);for(let y=0;y<S;y++)im.data.set(PORT.px.subarray((S-1-y)*S*4,(S-y)*S*4),y*S*4);g.putImageData(im,0,0);url=PORT.cv.toDataURL()}catch(e){console.error(e)}
+ return PORT.c[key]=url}
+const noRing=g=>{const rm=[];g.traverse(c=>{if(c.geometry===RING||c.geometry===DISC)rm.push(c)});rm.forEach(c=>c.parent.remove(c));return g};
+const gunGroup=i=>{const g=new THREE.Group(),h=new THREE.Group(),p=new THREE.Group(),w=WEAPONS[i];g.add(h);h.add(p);gunMesh(p,w,camoMat({isP:true,w:i,M:{dk:toon(0x33363e)}}),toon(0xe8862a));p.position.z=-w.len*1.15/2;return {g,h}};
+const opPic=i=>portrait('op'+i,()=>{const o=buildOperator(OPS[i],MEC);noRing(o.g);o.g.rotation.y=.35;return o.g},true);
+const wPic=i=>portrait('w'+i+'_'+mLevel(WEAPONS[i].id),()=>{const q=gunGroup(i);q.h.rotation.y=Math.PI/2;return q.g});
+const rigPic=i=>portrait('rig'+i,()=>{const r=buildRig(MEC,RIG_TYPES[i]);noRing(r.g);r.g.rotation.y=.5;return r.g});
+// ---- the screens
+const CX={k:null,v:'grid',i:0,pick:null,wt:'p'};
+function openCx(k,det){CX.k=k;CX.v='grid';$('#cx').classList.add('on');$('#menu').style.visibility='hidden';if(det!=null)cxDet(det);else renderCx()}
+function closeCx(){CX.k=null;$('#cx').classList.remove('on','det');$('#menu').style.visibility='';LOB.view=null;updMenuLo()}
+function cxDet(i){CX.v='det';CX.i=i;CX.pick=null;LOB.view=CX.k==='ops'?{k:'op',i}:CX.k==='rigs'?{k:'rig',i}:{k:'w',i};lobbyModel();renderCx()}
+function cxBack(){if(CX.v==='det'){CX.v='grid';LOB.view=null;lobbyModel();renderCx()}else closeCx()}
+const opHp=id=>HP+((augEq(id).includes('plate')&&PROG.aug.own.plate)?AUGV.plate:0);
+function renderCx(){const k=CX.k;if(!k)return;const det=CX.v==='det';$('#cx').classList.toggle('det',det);
+ $('#cxT').textContent=k==='ops'?'Operators':k==='weapons'?'Weapons':'Rigs';$('#cxC').textContent=PROG.coins.toLocaleString();
+ const ops=OPS.map((o,i)=>[o,i]).filter(x=>!x[0].bench);
+ $('#cxN').textContent=det?'':k==='ops'?ops.length:k==='rigs'?RIG_TYPES.length:CX.wt==='p'?WEAPONS.length:BRK.length;
+ $('#cxB').innerHTML=det?cxDetail():cxGrid(ops)}
+function cxGrid(ops){const k=CX.k;
+ if(k==='ops')return '<div class="cgrid">'+ops.map(([o,i])=>{const own=PROG.op[o.id]||{},eq=augEq(o.id),m=opMedals(o.id);
+   return '<button class="cc'+(i===LO.op?' sel':'')+'" data-act="det" data-i="'+i+'" style="--a:'+hx(o.c1)+';--b:'+dark(o.c2)+'"><span class="pic" style="background-image:url('+opPic(i)+')"></span>'+(i===LO.op?'<em class="tag">Selected</em>':'')+
+    '<b class="nm o">'+o.name+'</b><span class="sub o">'+rankChip(m)+' '+m+'</span><span class="st">'+ci(GICON[o.gadget])+ci(SVGI.g,own.g?'':'off')+ci(SVGI.p,own.p?'':'off')+[0,1].map(s=>eq[s]?ci(AUGM[eq[s]].ic):ci(SVGI.plus,'off')).join('')+'</span></button>'}).join('')+'</div>';
+ if(k==='rigs')return '<div class="cgrid">'+RIG_TYPES.map((r,i)=>{const own=(PROG.rig||{})[r.id]||{};
+   return '<button class="cc'+(i===LO.rig?' sel':'')+'" data-act="det" data-i="'+i+'" style="--a:'+hx(r.col[0])+';--b:'+dark(r.col[1])+'"><span class="pic fit" style="background-image:url('+rigPic(i)+')"></span>'+(i===LO.rig?'<em class="tag">Selected</em>':'')+
+    '<b class="nm o">'+r.name+'</b><span class="sub o">'+r.role+'</span><span class="st">'+ci(SVGI.gun)+ci(SVGI.sup)+ci(SVGI.core,own.c?'':'off')+ci(SVGI.chassis,own.k?'':'off')+'</span></button>'}).join('')+'</div>';
+ const tabs='<div class="cxtabs"><button class="mp'+(CX.wt==='p'?' sel':'')+'" data-act="wtab" data-t="p">Primary</button><button class="mp'+(CX.wt==='b'?' sel':'')+'" data-act="wtab" data-t="b">Breaker</button></div>';
+ if(CX.wt==='b')return tabs+'<p style="font-family:system-ui;margin:0 0 10px;font-size:14px">Your Breaker weapon is what a Breaker Ammo box loads. Tap one to equip it.</p><div class="cgrid">'+BRK.map((b,i)=>'<button class="cc'+(i===LO.bw?' sel':'')+'" data-act="selbw" data-i="'+i+'" style="--a:#7a3434;--b:#2a1418"><span class="pic svg"><svg viewBox="0 0 24 24">'+SVGI.rocket+'</svg></span>'+(i===LO.bw?'<em class="tag">Equipped</em>':'')+
+   '<b class="nm o">'+b.name+'</b><span class="sub o">'+b.cls+' · '+b.shots+' shot'+(b.shots>1?'s':'')+'</span><span class="st">'+ci(String(b.shots),'lv')+'</span></button>').join('')+'</div>';
+ return tabs+'<div class="cgrid">'+WEAPONS.map((w0,i)=>{const n=upLv(w0.id),l=mLevel(w0.id);
+   return '<button class="cc'+(i===LO.w?' sel':'')+'" data-act="det" data-i="'+i+'" style="--a:#3c5a9a;--b:#18223e"><span class="pic wpn" style="background-image:url('+wPic(i)+')"></span>'+(i===LO.w?'<em class="tag">Equipped</em>':'')+
+    '<b class="nm o">'+w0.name+'</b><span class="sub o">'+w0.cls+'</span><span class="st">'+[0,1,2,3].map(j=>ci(String(j+1),j<n?'lv':'off')).join('')+ci(SVGI.mast,'',' title="Mastery"',l)+'</span></button>'}).join('')+'</div>'}
+function cxDetail(){const k=CX.k,i=CX.i;let name,chip,pr='',desc,sel,icons,info,stats;const pk=CX.pick;
+ const row=(a,b,c)=>'<div><b style="font-weight:400">'+a+'</b>'+(c?'<span>'+c+'</span>':'')+'<b style="font-weight:400">'+b+'</b></div>';
+ const ico=(p,svg,cls,lab)=>ci(svg,(cls||'')+(pk===p?' pk':''),'data-act="pick" data-p="'+p+'"',lab);
+ if(k==='ops'){const o=OPS[i],own=PROG.op[o.id]||{},up=OPUP[o.id],m=opMedals(o.id),eq=augEq(o.id),p=pk||'eq';CX.pick=p;
+  name=o.name;chip=o.gname;pr='<div class="dpr o">'+rankChip(m)+' '+m+' medals</div>';desc='';
+  sel=i===LO.op?'<button class="dsel own o" disabled>Selected</button>':'<button class="dsel o" data-act="selop" data-i="'+i+'">Select</button>';
+  icons=ico('eq',GICON[o.gadget],'','Equip.')+ico('g',SVGI.g,own.g?'':'off','Upgrade')+ico('p',SVGI.p,own.p?'':'off','Passive')+[0,1].map(s=>ico('a'+s,eq[s]?AUGM[eq[s]].ic:SVGI.plus,eq[s]?'':'off','Augment')).join('');
+  if(p==='eq')info='<b>Equipment: '+o.gname+'</b><p>'+o.gdesc+'</p><p>Cooldown '+o.cd+' s.</p>';
+  else if(p==='g'||p==='p')info='<b>'+(p==='g'?'Equipment upgrade':'Passive')+': '+up[p][0]+'</b><p>'+up[p][1]+'</p>'+(own[p]?'<button class="sbtn own" disabled>Owned</button>':'<button class="sbtn'+(PROG.coins<OPCOST[p]?' dim':'')+'" data-act="buyop" data-id="'+o.id+'" data-k="'+p+'">Unlock · '+OPCOST[p].toLocaleString()+'</button>');
+  else{const s=+p[1];info='<b>Augment slot '+(s+1)+'</b><p>Every Operator picks from the same augments. They work in solo matches, like upgrades.</p>'+AUG.map(a=>{const ow=PROG.aug.own[a.id],here=eq[s]===a.id,other=eq[1-s]===a.id;
+    return '<div class="arow"><svg viewBox="0 0 24 24">'+a.ic+'</svg><span><b>'+a.name+'</b>'+a.desc+(other?' · in slot '+(2-s):'')+'</span>'+(!ow?'<button class="sbtn'+(PROG.coins<AUGCOST?' dim':'')+'" data-act="buyaug" data-id="'+a.id+'">'+AUGCOST.toLocaleString()+'</button>':here?'<button class="sbtn own" data-act="unaug" data-id="'+o.id+'" data-s="'+s+'">Remove</button>':'<button class="sbtn" data-act="eqaug" data-id="'+o.id+'" data-a="'+a.id+'" data-s="'+s+'">Equip</button>')+'</div>'}).join('')}
+  const qc=eq.includes('charge')&&PROG.aug.own.charge;
+  stats=row('Health',opHp(o.id))+row('Equipment cooldown',(+(o.cd*(qc?.9:1)).toFixed(2))+' s')+row('Medals',m)}
+ else if(k==='rigs'){const r=RIG_TYPES[i],own=(PROG.rig||{})[r.id]||{},p=pk||'w';CX.pick=p;
+  name=r.name;chip=r.role;desc=r.desc;
+  sel=i===LO.rig?'<button class="dsel own o" disabled>Selected</button>':'<button class="dsel o" data-act="selrig" data-i="'+i+'">Select</button>';
+  icons=ico('w',SVGI.gun,'','Weapon')+ico('s',SVGI.sup,'','Super')+ico('c',SVGI.core,own.c?'':'off','Core')+ico('k',SVGI.chassis,own.k?'':'off','Chassis');
+  if(p==='w')info='<b>'+r.w.name+'</b><p>'+(r.w.pel>1?r.w.pel+'× ':'')+r.w.dmg+' damage, '+r.w.rpm+' RPM, '+r.w.range+' tiles.</p>';
+  else if(p==='s')info='<b>Super: '+r.sup.name+'</b><p>'+r.sup.desc+'</p>';
+  else{const up=RGUP[r.id][p];info='<b>'+(p==='c'?'Core':'Chassis')+': '+up[0]+'</b><p>'+up[1]+'</p>'+(own[p]?'<button class="sbtn own" disabled>Owned</button>':'<button class="sbtn'+(PROG.coins<RGCOST[p]?' dim':'')+'" data-act="buyrig" data-id="'+r.id+'" data-k="'+p+'">Unlock · '+RGCOST[p].toLocaleString()+'</button>')}
+  stats=row('Health',r.hp)+row('Speed',r.speed+' tiles/s')+row('Stomp',r.stomp)+row('Weapon damage',(r.w.pel>1?r.w.pel+'×':'')+r.w.dmg)+row('Fire rate',r.w.rpm+' RPM')}
+ else{const w0=WEAPONS[i],n=upLv(w0.id),w=wstat(w0,n),l=mLevel(w0.id),x=mastery[w0.id]||0,nx=MT[l]||null,mp=nx?((x-MT[l-1])/(nx-MT[l-1])*100):100,dps=Math.round(w.dmg*w.pel*w.rpm/60),p=pk||(n<4?'u'+n:'m');CX.pick=p;
+  name=w.name;chip=w.cls;desc=w.desc||'';pr='<div class="dpr o">Mastery '+l+'/5</div>';
+  sel=i===LO.w?'<button class="dsel own o" disabled>Equipped</button>':'<button class="dsel o" data-act="selw" data-i="'+i+'">Equip</button>';
+  icons=WUP[w0.id].map((u,j)=>ico('u'+j,String(j+1),j<n?'lv':j===n?'':'off','Upgrade')).join('')+ico('m',SVGI.mast,'','Mastery');
+  if(p==='m')info='<b>Mastery '+l+'/5: '+MPERK[l-1]+'</b><p>'+(nx?'Next: '+MPERK[l]+' at '+nx.toLocaleString()+' damage dealt.':'Fully mastered.')+'</p><div class="mx"><u><i style="width:'+mp+'%"></i></u></div>';
+  else{const j=+p[1],u=WUP[w0.id][j];info='<b>Upgrade '+(j+1)+': '+u[0]+'</b><p>'+u[1]+'</p>'+(j<n?'<button class="sbtn own" disabled>Owned</button>':j===n?'<button class="sbtn'+(PROG.coins<UPCOST[j]?' dim':'')+'" data-act="buyw" data-id="'+w0.id+'">Install · '+UPCOST[j].toLocaleString()+'</button>':'<p style="color:#ffd24a">Install upgrade '+(n+1)+' first.</p>')}
+  stats=row('Damage',(w.pel>1?w.pel+'×':'')+w.dmg)+row('Fire rate',w.rpm+' RPM')+row('Magazine',w.mag)+row('Reload',(+w.rel.toFixed(2))+' s')+row('Range',(+w.range.toFixed(1))+' tiles')+row('Damage per second',dps)}
+ return '<div class="dl"><div class="dnm o">'+name+'</div><div class="dchip o">'+chip+'</div>'+pr+(desc?'<p class="dd">'+desc+'</p>':'')+'<div class="dst">'+stats+'</div>'+sel+'</div><div class="dr"><div class="dic">'+icons+'</div><div class="dinfo">'+info+'</div></div>'}
+$('#cx').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='back'){cxBack();return}if(a==='home'){closeCx();return}
+ if(a==='det'){cxDet(+b.dataset.i);return}if(a==='pick'){CX.pick=b.dataset.p;renderCx();return}if(a==='wtab'){CX.wt=b.dataset.t;renderCx();return}
+ if(a==='selbw'){LO.bw=+b.dataset.i;if(P&&!P.buster)P.bw=LO.bw;toast(BRK[LO.bw].name+' equipped')}
+ else if(a==='selop'){LO.op=+b.dataset.i;toast(OPS[LO.op].name+' selected')}else if(a==='selw'){LO.w=+b.dataset.i;toast(WEAPONS[LO.w].name+' equipped')}else if(a==='selrig'){LO.rig=+b.dataset.i;toast(RIG_TYPES[LO.rig].name+' selected')}
+ else{const id=b.dataset.id,kk=b.dataset.k,pay=c=>{if(PROG.coins<c){toast('Not enough coins');return false}PROG.coins-=c;return true};
+  if(a==='buyw'){const n=upLv(id);if(n>=4||!pay(UPCOST[n]))return;PROG.ups[id]=n+1;toast(WUP[id][n][0]+' installed!')}
+  else if(a==='buyrig'){if(!pay(RGCOST[kk]))return;PROG.rig=PROG.rig||{};PROG.rig[id]=Object.assign({},PROG.rig[id],{[kk]:true});toast(RGUP[id][kk][0]+' unlocked!')}
+  else if(a==='buyop'){if(!pay(OPCOST[kk]))return;PROG.op[id]=Object.assign({},PROG.op[id],{[kk]:true});toast(OPUP[id][kk][0]+' unlocked!')}
+  else if(a==='buyaug'){if(!pay(AUGCOST))return;PROG.aug.own[id]=true;toast(AUGM[id].name+' unlocked!')}
+  else if(a==='eqaug'||a==='unaug'){const s=+b.dataset.s,eq=augEq(id).slice();if(a==='unaug')eq[s]=null;else{const ag=b.dataset.a;if(eq[1-s]===ag)eq[1-s]=null;eq[s]=ag}PROG.aug.eq[id]=eq}
+  else return;saveProg()}
+ saveLo();renderCx()});
 // ===================== lobby sheets =====================
 function rankChip(m){const r=rankOf(m);return '<span class="rk" style="background:'+r[2]+'">'+r[0]+'</span>'}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2241,7 +2436,7 @@ function closeSheet(){sheetKind=null;$('#sheet').classList.remove('on');updMenuL
 function renderSheet(){const k=sheetKind,B=$('#shB');if(!k)return;let h='';
  const coinLine='<p style="font-family:system-ui;color:#ffd24a;margin:4px 0 10px">Coins: '+PROG.coins.toLocaleString()+'</p>';
  if(k==='ops'){$('#shT').textContent='Operators';h=coinLine+'<div class="sgrid">'+OPS.map((o,i)=>{if(o.bench)return '';const U2=PROG.op[o.id]||{},up=OPUP[o.id],m=opMedals(o.id);
-   const ub=(key)=>{const own=U2[key];return '<div class="scard" style="margin-top:8px;padding:8px"><b style="font-weight:400">'+(key==='g'?'Gadget: ':'Passive: ')+up[key][0]+'</b><p>'+up[key][1]+'</p>'+(own?'<button class="sbtn own" disabled>Owned</button>':'<button class="sbtn'+(PROG.coins<OPCOST[key]?' dim':'')+'" data-act="buyop" data-id="'+o.id+'" data-k="'+key+'">Buy · '+OPCOST[key].toLocaleString()+'</button>')+'</div>'};
+   const ub=(key)=>{const own=U2[key];return '<div class="scard" style="margin-top:8px;padding:8px"><b style="font-weight:400">'+(key==='g'?'Equipment: ':'Passive: ')+up[key][0]+'</b><p>'+up[key][1]+'</p>'+(own?'<button class="sbtn own" disabled>Owned</button>':'<button class="sbtn'+(PROG.coins<OPCOST[key]?' dim':'')+'" data-act="buyop" data-id="'+o.id+'" data-k="'+key+'">Buy · '+OPCOST[key].toLocaleString()+'</button>')+'</div>'};
    return '<div class="scard'+(i===LO.op?' sel':'')+'"><h3 class="o">'+o.name+' '+rankChip(m)+'</h3><p>'+m+' medals</p><p>'+o.gdesc+' Cooldown '+o.cd+' s.</p>'+(i===LO.op?'<button class="sbtn own" disabled>Selected</button>':'<button class="sbtn" data-act="selop" data-i="'+i+'">Select</button>')+ub('g')+ub('p')+'</div>'}).join('')+'</div>'}
  else if(k==='weapons'&&wTab==='b'){$('#shT').textContent='Weapons';h=wTabs()+'<p style="font-family:system-ui">Your Breaker weapon is what a Breaker Ammo box loads. Each box gives its shots once.</p><div class="sgrid">'+BRK.map((b,i)=>'<div class="scard'+(i===LO.bw?' sel':'')+'"><h3 class="o">'+b.name+'</h3><p>'+b.cls+' · '+b.shots+' shot'+(b.shots>1?'s':'')+' per box</p><p>'+b.desc+'</p>'+(i===LO.bw?'<button class="sbtn own" disabled>Equipped</button>':'<button class="sbtn" data-act="selbw" data-i="'+i+'">Equip</button>')+'</div>').join('')+'</div>'}
  else if(k==='weapons'){$('#shT').textContent='Weapons';h=wTabs()+coinLine+'<div class="sgrid">'+WEAPONS.map((w0,i)=>{const n=upLv(w0.id),w=wstat(w0,n),l=mLevel(w0.id),x=mastery[w0.id]||0,nx=MT[l]||null,pr=nx?((x-MT[l-1])/(nx-MT[l-1])*100):100,dps=Math.round(w.dmg*w.pel*w.rpm/60);
@@ -2266,7 +2461,7 @@ function renderSheet(){const k=sheetKind,B=$('#shB');if(!k)return;let h='';
    '<div class="scard"><h3 class="o">Performance</h3><p>Show frame rate, game ticks per second and the slowest frame (ms) in the corner.</p><button class="sbtn" data-act="fps">'+(FX.stats?'Hide':'Show')+' FPS counter</button></div>'+
    '<div class="scard"><h3 class="o">Prototype coins</h3><p>Add coins or crates to test upgrades. Not in the real game.</p><button class="sbtn" data-act="coins">+100,000 coins</button> <button class="sbtn" data-act="tcrate">+1 test crate</button> <button class="sbtn" data-act="dcrate">Reset daily crates</button></div>'+
    '<div class="scard"><h3 class="o">Reset progress</h3><p>Clears coins, upgrades, medals, Journey and mastery saved in this browser.</p><button class="sbtn dim" data-act="reset">Reset everything</button></div>'+
-   '<div class="scard"><h3 class="o">Controls</h3><p>Touch: left thumb moves; drag on the right to aim the cone (hold to fire automatics, release for semi-autos); tap to fire at the nearest target. Buttons: Thrust, Gadget, Rig, Rig Breaker.</p><p>Keyboard: WASD move · mouse aim · click fire · Space thrust · Q gadget · E Rig / eject · F Rig super · G Rig Breaker · R reload · Tab loadout.</p></div></div>'}
+   '<div class="scard"><h3 class="o">Controls</h3><p>Touch: left thumb moves; drag on the right to aim the cone (hold to fire automatics, release for semi-autos); tap to fire at the nearest target. Buttons: Thrust, Equipment, Rig, Rig Breaker.</p><p>Keyboard: WASD move · mouse aim · click fire · Space thrust · Q equipment · E Rig / eject · F Rig super · G Rig Breaker · R reload · Tab loadout.</p></div></div>'}
  else if(k==='call'){$('#shT').textContent='Call sign';h='<div class="scard"><p>Your call sign shows over your head and in the kill feed.</p><input id="csIn" maxlength="14" value="'+esc(PROG.call||'')+'" style="font:inherit;font-size:20px;padding:8px 12px;border-radius:10px;border:3px solid #111;width:min(100%,320px)"> <button class="sbtn" data-act="savecall">Save</button></div>'}
  else{$('#shT').textContent=k;h='<div class="scard"><h3 class="o">Coming soon</h3><p>'+esc(k)+' needs online accounts, so it will arrive with the Unity build.</p></div>'}
  B.innerHTML=h}
@@ -2287,11 +2482,12 @@ $('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  else if(a==='coins'){PROG.coins+=100000;saveProg();toast('+100,000 coins')}
  else if(a==='dcrate'){crateDay().w=0;saveProg();toast('Daily crates reset: '+CRATE.perDay+' left today')}
  else if(a==='tcrate'){crateDay().n++;saveProg();toast('+1 Victory Crate')}
- else if(a==='reset'){PROG={coins:0,ups:{},op:{},rig:{},medals:{},road:{},call:PROG.call,day:'',crate:{day:'',w:0,n:0}};mastery={};mDirty=true;saveProg();toast('Progress reset')}
+ else if(a==='reset'){PROG={coins:0,ups:{},op:{},rig:{},medals:{},road:{},aug:{own:{},eq:{}},call:PROG.call,day:'',crate:{day:'',w:0,n:0}};mastery={};mDirty=true;saveProg();toast('Progress reset')}
  else if(a==='savecall'){const v=($('#csIn').value||'').trim().slice(0,14);PROG.call=v||'Operator';saveProg();closeSheet();return}
  saveLo();renderSheet()});
 $('#shX').onclick=closeSheet;
-document.querySelectorAll('#menu [data-sheet]').forEach(b=>b.onclick=()=>openSheet(b.dataset.sheet));
+document.querySelectorAll('#menu [data-sheet]').forEach(b=>b.onclick=()=>['ops','weapons','rigs'].includes(b.dataset.sheet)?openCx(b.dataset.sheet):openSheet(b.dataset.sheet));
+$('#lTap').onclick=()=>openCx('ops',LO.op);
 document.querySelectorAll('#menu [data-soon]').forEach(b=>b.onclick=()=>openSheet(b.dataset.soon));
 $('#callsign').onclick=()=>openSheet('call');
 $('#battleB').onclick=()=>{if(NET.on)openSheet('room');else startMode(LO.mode||'tdm')};
