@@ -473,15 +473,15 @@ const MPERK=['Standard finish','Bronze camo','Silver camo','Gold camo','Prismati
 const CAMOC=[null,0xb8743a,0xc9d1d9,0xffc42e,0xff4ad0];
 // weapon upgrades: 4 per weapon, small and specific, bought with coins; the 5th and last is the weapon's Ascended Perk (added below from PERKS)
 const UPCOST=[1000,1500,2000,2500,4000],UPN=5;
-// what each perk does is in perkHit / perkMul / shoot / spread; the numbers are here
-const PK={lock:.08,lockMax:6,rhythm:.1,rhythmMax:5,close:1.3,closeR:1.5,sup:.85,fly:2};
+// what each perk does is in perkHit / shoot / spread; the numbers are here
+const PK={lock:.08,lockMax:6,rhythm:.1,rhythmMax:5,sup:.85,fly:2,reach:1,succ:.7,third:65};
 const PERKS={
  warden:['Locked In','Each hit in a row tightens your spread by 8%, up to 48%. A miss resets it','lock'],
  wasp:['Feeding Frenzy','A kill instantly reloads half the magazine','feed'],
- bulldog:['Point Blank','30% more damage to enemies within 1.5 tiles','close'],
+ bulldog:['Long Reach','After a kill, your next shot reaches 1 tile further','reach'],
  bonfire:['Suppression','Keep hitting an enemy and they move 15% slower','suppress'],
- longshot:['Marked','A focused hit marks the enemy for 2 s: your team can see them, even in bushes','marked'],
- magpie:['Fan Fire','A kill instantly loads 2 rounds','fan'],
+ longshot:['Succession','Land a focused shot and your next shot focuses 30% faster','succ'],
+ magpie:['Third Strike','Land 2 focused shots in a row and your next focused shot does 65 damage','third'],
  boxer:['Follow Up','After a focused kill, your next shot is instantly focused','follow'],
  dynamo:['Full Circuit','Land all 3 rounds of a burst and the last one arcs to 1 extra enemy, at full damage','circuit'],
  stormcoil:['Static','After a kill, your next 5 shots jump to 1 more enemy and reach 1.5 tiles further','static'],
@@ -1312,11 +1312,11 @@ function camoMat(u){if(!u.isP)return u.M.dk;const l=mLevel(WEAPONS[u.w].id);retu
 function priW(u){const b=u.brkAim;u.brkAim=false;const w=curW(u);u.brkAim=b;return w}
 function curW(u){if(u.bld)return u.bossW||TURW;if(grt(u))return GRUNTW;if(u.brkAim)return BRKW;if(u.rig)return rigW(u);if(u.flag)return FLAGNUM;const l=u.isP&&!NET.on?upLv(WEAPONS[u.w].id):0,k=u.w+':'+l;if(k!==u.wck){u.wck=k;u.wc=wstat(WEAPONS[u.w],l)}return u.wc}
 function setLoadout(u,op,w,sh){if(sh==null)sh=u.isP&&!NET.cl?eqSh(op):u.sh|0;if(op!==u.op||sh!==(u.sh|0)){const vis=u.M.g.visible;world.remove(u.M.g);if(op!==u.op)u.gcd=0;u.op=op;u.sh=sh;u.M=buildOperator(OPS[op],u.isP?MEC:TEAMC[u.team],SHD[sh]);world.add(u.M.g);u.M.g.visible=vis;u.hidden=false}
- u.w=w;u.wck='';gunMesh(u.M.gun,WEAPONS[w],camoMat(u),u.M.acc);u.fup=false;u.stat=0;u.spin=0;u.spK=0;u.stk=0;if(!u.rig){u.mag=curW(u).mag;u.rel=0;u.bloom=0;u.burst=0}}
+ u.w=w;u.wck='';gunMesh(u.M.gun,WEAPONS[w],camoMat(u),u.M.acc);perkOff(u);u.fup=false;u.stat=0;u.spin=0;u.spK=0;u.stk=0;if(!u.rig){u.mag=curW(u).mag;u.rel=0;u.bloom=0;u.burst=0}}
 function spawnPoint(team){const sp=G.spawns[team];if(!MATCH())return sp[0];let best=sp[0],bs=-1;
  for(const s of sp){let d=1e9;for(const e of U)if(e.team!==team&&!e.dead)d=Math.min(d,Math.hypot(e.x-s[0],e.z-s[1]));if(d+rand(0,2)>bs){bs=d+rand(0,2);best=s}}return best}
 function respawn(u){if(u.isP&&pendLO){setLoadout(u,pendLO.op,pendLO.w);pendLO=null;saveLo()}if(u.net&&(u.lo.op!==u.op||u.lo.w!==u.w||u.lo.sh!==u.sh))setLoadout(u,u.lo.op,u.lo.w,u.lo.sh);
- const s=spawnPoint(u.team);u.x=s[0]+rand(-.2,.2);u.z=s[1];u.face=faceOf(u.team);u.aimA=u.face;u.hp=u.max;u.dead=false;u.mag=curW(u).mag;u.rel=0;u.bloom=0;u.dashC=1;u.shield=MATCH()?1.5:0;u.stim=0;u.rush=0;u.adr=0;u.lastHp=u.max;u.burst=0;u.pend=false;u.fup=false;u.stat=0;u.spin=0;u.spK=0;u.stk=0;u.supT=0;u.mkT=0;
+ const s=spawnPoint(u.team);u.x=s[0]+rand(-.2,.2);u.z=s[1];u.face=faceOf(u.team);u.aimA=u.face;u.hp=u.max;u.dead=false;u.mag=curW(u).mag;u.rel=0;u.bloom=0;u.dashC=1;u.shield=MATCH()?1.5:0;u.stim=0;u.rush=0;u.adr=0;u.lastHp=u.max;u.burst=0;u.pend=false;perkOff(u);u.fup=false;u.stat=0;u.spin=0;u.spK=0;u.stk=0;u.supT=0;
  u.M.g.visible=true;ring(u.x,u.z,u.isP?MEC:TEAMC[u.team],1.1,.5);if(u.ai){u.ai.path=null;u.ai.tgt=null}}
 
 /* ================= targets (training) ================= */
@@ -1373,16 +1373,18 @@ function tint(b,arc){b.k.material=arc?KITEA:KITEM;b.m.children[1].material=arc?G
 // Arc weapons: the hit jumps to the nearest other enemy in reach and sight, then on from there. Never to anyone hidden in a bush or cloaked
 // Weapon perks (the 5th upgrade; only ever on the local player's weapon, like the other upgrades)
 const streakOf=u=>now-(u.stT||-9)<1.5?u.stk||0:0;
-function perkMul(b,v){if(b.perk!=='close')return 1;return Math.hypot(v.x-b.owner.x,v.z-b.owner.z)<=PK.closeR+(v.rig?.5:v.bld?v.bld.r:v.r||0)?PK.close:1}
+const reachOf=(u,w)=>w.perk==='reach'&&u.ext?PK.reach:0; // Long Reach: extra tiles on the next shot
+function perkOff(u){u.ext=u.suc=false;u.tri=0}
 // all bullet and arc damage goes through here, so a perk can see hits and kills. jump = an arc that jumped: it can earn kills but isn't a "hit"
-function hitBy(b,v,a,col,jump){const dum=v.alive!==undefined,was=dum?v.alive:!v.dead,rig=v.rig;a*=perkMul(b,v);
+function hitBy(b,v,a,col,jump){const dum=v.alive!==undefined,was=dum?v.alive:!v.dead,rig=v.rig;
  if(dum)hurtTarget(v,a,b.owner,b.src,col);else hurtUnit(v,a,b.owner,b.src,col);
  if(b.perk)perkHit(b,v,was&&!v.holo&&(dum?!v.alive:v.dead||(!!rig&&!v.rig)),jump)}
 function perkHit(b,v,kill,jump){const o=b.owner,p=b.perk,unit=v.alive===undefined;if(o.dead)return;
  if(!jump){
   if(p==='lock'||p==='rhythm'){o.stk=Math.min(p==='lock'?PK.lockMax:PK.rhythmMax,streakOf(o)+1);o.stT=now}
   else if(p==='suppress'&&unit&&!v.bld){v.supN=now-(v.supL||-9)<.7?(v.supN||0)+1:1;v.supL=now;if(v.supN>=4){if(!(v.supT>now))num(o,v.x,v.rig?3.2:2,v.z,'SLOWED','#ffb27a');v.supT=now+.6}}
-  else if(p==='marked'&&b.crit&&!kill&&!v.bld){if(unit)v.reveal=Math.max(v.reveal||0,2);v.mkT=now+2;num(o,v.x,v.rig?3.2:2.1,v.z,'MARKED','#ff6a5a')}
+  else if(p==='succ'&&b.crit&&!o.rig&&priW(o).perk===p){o.suc=true;num(o,o.x,2.1,o.z,'SUCCESSION','#ffd24a')}
+   else if(p==='third'&&b.crit&&!b.third&&!o.rig&&priW(o).perk===p&&(o.tri||0)<2){o.tri=(o.tri||0)+1;if(o.tri===2){num(o,o.x,2.1,o.z,'THIRD STRIKE READY','#ffd24a');snd(o,'throw')}}
   else if(p==='circuit'&&b.bid===o.bid){o.bh=(o.bh||0)+1;b.full=o.bh===3}
   // Short Circuit: 3 or more pellets from each of two shots in a row, on the same enemy
   else if(p==='short'&&!v.bld){if(v.scS!==b.sh){v.scP=v.scN>=3&&b.sh===v.scS+1&&now-v.scT<1.2;v.scS=b.sh;v.scN=0}v.scN++;v.scT=now;
@@ -1390,10 +1392,10 @@ function perkHit(b,v,kill,jump){const o=b.owner,p=b.perk,unit=v.alive===undefine
  if(!kill||o.rig||priW(o).perk!==p)return;const w=priW(o),say=t=>{num(o,o.x,2.1,o.z,t,'#ffd24a');snd(o,'throw')};
  // loading rounds doesn't cancel a reload in progress, but firing does, so you can shoot them straight away
  if(p==='feed'){o.mag=Math.min(w.mag,o.mag+Math.ceil(w.mag/2));say('HALF RELOAD');if(o.mag>=w.mag)o.rel=0}
- else if(p==='fan'){o.mag=Math.min(w.mag,o.mag+2);say('+2 ROUNDS');if(o.mag>=w.mag)o.rel=0}
+ else if(p==='reach'){o.ext=true;say('LONG REACH')}
  else if(p==='follow'&&b.crit){o.fup=true;say('FOLLOW UP')}
  else if(p==='static'){o.stat=5;say('STATIC')}}
-function perkMiss(b){if((b.perk==='lock'||b.perk==='rhythm')&&b.owner)b.owner.stk=0}
+function perkMiss(b){if((b.perk==='lock'||b.perk==='rhythm')&&b.owner)b.owner.stk=0;else if(b.perk==='third'&&b.crit&&!b.third&&b.owner&&b.owner.tri<2)b.owner.tri=0}
 function arcChain(b,hit){let A=b.arc;if(b.full)A={n:A.n+1,r:A.r,k:1};const sn=new Set([hit]);let x=hit.x,z=hit.z;
  for(let i=0;i<A.n;i++){let best=null,bd=A.r+.01;
   for(const u of U){if(sn.has(u)||u.dead||u.bld||u.team===b.team||u.calling>0||(u.hidden&&!(u.reveal>0)))continue;const d=Math.hypot(u.x-x,u.z-z);if(d<bd&&los(x,z,u.x,u.z)){bd=d;best=u}}
@@ -1413,10 +1415,12 @@ function gunSide(u,w){return w.melee||w.lob||w.disc||u.bld?0:u.rig?.88*(RT(u).sc
 function sideAt(u,a,w){const dx=Math.sin(a),dz=Math.cos(a);let s=gunSide(u,w);while(s>0&&solidAt(u.x-dz*(s+.1)+dx*.35,u.z+dx*(s+.1)+dz*.35))s=Math.max(0,s-.05);return s}
 function muzzle(u,a,w){const R=!!u.rig,k=R?RT(u).scale||1:grt(u)?.82:1.08,f=R?(RIGMUZ[RT(u).id]||1.1)*k:u.bld?(u.boss?u.bld.r+.35:.6):(.18+(w.len||.5)*1.15+(w.id==='longshot'?.26:0))*k,dx=Math.sin(a),dz=Math.cos(a);
  const s=sideAt(u,a,w);
- return {x:u.x-dz*s+dx*f,z:u.z+dx*s+dz*f,f,y:R?1.24*k:u.boss?1.7:.6,len:w.range+(R?0:.45)-f}}
+ return {x:u.x-dz*s+dx*f,z:u.z+dx*s+dz*f,f,y:R?1.24*k:u.boss?1.7:.6,len:w.range+reachOf(u,w)+(R?0:.45)-f}}
 // the aim angle that puts a shot from the barrel (not the body) through a point
 function aimAt(u,w,x,z){const dx=x-u.x,dz=z-u.z,a=Math.atan2(dx,dz),d=Math.hypot(dx,dz)||.01,via=s=>a+Math.asin(Math.min(.8,s/d));return via(sideAt(u,via(gunSide(u,w)),w))}
 function shoot(u){if(NET.h)NET.ev.push(['k',u.id,u.snap?1:0]);const w=curW(u),fu=followUp(u,w),sp=spread(u,w)*(u.snap&&!fu?SNAP:1),jit=()=>u.snap?Math.random()*2-1:Math.random()+Math.random()-1,a0=u.aimA,R=!!u.rig,crit=!!w.crit&&!w.melee&&!(u.snap&&!(u.fest>0||fu))&&focused(u,w);u.foc=0;u.snapS=!!u.snap&&!fu;if(fu)u.fup=false;
+ // Third Strike: an unfocused shot breaks the run, but once it's ready it waits for a focused one
+ let third=false;if(w.perk==='third'){if(crit&&u.tri>=2){third=true;u.tri=0}else if(!crit&&!(u.tri>=2))u.tri=0}else if(w.perk==='succ')u.suc=false;
  u.shN=(u.shN||0)+1;if(w.brst&&!(u.bst>0)){u.bid=(u.bid||0)+1;u.bh=0}
  let arc=w.arc||null;if(arc&&w.perk==='static'&&u.stat>0){u.stat--;arc={n:arc.n+1,r:arc.r+1.5,k:arc.k}}
  if(w.melee){sweep(u,w,a0);u.fireCd=Math.max(u.fireCd,0)+60/w.rpm;u.lastShot=now;u.face=a0;u.kick=1;u.swingDir=-(u.swingDir||1);return}
@@ -1424,11 +1428,11 @@ function shoot(u){if(NET.h)NET.ev.push(['k',u.id,u.snap?1:0]);const w=curW(u),fu
   const m=new THREE.Mesh(SPH,toon(0x3a3d44));m.scale.setScalar(.26);const mm=new THREE.Group();mm.add(m);world.add(mm);const v=new THREE.Vector3(0,.8,.3);u.rig.R.podR.localToWorld(v);
   TH.push({k:'rocket',m:mm,u,x0:v.x,z0:v.z,y0:v.y,x1:tx,z1:tz,t:0,dur:(.5+d*.06)*(hasRig(u,'longbow','k')?.65:1),h:hasRig(u,'longbow','k')?1.8:2.4,dmg:w.dmg,r:w.splash});puff(v.x,v.y,v.z,0xaaaaaa,5,1.5,.25,.4,1)}
  else if(w.disc)throwDisc(u,w,a0+jit()*sp*D2R);
- const mz0=muzzle(u,a0,w),back=mz0.f-(R?.35:.3); // shots start inside the barrel, so enemies right in front still get hit
+ const mz0=muzzle(u,a0,w),back=mz0.f-(R?.35:.3);if(w.perk==='reach')u.ext=false; // shots start inside the barrel, so enemies right in front still get hit
  if(!w.lob&&!w.disc)for(let i=0;i<w.pel;i++){let off;if(w.pel>1)off=(-1+2*i/(w.pel-1))*sp*.92+rand(-.12,.12)*sp;else off=jit()*sp;
   const a=a0+off*D2R,dx=Math.sin(a),dz=Math.cos(a),b=BP[bpI=(bpI+1)%BP.length];
   const sx=mz0.x-dx*back,sz=mz0.z-dz*back,rng=mz0.len+back;
-  Object.assign(b,{on:true,fake:false,x:sx,z:sz,y:mz0.y,y0:mz0.y,dx,dz,spd:w.spd*rand(.95,1.05),trav:0,range:rng,dmg:crit?Math.round(w.dmg*w.crit):w.dmg,col:crit?'#ffd24a':w.arc?'#7ff6ff':null,arc,perk:w.perk||null,crit,sh:u.shN,bid:u.bid||0,full:false,src:w.slug&&crit?'slug':w.id,splash:w.splash||0,owner:u,team:u.team,knock:w.knock||0,rigDmg:w.rigDmg||0,rad:w.slug?.28:w.fat||.08,fest:!!w.slug&&u.fest>0,pierce:!!w.flame,hs:w.flame?new Set():null});
+  Object.assign(b,{on:true,fake:false,x:sx,z:sz,y:mz0.y,y0:mz0.y,dx,dz,spd:w.spd*rand(.95,1.05),trav:0,range:rng,third,dmg:third?PK.third:crit?Math.round(w.dmg*w.crit):w.dmg,col:crit?'#ffd24a':w.arc?'#7ff6ff':null,arc,perk:w.perk||null,crit,sh:u.shN,bid:u.bid||0,full:false,src:w.slug&&crit?'slug':w.id,splash:w.splash||0,owner:u,team:u.team,knock:w.knock||0,rigDmg:w.rigDmg||0,rad:w.slug?.28:w.fat||.08,fest:!!w.slug&&u.fest>0,pierce:!!w.flame,hs:w.flame?new Set():null});
   b.fl=!!w.flame;b.k.visible=b.tr.visible=b.m.children[1].visible=!w.flame;b.f.visible=!!w.flame;if(w.flame){b.f.material.color.setHex(Math.random()<.5?0xff8a2a:0xffd04a);b.m.scale.setScalar(rand(.22,.34));b.f.rotation.set(rand(0,3),rand(0,3),0)}else{const sc=w.slug?2.7:R?1.6:w.fat?1.7:w.pel>1?.85:w.id==='dynamo'?1.3:1.1;tint(b,!!w.arc);b.m.scale.set(sc,sc,sc*(w.id==='longshot'?1.4:1));b.tl=w.id==='longshot'?1.6:R?1:.9;b.tr.scale.set(.2,1,.01);b.tr.position.z=-.36}b.m.rotation.y=a;b.m.visible=true;b.m.position.set(b.x,b.y,b.z);
   if(NET.h)NET.ev.push(['b',u.id,q2(b.x),q2(b.z),q2(b.y),Math.round(a*1e3)/1e3,q2(b.spd),q2(b.range),q2(b.m.scale.x),q2(b.m.scale.z),b.fl?1:0,b.tl||0,b.rad,w.arc?1:0])}
  u.mag--;let cd=60/w.rpm/(w.perk==='rhythm'?1+PK.rhythm*streakOf(u):1);
@@ -2383,7 +2387,7 @@ function updUnit(u,dt){if(u.bld){updBld(u,dt);return}
  // tactical reload: a partly used magazine refills on its own after 1.5 s without shooting or taking damage
  if(u.rel<=0&&!u.brkAim&&u.mag>0&&u.mag<pw.mag&&now-u.lastShot>1.5&&now-u.lastDmg>1.5&&!u.hold&&!u.pend&&!u.aiming&&!u.burst&&!u.calling&&!u.ejecting)startReload(u);
  let sp=0;
- {const fz=focusing(u,w);if(fz){if(u.focW!==w.id){u.focW=w.id;u.foc=0}const f0=u.foc||0;u.foc=Math.min(1,f0+dt/w.ft);if(f0<1&&u.foc>=1)snd(u,'hit',.6)}else if(!u.pend||inDash(u))u.foc=0;u.focS=(u.focS||0)+((fz?1:0)-(u.focS||0))*Math.min(1,dt*14)}
+ {const fz=focusing(u,w);if(fz){if(u.focW!==w.id){u.focW=w.id;u.foc=0}const f0=u.foc||0;u.foc=Math.min(1,f0+dt/(w.ft*(u.suc&&w.perk==='succ'?PK.succ:1)));if(f0<1&&u.foc>=1)snd(u,'hit',.6)}else if(!u.pend||inDash(u))u.foc=0;u.focS=(u.focS||0)+((fz?1:0)-(u.focS||0))*Math.min(1,dt*14)}
  if(u.shockPend&&u.dashT<=0)napalmEnd(u); // the dash was cut short (stunned): the pool lands here
  if(u.grap&&(u.rig||u.calling>0))endGrap(u);if(u.grap)updGrap(u,dt);
  if(u.calling>0){u.calling=Math.max(0,u.calling-dt)}
@@ -2521,7 +2525,7 @@ function nearestFoe(u,range,sight){let best=null,bd=range;for(const e of U){if(e
  for(const t of T){if(!t.alive)continue;const d=Math.hypot(t.x-u.x,t.z-u.z)-t.r;if(d<bd&&(!sight||los(u.x,u.z,t.x,t.z))){bd=d;best=t}}return best}
 // tap to fire: a quick shot at the nearest enemy you have a clear line to (mortars can tap over walls)
 // (it's an action like the others, so it works the same for someone playing in a friend's room)
-function tapFire(){const w=curW(P);if(P.burst>0||P.pend||P.fireCd>.15||inDash(P)||P.calling||P.ejecting||P.stunT>0||(P.rel>0&&P.mag<=0))return;const t=nearestFoe(P,w.range+.5,!w.lob)||(mode==='br'?nearCrate(P,w.range+.5):null);
+function tapFire(){const w=curW(P);if(P.burst>0||P.pend||P.fireCd>.15||inDash(P)||P.calling||P.ejecting||P.stunT>0||(P.rel>0&&P.mag<=0))return;const rg=w.range+reachOf(P,w)+.5,t=nearestFoe(P,rg,!w.lob)||(mode==='br'?nearCrate(P,rg):null);
  P.aimA=t?aimAt(P,w,t.x,t.z):P.face;P.aimD=t?Math.hypot(t.x-P.x,t.z-P.z):w.range;P.lastAim=now;act('tap',w.auto&&!w.one?(P.rig?2:3):1)}
 function gadgetAuto(u){if(u.rig){eject(u,false);return}if(OPS[u.op].gadget==='syringe'){useGadget(u,u.x,u.z);return}const gg=OPS[u.op].gadget,t=nearestFoe(u,gg==='hook'?HOOKR:gg==='mines'?9:7.5);if(t&&gg==='mines'){const d=Math.hypot(t.x-u.x,t.z-u.z)||1,k=Math.min(6,d*.6)/d;useGadget(u,u.x+(t.x-u.x)*k,u.z+(t.z-u.z)*k)}else if(t)useGadget(u,t.x,t.z);else useGadget(u,u.x+Math.sin(u.face)*5,u.z+Math.cos(u.face)*5)}
 function rigBtnAuto(u){if(u.rig){const t=nearestFoe(u,9);if(t)rigSalvo(u,t.x,t.z);else rigSalvo(u,u.x+Math.sin(u.face)*6,u.z+Math.cos(u.face)*6)}else callRig(u)}
@@ -2601,7 +2605,7 @@ function showIncoming(){let i=0;for(const u of U){if(u.team===0)continue;for(con
 const rangeRing=new THREE.Mesh(RING,basic(0xffffff,{transparent:true,opacity:.4,depthWrite:false}));rangeRing.visible=false;scene.add(rangeRing);
 const tgtDisc=new THREE.Mesh(DISC,basic(0xffffff,{transparent:true,opacity:.28,depthWrite:false}));tgtDisc.visible=false;scene.add(tgtDisc);
 const tgtRing=new THREE.Mesh(RING,basic(0xffffff,{transparent:true,opacity:.85,depthWrite:false}));tgtRing.visible=false;scene.add(tgtRing);
-function updAimViz(){band.visible=false;showIncoming();const sg=running&&P&&!P.dead&&P.rig&&RT(P).sup.id==='salvo'&&inp.gAim&&inp.gAim.k==='rig'&&!P.calling?inp.gAim:null;if(P&&!sg)P.sweep=null;showOwn(P?(markLive(P)?liveMarks(P):[]).concat([...U,...T].filter(v=>v.mkT>now&&(v.alive!==undefined?v.alive:!v.dead&&!(v.calling>0)))):[]);
+function updAimViz(){band.visible=false;showIncoming();const sg=running&&P&&!P.dead&&P.rig&&RT(P).sup.id==='salvo'&&inp.gAim&&inp.gAim.k==='rig'&&!P.calling?inp.gAim:null;if(P&&!sg)P.sweep=null;showOwn(P&&markLive(P)?liveMarks(P):[]);
  if(running&&P&&P.parry&&!P.dead){const a=inp.aim?Math.atan2(inp.ax,inp.az):P.aimA;setCone(P.x,P.z,a,40*D2R,7,0x7ff6ff,.22);coneM.visible=edge.visible=band.visible=true;rangeRing.visible=tgtDisc.visible=tgtRing.visible=false;return}const show=running&&P&&!P.dead&&!P.calling&&!panelOpen&&(inp.aim||P.brkAim||now-P.lastShot<.3);coneM.visible=edge.visible=band.visible=!!show;
  if(show&&curW(P).lob)coneM.visible=edge.visible=band.visible=false;
  if(show&&!curW(P).lob){const w=curW(P),half=spread(P,w)*(P.snapS&&!P.hold&&now-P.lastShot<.3?SNAP:1)*D2R,a=P.aimA,fc=w.crit&&focused(P,w),m=w.melee?{x:P.x,z:P.z,len:w.range,y:.05}:muzzle(P,a,w);setCone(m.x,m.z,a,Math.max(half,.004),m.len,P.rel>0&&!P.brkAim?0xff6a5a:fc?0xffd24a:w.spin&&!NET.cl&&P.spin>0&&P.spin<1?0xffa04a:0xffffff,P.rel>0&&!P.brkAim?.12:fc?.3:.2,m.y,w.melee?.05:.6)}
