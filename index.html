@@ -427,8 +427,8 @@ const RIG_TYPES=[
   w:{id:'rig',name:'Mortar',dmg:35,pel:1,rpm:120,mag:6,rel:2,range:10,base:3,move:4,bloom:0,bloomMax:0,rec:10,spd:0,auto:true,mob:1,col:0xffb347,lob:true,splash:1.2},
   sup:{id:'barrage',name:'Barrage',range:11,r:2.2,desc:'Marks a 2.2-tile circle up to 11 tiles away; after 1 s, 10 shells land over 1 s for 22 damage each.'}},
  {id:'kestrel',name:'Kestrel',role:'Scout',desc:'Flanker: flames pierce and set enemies on fire for 3 s (10 damage a second, 45 to Rigs) so it can burn and run.',hp:440,speed:3.91,dash:3,dashCd:1.8,stomp:30,pref:4.5,scale:.92,col:[0x5f7186,0xb9c3cc],
-  w:{id:'rig',name:'Flamethrower',dmg:6,rigDmg:9,pel:1,rpm:900,mag:60,rel:2,range:5,base:13,move:1,bloom:0,bloomMax:0,rec:10,spd:12,auto:true,mob:1,col:0xff8a2a,flame:true},
-  sup:{id:'rub',name:'Burn Rubber',range:9,r:1,desc:'Refills the tank, then for 4 s the Flamethrower reaches twice as far, uses no fuel, and Kestrel moves 30% faster.'}}];
+  w:{id:'rig',name:'Flamethrower',dmg:6,rigDmg:8,pel:1,rpm:900,mag:60,rel:2,range:5,base:13,move:1,bloom:0,bloomMax:0,rec:10,spd:12,auto:true,mob:1,col:0xff8a2a,flame:true},
+  sup:{id:'rub',name:'Burn Rubber',range:9,r:1,desc:'Refills the tank, then for 4 s the Flamethrower reaches twice as far and Kestrel moves 30% faster.'}}];
 RIG_TYPES.push({id:'ronin',name:'Ronin',role:'Duelist',desc:'Agile blade Rig that punishes anyone who shoots at it.',hp:430,speed:3.34,dash:3,dashCd:2.5,stomp:30,pref:1.3,scale:1,col:[0x2f3440,0xb3262e],
   w:{id:'rig',name:'Arc Blade',dmg:55,pel:1,rpm:90,mag:1,rel:0,range:3,base:60,move:0,bloom:0,bloomMax:0,rec:10,spd:0,auto:true,mob:1,col:0x7ff6ff,melee:true},
   sup:{id:'parry',name:'Magnetic Parry',range:4.5,r:1.8,desc:'For 2.5 s blocks 70% of damage from the front (not from behind, and not the Rig Breaker), at half speed; then throws back 70% of the damage the shield took in an 80-degree cone up to 4.5 tiles (up to 150 per enemy). Walls stop it.'}});
@@ -1440,7 +1440,7 @@ function shoot(u){if(NET.h)NET.ev.push(['k',u.id,u.snap?1:0]);const w=curW(u),fu
   Object.assign(b,{on:true,fake:false,x:sx,z:sz,y:mz0.y,y0:mz0.y,dx,dz,spd:w.spd*rand(.95,1.05),trav:0,range:rng,third,dmg:third?PK.third:crit?Math.round(w.dmg*w.crit):w.dmg,col:crit?'#ffd24a':w.arc?'#7ff6ff':null,arc,perk:w.perk||null,crit,sh:u.shN,bid:u.bid||0,full:false,src:w.slug&&crit?'slug':w.id,splash:w.splash||0,owner:u,team:u.team,knock:w.knock||0,rigDmg:w.rigDmg||0,rad:w.slug?.28:w.fat||.08,fest:!!w.slug&&u.fest>0,pierce:!!w.flame,hs:w.flame?new Set():null});
   b.fl=!!w.flame;b.k.visible=b.tr.visible=b.m.children[1].visible=!w.flame;b.f.visible=!!w.flame;if(w.flame){b.f.material.color.setHex(Math.random()<.5?0xff8a2a:0xffd04a);b.m.scale.setScalar(rand(.22,.34)*(w.big||1));b.f.rotation.set(rand(0,3),rand(0,3),0)}else{const sc=w.slug?2.7:R?1.6:w.fat?1.7:w.pel>1?.85:w.id==='dynamo'?1.3:1.1;tint(b,!!w.arc);b.m.scale.set(sc,sc,sc*(w.id==='longshot'?1.4:1));b.tl=w.id==='longshot'?1.6:R?1:.9;b.tr.scale.set(.2,1,.01);b.tr.position.z=-.36}b.m.rotation.y=a;b.m.visible=true;b.m.position.set(b.x,b.y,b.z);
   if(NET.h)NET.ev.push(['b',u.id,q2(b.x),q2(b.z),q2(b.y),Math.round(a*1e3)/1e3,q2(b.spd),q2(b.range),q2(b.m.scale.x),q2(b.m.scale.z),b.fl?1:0,b.tl||0,b.rad,w.arc?1:0])}
- if(!(u.rub>0))u.mag--;let cd=60/w.rpm/(w.perk==='rhythm'?1+PK.rhythm*streakOf(u):1);
+ u.mag--;let cd=60/w.rpm/(w.perk==='rhythm'?1+PK.rhythm*streakOf(u):1);
  // burst weapons: the first shot queues the rest (see updUnit), then there's a longer pause
  if(w.brst){if(u.bst>0)u.bst--;else{u.bst=w.brst-1;u.bsnap=!!u.snap}if(u.mag<=0)u.bst=0;cd=u.bst>0?w.bgap:w.bcd}
  u.fireCd=(w.spin?u.fireCd:Math.max(u.fireCd,0))+cd;u.bloom=Math.min(w.bloomMax,u.bloom+w.bloom);u.lastShot=now;u.face=a0;u.kick=1;if(u.hidden)u.reveal=1.2;
