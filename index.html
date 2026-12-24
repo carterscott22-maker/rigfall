@@ -227,7 +227,7 @@ body:not(.play) #amm{display:none!important}
 .cc .st .ci:first-child:nth-last-child(6),.cc .st .ci:first-child:nth-last-child(6)~.ci{width:calc(22px*var(--s));height:calc(22px*var(--s));min-width:15px;min-height:15px;font-size:calc(12px*var(--s))}
 .ci.off{filter:grayscale(1) brightness(.55)}
 .ci.lv{background:#ffd24a;color:#111}
-.cxtabs{display:flex;gap:8px;margin:0 0 10px}
+.cxtabs{display:flex;gap:8px 12px;margin:0 0 10px;padding:3px;flex-wrap:wrap;align-items:center}.cxtabs{position:relative}.wfb{margin-left:auto;display:flex;align-items:center;gap:7px}.wfb i{font-style:normal;background:#ffd24a;color:#111;border-radius:99px;min-width:20px;padding:0 5px;text-align:center}.wpop{position:absolute;right:0;top:calc(100% + 6px);z-index:5;background:#1b1826;border:3px solid #111;border-radius:14px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.55);display:grid;gap:10px}.wpop>div{display:flex;gap:8px;align-items:center}.wpop b{width:58px;font-weight:400;font-size:15px}.wpop .mp{font-size:15px;padding:6px 12px;flex:1}.wpop .wpe .go{background:#ffd24a;color:#111;flex:2}.wpop .mp:disabled{opacity:.45}
 .dl{position:absolute;left:14px;top:2px;bottom:12px;width:30%;display:flex;flex-direction:column;gap:8px}
 .dl>*{flex:none}.dr>*{flex:none}.dnm{font-size:calc(40px*var(--s));line-height:1.1;padding-top:2px}
 .dchip{align-self:flex-start;background:#e2453a;border:3px solid #111;border-radius:10px;padding:2px 12px;font-size:calc(16px*var(--s))}
@@ -420,9 +420,9 @@ const WEAPONS=[
   desc:'Hard-hitting repeater. Four hits drop an Operator, with no focusing needed. Hold to keep firing.'},
  {id:'tempest',name:'Tempest PR-1',cls:'Arc precision rifle',dmg:50,rigDmg:60,crit:2.1,ft:1.5,fs:.5,rpm:60,mag:4,rel:2.5,range:11,base:.8,move:10,bloom:0,bloomMax:0,rec:10,spd:52,pel:1,auto:false,mob:.93,col:0x7ff6ff,len:.86,arc:{n:0,r:0,k:0},
   desc:'Slow and devastating. Hold for 1.5 s and release on gold for 105 damage (126 to Rigs): two focused shots drop an Operator. Its arc rounds don\'t jump to other enemies.'},
- {id:'adder',name:'Adder K-45',cls:'Burst SMG',dmg:11,rpm:640,brst:3,bgap:.045,bcd:.19,mag:27,rel:1.5,range:5.5,base:3.2,move:2.5,bloom:.3,bloomMax:4,rec:16,spd:27,pel:1,auto:true,one:true,mob:1.06,col:0xffb060,len:.365,
+ {id:'adder',name:'Adder K-45',cls:'Burst SMG',dmg:11,rpm:640,brst:3,bgap:.045,bcd:.19,mag:27,rel:1.5,range:4.5,base:3.2,move:2.5,bloom:.3,bloomMax:4,rec:16,spd:27,pel:1,auto:true,one:true,mob:1.06,col:0xffb060,len:.365,
   desc:'Compact SMG that spits very fast 3-round bursts for as long as you aim.'},
- {id:'volt',name:'Voltedge',cls:'Arc blade',melee:true,blade:true,dmg:50,rigDmg:60,rpm:120,mag:1,rel:0,range:2.4,base:60,move:0,bloom:0,bloomMax:0,rec:10,spd:0,pel:1,auto:true,one:true,mob:1.12,col:0x7ff6ff,len:.6,thr:{range:6,dmg:45,rig:55,ret:25,spd:15,cd:3},
+ {id:'volt',name:'Voltedge',cls:'Arc blade',bench:true,melee:true,blade:true,dmg:50,rigDmg:60,rpm:120,mag:1,rel:0,range:2.4,base:60,move:0,bloom:0,bloomMax:0,rec:10,spd:0,pel:1,auto:true,one:true,mob:1.12,col:0x7ff6ff,len:.6,thr:{range:6,dmg:45,rig:55,ret:25,spd:15,cd:3},
   desc:'Energy blade. Hold your aim to swing: three hits drop an Operator, and each swing knocks shots from the front back at the shooter. Tap at an enemy out of reach (or press R) to throw it up to 6 tiles; it hits again on the way back.'},
 ];
 WEAPONS.forEach(w=>{if(!w.melee&&!w.lob)w.spd=+(w.spd*1.12).toFixed(1)}); // +12% projectile speed for snappier hits
@@ -480,6 +480,7 @@ const CRAB={life:6,see:8,speed:3.9,near:2.5,leap:3,windup:.33,air:.22,rest:1,dmg
 // Coyote's Energy Anchor (the id stays 'vesper' so saved progress carries over): throw speed, tether reach, seconds, health, speed while tethered, Blood Sport heal, speed in bushes
 const ANC={spd:15,r:2.6,life:2.5,hp:75,slow:.5,heal:.15,bush:1.15};
 const tied=u=>u.tieT>now;
+const rWp=()=>{const r=WEAPONS.map((w,i)=>i).filter(i=>!WEAPONS[i].bench);return r[rand(0,r.length)|0]}; // a benched weapon keeps its place in the list (saves use the index) but nobody can pick it
 const rOp=()=>{const r=OPS.map((o,i)=>i).filter(i=>!OPS[i].bench);return r[rand(0,r.length)|0]};
 const selfGad=g=>g==='stim'||g==='beacon',gadR=g=>g==='wall'?3:g==='crab'?8:g==='mines'?6:g==='clone'?6:g==='syringe'?8:7.5;
 const GICON={
@@ -502,7 +503,7 @@ const CAMOC=[null,0xb8743a,0xc9d1d9,0xffc42e,0xff4ad0];
 // weapon upgrades: 4 per weapon, small and specific, bought with coins; the 5th and last is the weapon's Ascended Perk (added below from PERKS)
 const UPCOST=[1000,1500,2000,2500,4000],UPN=5;
 // what each perk does is in perkHit / shoot / spread; the numbers are here
-const PK={bolt:60,boltR:1.6,storm:35,stormN:4,stDur:3,stRate:.6,stRange:1.5,rip:3,lock:.08,lockMax:6,rhythm:.1,rhythmMax:5,sup:.85,fly:2,reach:1,succ:.7,third:65};
+const PK={bolt:60,boltR:1.6,storm:35,stormN:4,stDur:3,stRate:.6,rip:3,lock:.08,lockMax:6,rhythm:.1,rhythmMax:5,sup:.85,fly:2,reach:1,succ:.7,third:65};
 const PERKS={
  warden:['Locked In','Each hit in a row tightens your spread by 8%, up to 48%. A miss resets it','lock'],
  wasp:['Feeding Frenzy','A kill instantly reloads half the magazine','feed'],
@@ -517,7 +518,7 @@ const PERKS={
  thunderhead:['Short Circuit','Hit the same enemy with both barrels and their Thrust pack shorts out and has to recharge. Works on Rigs too','short'],
  marshal:['Rhythm','Each hit in a row makes you fire 10% faster, up to 50%. A miss resets it','rhythm'],
  tempest:['Cloudburst','A focused kill calls lightning down on that spot for 60 damage. Land 3 focused shots in a row and a storm of 4 bolts hits the target','storm'],
- adder:['Stampede','After a kill, you fire 50% faster and reach 1.5 tiles further for 3 s','stamp'],
+ adder:['Stampede','After a kill, you fire 50% faster for 3 s','stamp'],
  volt:['Riposte','Knock back 3 shots and your next hit does double damage','riposte']};
 const WUP={
  warden:[['Compensator','15% less bloom',w=>{w.bloom*=.85}],['Extended Mag','+4 rounds',w=>{w.mag+=4}],['Quick-swap Mag','10% faster reload',w=>{w.rel*=.9}],['Long Barrel','+0.5 tiles range',w=>{w.range+=.5}]],
@@ -612,7 +613,7 @@ function earnCrate(){const c=crateDay();if(c.w>=CRATE.perDay)return false;c.w++;
 function rollCrate(){const c=crateDay();if(c.n<1)return null;c.n--;let r=Math.random(),t=0;while(t<3&&r>=CRATE.tiers[t].p){r-=CRATE.tiers[t].p;t++}
  let title='',sub='';const pay=n=>{PROG.coins+=n;title='+'+n.toLocaleString()+' coins'};
  if(t===0)pay(100);else if(t===1){const sl=SHD.filter(s=>s&&s.t==='r'&&!shOwn(s.id));if(sl.length&&Math.random()<1/3){const s=pick(sl);shP().own[s.id]=1;title=s.name+' unlocked!';sub='Rare shader. Wear it on any Operator from their page.'}else pay(250)}
- else if(t===2){const ws=WEAPONS.filter(w=>upLv(w.id)<2);if(ws.length&&Math.random()<.5){const w=pick(ws),n=upLv(w.id);PROG.ups[w.id]=n+1;title=WUP[w.id][n][0]+' unlocked!';sub='Upgrade for '+w.name+': '+WUP[w.id][n][1]}else pay(600)}
+ else if(t===2){const ws=WEAPONS.filter(w=>!w.bench&&upLv(w.id)<2);if(ws.length&&Math.random()<.5){const w=pick(ws),n=upLv(w.id);PROG.ups[w.id]=n+1;title=WUP[w.id][n][0]+' unlocked!';sub='Upgrade for '+w.name+': '+WUP[w.id][n][1]}else pay(600)}
  else{PROG.rig=PROG.rig||{};const left=[];OPS.forEach(o=>!o.bench&&['g','p'].forEach(k=>{if(!(PROG.op[o.id]||{})[k])left.push([PROG.op,o,k,OPUP])}));RIG_TYPES.forEach(o=>['c','k'].forEach(k=>{if(!(PROG.rig[o.id]||{})[k])left.push([PROG.rig,o,k,RGUP])}));
   if(left.length){const [own,o,k,D]=pick(left);own[o.id]=Object.assign({},own[o.id],{[k]:true});title=D[o.id][k][0]+' unlocked!';sub='Upgrade for '+o.name+': '+D[o.id][k][1]}else{pay(3000);sub='You already own every upgrade'}}
  saveProg();return {t,title,sub}}
@@ -631,7 +632,7 @@ const mLevel=id=>{const x=mastery[id]||0;let l=1;for(let i=1;i<MT.length;i++)if(
 const wstat=(w,n)=>{const o=Object.assign({},w);for(let i=0;i<n;i++)WUP[w.id][i][2](o);o.ups=n;return o};
 let mDirty=false;setInterval(()=>{if(mDirty){mDirty=false;try{localStorage.setItem('rigfall_m2',JSON.stringify(mastery))}catch(e){}}},2000);
 let LO={op:0,w:0,bw:0,rig:0,map:0,mode:'tdm'};try{const s=JSON.parse(localStorage.getItem('rigfall_loadout')||'null');if(s)LO={op:clamp(s.op|0,0,OPS.length-1),w:clamp(s.w|0,0,WEAPONS.length-1),bw:clamp(s.bw|0,0,BRK.length-1),rig:clamp(s.rig|0,0,RIG_TYPES.length-1),map:clamp(s.map|0,0,2),sm:clamp(s.sm|0,0,1),mode:['tdm','hp','ctf','skm','br','trn','bank','raid'].includes(s.mode)?s.mode:'tdm'}}catch(e){}
-if(OPS[LO.op].bench)LO.op=0;
+if(OPS[LO.op].bench)LO.op=0;if(WEAPONS[LO.w].bench)LO.w=0;
 
 /* ================= three setup ================= */
 const DPR=devicePixelRatio||1;const renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:DPR<2,powerPreference:'high-performance'});
@@ -2126,7 +2127,7 @@ function tint(b,arc){b.k.material=arc?KITEA:KITEM;b.m.children[1].material=arc?G
 // Weapon perks (the 5th upgrade; only ever on the local player's weapon, like the other upgrades)
 const streakOf=u=>now-(u.stT||-9)<1.5?u.stk||0:0;
 const stampOn=(u,w)=>w.perk==='stamp'&&u.stpT>now;
-const reachOf=(u,w)=>w.perk==='reach'&&u.ext?PK.reach:stampOn(u,w)?PK.stRange:0; // Long Reach: extra tiles on the next shot. Stampede: for 3 s
+const reachOf=(u,w)=>w.perk==='reach'&&u.ext?PK.reach:0; // Long Reach: extra tiles on the next shot
 function perkOff(u){u.ext=u.suc=false;u.tri=0;u.stpT=0;u.stm=0;u.rip=0}
 // Cloudburst: lightning from the sky, a moment after a ring shows where
 function skyBolt(u,x,z,dmg,t){const m=new THREE.Mesh(RING,basic(0x7ff6ff,{transparent:true,opacity:.9,depthWrite:false}));m.scale.setScalar(PK.boltR);m.position.set(x,.07,z);world.add(m);TH.push({k:'sky',m,u,x,z,dmg,t})}
@@ -3128,7 +3129,7 @@ function raidWave(){const B=RD.b,ph=RD.boss.ph[RD.ph];let n=Math.round((RD.trait
  toast(RD.w1?'Reinforcements dropping in!':'Grunt reinforcements incoming!');RD.w1=true}
 function raidRoster(){const td=raidToday();RD.boss=(RD.force&&BOSSES.find(b=>b.id===RD.force))||td.boss;RD.trait=(RD.forceT&&TRAITS.find(x=>x.id===RD.forceT))||td.trait;
  Object.assign(RD,{on:true,ph:0,tel:[],fx:[],drones:[],st:null,busy:2,cd:3,tT:0,tgt:null,waveT:14,over:false,win:false,last:null,hudT:0,w1:false,waveT:18,left:0,dieT:0,auT:0});
- const names=BOTNAMES.slice().sort(()=>Math.random()-.5);for(let i=0;i<2;i++)makeUnit({team:0,op:rOp(),w:rand(0,WEAPONS.length)|0,rigT:rand(0,RIG_TYPES.length)|0,name:names[i],ai:{t:0}});
+ const names=BOTNAMES.slice().sort(()=>Math.random()-.5);for(let i=0;i<2;i++)makeUnit({team:0,op:rOp(),w:rWp(),rigT:rand(0,RIG_TYPES.length)|0,name:names[i],ai:{t:0}});
  let k=0;U.forEach(u=>{if(u.team!==0)return;const s=G.spawns[0][k++%G.spawns[0].length];u.x=s[0];u.z=s[1];u.face=Math.PI;u.aimA=u.face;u.shield=1.5});
  RD.b=makeBoss(RD.boss);$('#bossH').style.display='';$('#bhN').textContent=RD.boss.name;$('#bhT').textContent=RD.boss.title;$('#bhX').textContent=RD.trait.id==='none'?'Daily mission':RD.trait.name+': '+RD.trait.desc;raidHUD()}
 function raidPhase(i){const B=RD.b,p=RD.boss.ph[i];RD.ph=i;RD.st=null;RD.busy=1.4;RD.cd=2;if(p.enrage)B.enr=true;if(p.drones)RAID_DR.slice(0,p.drones).forEach(q=>mkDrone(q[0],q[1]));if(p.waveX)RD.waveT=Math.min(RD.waveT,2);
@@ -3425,7 +3426,7 @@ addEventListener('keydown',e=>{if(!running)return;const k=e.key.toLowerCase();if
  if(k==='f'&&!e.repeat&&P.rig){const g=mouse.on&&screenToGround(mouse.cx,mouse.cy);g?act('salvo',g.x,g.z):act('rigAuto')}
  if(k==='r')curW(P).blade?act('blade',P.aimA):act('reload');
  if((k==='g'||k==='x')&&!e.repeat){if(!P.buster)toast('Grab Breaker Ammo'+ammoWhere());else{const g=mouse.on&&screenToGround(mouse.cx,mouse.cy);act('breaker',g?Math.atan2(g.x-P.x,g.z-P.z):null,g?Math.hypot(g.x-P.x,g.z-P.z):null)}}
- if(/^[1-9]$/.test(k)&&WEAPONS[+k-1]&&!P.rig){if(mode==='trn'){setLoadout(P,P.op,+k-1);LO.w=+k-1;saveLo();toast(WEAPONS[P.w].name)}else{pendLO={op:(pendLO||LO).op,w:+k-1};LO.w=+k-1;saveLo();toast(WEAPONS[+k-1].name+' on respawn')}}});
+ if(/^[1-9]$/.test(k)&&!P.rig){const wi=wOrd()[+k-1];if(mode==='trn'){setLoadout(P,P.op,wi);LO.w=wi;saveLo();toast(WEAPONS[P.w].name)}else{pendLO={op:(pendLO||LO).op,w:wi};LO.w=wi;saveLo();toast(WEAPONS[wi].name+' on respawn')}}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 // single-shot weapons: dragging the stick back to the middle cancels the shot
 const aimHeld=t=>t.drag&&(curW(P).auto||Math.hypot(t.dx,t.dy)>.18);
@@ -3577,13 +3578,13 @@ function teardown(){running=false;ended=false;CELLS.length=0;DEP.length=0;WALLS.
 function startMode(m){teardown();RD.on=false;mode=m;G=m==='trn'?trnLevel():m==='br'?brLevel():tdmLevel(m==='skm'?skmM().top:m==='raid'?RAID_TOP:MAPS[mapI()].top,m==='skm'&&skmM().wide);G.theme=m==='br'?'scrap':m==='skm'?skmM().theme:m==='raid'?'foundry':m==='trn'?'trn':MAPS[mapI()].theme;buildLevel();now=0;score=[0,0];BR.ending=false;matchT=m==='bank'?BANK.time:m==='raid'?RAID.time:m==='ctf'?CTF_TIME:m==='skm'?SKM.time:m==='br'?1e9:180;prewarm();
  const TS=m==='skm'?4:3;
  if(NET.cl)netUnits();else P=makeUnit({team:0,op:LO.op,w:LO.w,bw:LO.bw,isP:true,name:PROG.call||'Operator'});
- if(m==='br'){const names=BOTNAMES.slice().sort(()=>Math.random()-.5);for(let i=1;i<10;i++)makeUnit({team:i,op:rOp(),w:rand(0,WEAPONS.length)|0,rigT:rand(0,RIG_TYPES.length)|0,name:names[i-1],ai:{t:0}});
+ if(m==='br'){const names=BOTNAMES.slice().sort(()=>Math.random()-.5);for(let i=1;i<10;i++)makeUnit({team:i,op:rOp(),w:rWp(),rigT:rand(0,RIG_TYPES.length)|0,name:names[i-1],ai:{t:0}});
   U.forEach(u=>{const s=G.spawns[u.team][0];u.x=s[0];u.z=s[1];u.face=u.aimA=Math.atan2(-s[0],-s[1]);u.shield=1.5})}
  else if(NET.cl);
  else if(m==='raid')raidRoster();
  else if(m!=='trn'){const names=BOTNAMES.slice().sort(()=>Math.random()-.5);if(NET.h)netRoster(names);else{
-  for(let i=0;i<TS-1;i++)makeUnit({team:0,op:rOp(),w:rand(0,WEAPONS.length)|0,rigT:rand(0,RIG_TYPES.length)|0,name:names[i],ai:{t:0}});
-  for(let i=0;i<TS;i++)makeUnit({team:1,op:rOp(),w:rand(0,WEAPONS.length)|0,rigT:rand(0,RIG_TYPES.length)|0,name:names[i+TS-1],ai:{t:0}})}
+  for(let i=0;i<TS-1;i++)makeUnit({team:0,op:rOp(),w:rWp(),rigT:rand(0,RIG_TYPES.length)|0,name:names[i],ai:{t:0}});
+  for(let i=0;i<TS;i++)makeUnit({team:1,op:rOp(),w:rWp(),rigT:rand(0,RIG_TYPES.length)|0,name:names[i+TS-1],ai:{t:0}})}
   const sp=[[0,0,0],[0,0,0]];U.forEach(u=>{const s=G.spawns[u.team][sp[u.team][0]++%G.spawns[u.team].length];u.x=s[0];u.z=s[1];u.face=faceOf(u.team);u.aimA=u.face;u.shield=1.5})}
  else{const s=G.spawns[0][0];P.x=s[0];P.z=s[1];P.face=Math.PI;
   addTarget('boss',-6.5,-10,2500);[-9,-5,-1,3,7,11].forEach((x,i)=>addTarget(i===2||i===4?'light':'bot',x,-20,i===2||i===4?40:100));
@@ -3700,9 +3701,9 @@ function saveLo(){try{localStorage.setItem('rigfall_loadout',JSON.stringify(LO))
 function renderPanel(){
  $('#opsL').innerHTML=OPS.map((o,i)=>o.bench?'':'<button class="card'+(i===LO.op?' sel':'')+'" data-op="'+i+'"><b class="o">'+o.name+'</b><span>'+o.gdesc+'</span><span>Cooldown '+o.cd+'s · every Operator has a one-charge thrust pack</span></button>').join('');
  const maxD=Math.max(...WEAPONS.map(w=>w.dmg*w.pel*w.rpm/60));
- $('#wL').innerHTML=WEAPONS.map((w0,i)=>{const l=mLevel(w0.id),w=wstat(w0,upLv(w0.id)),x=mastery[w.id]||0,nx=MT[l]||null,pr=nx?((x-MT[l-1])/(nx-MT[l-1])*100):100,dps=Math.round(w.dmg*w.pel*w.rpm/60),stk=Math.ceil(HP/(w.dmg*w.pel));
+ $('#wL').innerHTML=wOrd().map(i=>{const w0=WEAPONS[i];const l=mLevel(w0.id),w=wstat(w0,upLv(w0.id)),x=mastery[w.id]||0,nx=MT[l]||null,pr=nx?((x-MT[l-1])/(nx-MT[l-1])*100):100,dps=Math.round(w.dmg*w.pel*w.rpm/60),stk=Math.ceil(HP/(w.dmg*w.pel));
   const bar=(lab,v,max,txt)=>'<span>'+lab+'</span><u><i style="width:'+clamp(v/max*100,0,100)+'%"></i></u><span>'+txt+'</span>';
-  return '<button class="card'+(i===LO.w?' sel':'')+'" data-w="'+i+'"><b class="o">'+(i+1)+' · '+w.name+'</b><span>'+w.cls+' · '+(w.pel>1?w.pel+'×':'')+w.dmg+' dmg · '+w.rpm+' RPM · '+(w.blade?'no reload':w.mag+' rounds')+' · '+(w.brst?w.brst+'-round burst':w.auto?'auto':'semi')+' · '+stk+' '+(w.pel>1?'full blasts':'hits')+' to kill</span>'+(w.desc?'<span>'+w.desc+'</span>':'')+'<div class="st">'+
+  return '<button class="card'+(i===LO.w?' sel':'')+'" data-w="'+i+'"><b class="o">'+(wOrd().indexOf(i)+1)+' · '+w.name+'</b><span>'+w.cls+' · '+(w.pel>1?w.pel+'×':'')+w.dmg+' dmg · '+w.rpm+' RPM · '+(w.blade?'no reload':w.mag+' rounds')+' · '+(w.brst?w.brst+'-round burst':w.auto?'auto':'semi')+' · '+stk+' '+(w.pel>1?'full blasts':'hits')+' to kill</span>'+(w.desc?'<span>'+w.desc+'</span>':'')+'<div class="st">'+
   bar('DPS',dps,maxD,dps)+bar('Range',w.range,12,w.range+' tiles')+bar('Accuracy',14-w.base,14,w.base+'°')+bar('On the move',14-(w.base+w.move),14,'+'+(+w.move.toFixed(1))+'°')+bar('Mobility',w.mob-.8,.3,Math.round(w.mob*100)+'%')+
   '</div><div class="mx">Upgrades '+upLv(w0.id)+'/'+UPN+' · Mastery '+l+'/5 ('+MPERK[l-1]+')<u><i style="width:'+pr+'%"></i></u></div></button>'}).join('');
  $('#rgL').innerHTML=RIG_TYPES.map((r,i)=>'<button class="card'+(i===LO.rig?' sel':'')+'" data-rig="'+i+'"><b class="o">'+r.name+' · '+r.role+'</b><span>'+r.desc+'</span><span>'+r.hp+' HP · speed '+r.speed+' tiles/s · stomp '+r.stomp+'</span><span><b style="font-size:13px;display:inline;font-family:system-ui">'+r.w.name+':</b> '+(r.w.pel>1?r.w.pel+'×':'')+r.w.dmg+' dmg, '+r.w.rpm+' RPM, '+r.w.range+' tiles'+(r.w.lob?', arcs over walls':'')+(r.w.melee?', sweeps a 120° arc':'')+'</span><span><b style="font-size:13px;display:inline;font-family:system-ui">'+r.sup.name+':</b> '+r.sup.desc+'</span></button>').join('');
@@ -3748,7 +3749,7 @@ $('#cBox').onclick=crateTap;$('#cBtns').onclick=e=>{const b=e.target.closest('[d
 const NETV=9,ROOMID='battle-rigs-room-',RMODES=['tdm','hp','ctf'],RKEY='ABCDEFGHJKMNPQRSTUVWXYZ';
 let ROOM=null,PEER=null,HC=null,PEERS=[],netMsg='',joinCode='',netTok=0,netOid=0;
 const secs=()=>performance.now()/1e3,fin=v=>typeof v==='number'&&isFinite(v),q3=v=>Math.round(v*1e3)/1e3;
-const myLo=()=>({op:LO.op,w:LO.w,rig:LO.rig,bw:LO.bw,sh:eqSh(LO.op)}),cleanLo=l=>{l=l||{};return {op:(o=>OPS[o].bench?0:o)(clamp(l.op|0,0,OPS.length-1)),w:clamp(l.w|0,0,WEAPONS.length-1),rig:clamp(l.rig|0,0,RIG_TYPES.length-1),bw:clamp(l.bw|0,0,BRK.length-1),sh:clamp(l.sh|0,0,SHD.length-1)}};
+const myLo=()=>({op:LO.op,w:LO.w,rig:LO.rig,bw:LO.bw,sh:eqSh(LO.op)}),cleanLo=l=>{l=l||{};return {op:(o=>OPS[o].bench?0:o)(clamp(l.op|0,0,OPS.length-1)),w:(w=>WEAPONS[w].bench?0:w)(clamp(l.w|0,0,WEAPONS.length-1)),rig:clamp(l.rig|0,0,RIG_TYPES.length-1),bw:clamp(l.bw|0,0,BRK.length-1),sh:clamp(l.sh|0,0,SHD.length-1)}};
 const cleanName=n=>String(n||'Operator').slice(0,14);
 function loadPeer(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js';
  s.integrity='sha512-iFU+yF1keEaLDC9HEwPfLMSRaS0unBHE14GEgx6pQKJXjp5v0tvX8xpfp2lgJ62XEjbYp/M5C3CAmej/PWXMyA==';s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)})}
@@ -3793,7 +3794,7 @@ setInterval(()=>{if(!NET.on)return;const t=secs();if(NET.h)PEERS.slice().forEach
 addEventListener('pagehide',()=>{if(PEER)try{PEER.destroy()}catch(e){}});
 /* ---- host: the match ---- */
 function netRoster(names){PEERS.forEach(p=>{Object.assign(p,{q:[],seen:-1,ack:-1,last:null,dry:0,over:0,pv:[]});p.u=makeUnit({team:p.team,op:p.lo.op,w:p.lo.w,bw:p.lo.bw,rigT:p.lo.rig,sh:p.lo.sh,name:p.name,net:p,lo:p.lo})});
- if(ROOM.bots)for(let t=0;t<2;t++)while(U.filter(u=>u.team===t).length<3)makeUnit({team:t,op:rOp(),w:rand(0,WEAPONS.length)|0,rigT:rand(0,RIG_TYPES.length)|0,name:names.pop(),ai:{t:0}})}
+ if(ROOM.bots)for(let t=0;t<2;t++)while(U.filter(u=>u.team===t).length<3)makeUnit({team:t,op:rOp(),w:rWp(),rigT:rand(0,RIG_TYPES.length)|0,name:names.pop(),ai:{t:0}})}
 function netReset(){PEERS.forEach(p=>p.u=null);NET.ev=[];NET.fx=[];NET.mu=-1;NET.ob=new Map();NET.ls=-1;NET.tk=0;NET.sn=[];NET.eq=[];NET.off=null;NET.jit=0;NET.rt=-1;NET.seq=0;NET.hist=[];NET.cmds=[];NET.ds=-1;NET.sx=null;NET.grp=null;NET.match=false}
 // both sides, once the map and players exist. Everything in the world now is built by each device itself; anything added later is sent by the host
 function netBegin(){NET.match=true;world.children.forEach(c=>c.userData.ns=1);
@@ -3995,8 +3996,18 @@ const opPic=i=>portrait('op'+i+'_'+eqSh(i),()=>{const o=buildOperator(OPS[i],MEC
 const wPic=i=>portrait('w'+i+'_'+mLevel(WEAPONS[i].id),()=>{const q=gunGroup(i);q.h.rotation.y=Math.PI/2;return q.g},false,1.65);
 const rigPic=i=>portrait('rig'+i,()=>{const r=buildRig(MEC,RIG_TYPES[i]);noRing(r.g);r.g.rotation.y=.5;return r.g});
 // ---- the screens
-const CX={k:null,v:'grid',i:0,pick:null,wt:'p'};
-function openCx(k,det){CX.k=k;CX.v='grid';$('#cx').classList.add('on');$('#menu').style.visibility='hidden';if(det!=null)cxDet(det);else renderCx()}
+// weapon lists run from shortest to longest range (with your upgrades); benched weapons are left out. Saves still use the index in WEAPONS
+const wRng=i=>wstat(WEAPONS[i],upLv(WEAPONS[i].id)).range,wOrd=()=>WEAPONS.map((w,i)=>i).filter(i=>!WEAPONS[i].bench).sort((a,b)=>wRng(a)-wRng(b)||a-b);
+// filters on the weapons page: one choice per group, tap it again to clear it
+const WFLT={type:[['arc','Arc',w=>!!w.arc],['reg','Regular',w=>!w.arc]],range:[['s','Short',w=>w.range<=5],['m','Medium',w=>w.range>5&&w.range<8],['l','Long',w=>w.range>=8]],fire:[['auto','Auto',w=>w.auto&&!w.brst],['burst','Burst',w=>!!w.brst],['one','Single',w=>!w.auto&&!w.brst]]};
+const wShow=()=>wOrd().filter(i=>Object.keys(WFLT).every(g=>!CX.f[g]||WFLT[g].find(q=>q[0]===CX.f[g])[2](WEAPONS[i])));
+// one Filter button; tapping it opens this menu over the cards, which update behind it
+const wBar=()=>{const n=Object.values(CX.f).filter(Boolean).length,k=wShow().length;return '<button class="mp wfb'+(n?' sel':'')+'" aria-expanded="'+!!CX.fo+'" data-act="wfo"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 5h18l-7 8.500V20l-4-2v-4.500z" fill="currentColor"/></svg>Filter'+(n?' <i>'+n+'</i>':'')+'</button>'+
+ (CX.fo?'<div class="wpop">'+Object.keys(WFLT).map(g=>'<div role="group" aria-label="'+WFLN[g]+'"><b class="o">'+WFLN[g]+'</b>'+WFLT[g].map(q=>'<button class="mp'+(CX.f[g]===q[0]?' sel':'')+'" aria-pressed="'+(CX.f[g]===q[0])+'" data-act="wflt" data-g="'+g+'" data-v="'+q[0]+'">'+q[1]+'</button>').join('')+'</div>').join('')+
+  '<div class="wpe"><button class="mp" data-act="wflt"'+(n?'':' disabled')+'>Clear</button><button class="mp go" data-act="wfo">Show '+k+(k===1?' weapon':' weapons')+'</button></div></div>':'')};
+const WFLN={type:'Type',range:'Range',fire:'Fire'};
+const CX={f:{},fo:false,k:null,v:'grid',i:0,pick:null,wt:'p'};
+function openCx(k,det){CX.k=k;CX.f={};CX.fo=false;CX.v='grid';$('#cx').classList.add('on');$('#menu').style.visibility='hidden';if(det!=null)cxDet(det);else renderCx()}
 function closeCx(){CX.k=null;$('#cx').classList.remove('on','det');$('#menu').style.visibility='';LOB.view=null;updMenuLo()}
 function cxDet(i){CX.v='det';CX.i=i;CX.pick=null;CX.sh=null;LOB.view=CX.k==='ops'?{k:'op',i}:CX.k==='rigs'?{k:'rig',i}:{k:'w',i};lobbyModel();renderCx()}
 function cxBack(){if(CX.v==='det'){CX.v='grid';LOB.view=null;lobbyModel();renderCx()}else closeCx()}
@@ -4004,7 +4015,7 @@ const opHp=id=>HP+((augEq(id).includes('plate')&&augOwn(id,'plate'))?AUGV.plate:
 function renderCx(){const k=CX.k;if(!k)return;const det=CX.v==='det';$('#cx').classList.toggle('det',det);
  $('#cxT').textContent=k==='ops'?'Operators':k==='weapons'?'Weapons':'Rigs';$('#cxC').textContent=PROG.coins.toLocaleString();
  const ops=OPS.map((o,i)=>[o,i]).filter(x=>!x[0].bench);
- $('#cxN').textContent=det?'':k==='ops'?ops.length:k==='rigs'?RIG_TYPES.length:CX.wt==='p'?WEAPONS.length:BRK.length;
+ $('#cxN').textContent=det?'':k==='ops'?ops.length:k==='rigs'?RIG_TYPES.length:CX.wt==='p'?wShow().length:BRK.length;
  const sr=$('#cxB .dr'),sy=sr&&CX.pick==='sh'?sr.scrollTop:0;$('#cxB').innerHTML=det?cxDetail():cxGrid(ops);if(sy&&$('#cxB .dr'))$('#cxB .dr').scrollTop=sy}
 // the shader picker on an Operator's page: tapping one shows it on the model straight away, owned or not
 function shPanel(o,i){const wear=eqSh(i),n=CX.sh==null?wear:CX.sh,s=SHD[n],own=!n||shOwn(s.id);let h='<b>'+(s?s.name:'Original colours')+'</b><p>'+(s?'<span style="color:'+SHT[s.t][1]+'">'+SHT[s.t][0]+' shader</span> · ':'')+(!s?o.name+'\'s own look.':own?'Yours to wear on any Operator.':s.t==='c'?'Unlock once, wear it on any Operator.':s.t==='r'?'Found in Rare Victory Crates'+(s.road!=null?', or at '+ROAD[s.road][0]+' medals on any Operator\'s Journey':'')+'.':SHGOAL[s.goal][0]+' to unlock it.')+'</p>';
@@ -4018,12 +4029,13 @@ function cxGrid(ops){const k=CX.k;
  if(k==='rigs')return '<div class="cgrid">'+RIG_TYPES.map((r,i)=>{const own=(PROG.rig||{})[r.id]||{};
    return '<button class="cc'+(i===LO.rig?' sel':'')+'" data-act="det" data-i="'+i+'" style="--a:'+hx(r.col[0])+';--b:'+dark(r.col[1])+'"><span class="pic fit" style="background-image:url('+rigPic(i)+')"></span>'+(i===LO.rig?'<em class="tag">Selected</em>':'')+
     '<b class="nm o">'+r.name+'</b><span class="sub o">'+r.role+'</span><span class="st">'+ci(SVGI.gun)+ci(SVGI.sup)+ci(SVGI.core,own.c?'':'off')+ci(SVGI.chassis,own.k?'':'off')+'</span></button>'}).join('')+'</div>';
- const tabs='<div class="cxtabs"><button class="mp'+(CX.wt==='p'?' sel':'')+'" data-act="wtab" data-t="p">Primary</button><button class="mp'+(CX.wt==='b'?' sel':'')+'" data-act="wtab" data-t="b">Breaker</button></div>';
+ const tabs='<div class="cxtabs"><button class="mp'+(CX.wt==='p'?' sel':'')+'" data-act="wtab" data-t="p">Primary</button><button class="mp'+(CX.wt==='b'?' sel':'')+'" data-act="wtab" data-t="b">Breaker</button>'+(CX.wt==='p'?wBar():'')+'</div>';
  if(CX.wt==='b')return tabs+'<p style="font-family:system-ui;margin:0 0 10px;font-size:14px">Your Breaker weapon is what a Breaker Ammo box loads. Tap one to equip it.</p><div class="cgrid">'+BRK.map((b,i)=>'<button class="cc'+(i===LO.bw?' sel':'')+'" data-act="selbw" data-i="'+i+'" style="--a:#7a3434;--b:#2a1418"><span class="pic svg"><svg viewBox="0 0 24 24">'+(SVGI['b_'+b.id]||SVGI.rocket)+'</svg></span>'+(i===LO.bw?'<em class="tag">Equipped</em>':'')+
    '<b class="nm o">'+b.name+'</b><span class="sub o">'+b.cls+' · '+b.shots+' shot'+(b.shots>1?'s':'')+'</span><span class="st">'+ci(String(b.shots),'lv')+'</span></button>').join('')+'</div>';
- return tabs+'<div class="cgrid">'+WEAPONS.map((w0,i)=>{const n=upLv(w0.id),l=mLevel(w0.id);
+ if(!wShow().length)return tabs+'<p style="font-family:system-ui;font-size:15px;margin:14px 2px">No weapon matches all of these filters. <button class="mp" data-act="wflt">Clear filters</button></p>';
+ return tabs+'<div class="cgrid">'+wShow().map(i=>{const w0=WEAPONS[i];const n=upLv(w0.id),l=mLevel(w0.id);
    return '<button class="cc'+(i===LO.w?' sel':'')+'" data-act="det" data-i="'+i+'" style="--a:#3c5a9a;--b:#18223e"><span class="pic wpn" style="background-image:url('+wPic(i)+')"></span>'+(i===LO.w?'<em class="tag">Equipped</em>':'')+
-    '<b class="nm o">'+w0.name+'</b><span class="sub o">'+w0.cls+'</span><span class="st">'+[0,1,2,3,4].map(j=>ci(j===4?'★':String(j+1),j<n?'lv':'off',j===4?' title="Ascended Perk"':'')).join('')+ci(SVGI.mast,'',' title="Mastery"',l)+'</span></button>'}).join('')+'</div>'}
+    '<b class="nm o">'+w0.name+'</b><span class="sub o">'+w0.cls+' · '+(+wRng(i).toFixed(1))+' tiles</span><span class="st">'+[0,1,2,3,4].map(j=>ci(j===4?'★':String(j+1),j<n?'lv':'off',j===4?' title="Ascended Perk"':'')).join('')+ci(SVGI.mast,'',' title="Mastery"',l)+'</span></button>'}).join('')+'</div>'}
 function cxDetail(){const k=CX.k,i=CX.i;let name,chip,pr='',desc,sel,icons,info,stats;const pk=CX.pick;
  const row=(a,b,c)=>'<div><b style="font-weight:400">'+a+'</b>'+(c?'<span>'+c+'</span>':'')+'<b style="font-weight:400">'+b+'</b></div>';
  const ico=(p,svg,cls,lab)=>ci(svg,(cls||'')+(pk===p?' pk':''),'data-act="pick" data-p="'+p+'"',lab);
@@ -4054,10 +4066,10 @@ function cxDetail(){const k=CX.k,i=CX.i;let name,chip,pr='',desc,sel,icons,info,
   else{const j=+p[1],u=WUP[w0.id][j];info='<b>'+(j===4?'Ascended Perk':'Upgrade '+(j+1))+': '+u[0]+'</b><p>'+u[1]+'</p>'+(j<n?'<button class="sbtn own" disabled>Owned</button>':j===n?'<button class="sbtn'+(PROG.coins<UPCOST[j]?' dim':'')+'" data-act="buyw" data-id="'+w0.id+'">Install · '+UPCOST[j].toLocaleString()+'</button>':'<p style="color:#ffd24a">Install upgrade '+(n+1)+' first.</p>')}
   stats=row('Damage',(w.pel>1?w.pel+'×':'')+w.dmg)+row('Fire rate',w.rpm+' RPM')+(w.blade?row('Throw',w.thr.dmg+' damage, '+w.thr.range+' tiles')+row('Throw cooldown',(+w.thr.cd.toFixed(2))+' s'):row('Magazine',w.mag)+row('Reload',(+w.rel.toFixed(2))+' s'))+row('Range',(+w.range.toFixed(1))+' tiles')+row('Damage per second',dps)}
  return '<div class="dl"><div class="dlx"><div class="dnm o">'+name+'</div><div class="dhd"><div class="dchip o">'+chip+'</div>'+pr+'</div>'+(desc?'<p class="dd">'+desc+'</p>':'')+'<div class="dst">'+stats+'</div></div>'+sel+'</div><div class="dr"><div class="dic">'+icons+'</div><div class="dinfo">'+info+'</div></div>'}
-$('#cx').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+$('#cx').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(CX.fo&&!e.target.closest('.wpop,.wfb')){CX.fo=false;if(!b||b.dataset.act==='det'||b.dataset.act==='back'){renderCx();return}}if(!b)return;const a=b.dataset.act;if(a==='wfo'){CX.fo=!CX.fo;renderCx();return}
  if(a==='back'){cxBack();return}if(a==='home'){closeCx();return}
  if(a==='det'){cxDet(+b.dataset.i);return}if(a==='pick'){CX.pick=b.dataset.p;if(CX.sh!=null){CX.sh=LOB.view.sh=null;lobbyModel()}renderCx();return}
- if(a==='shsee'){CX.sh=LOB.view.sh=+b.dataset.n;lobbyModel();renderCx();return}if(a==='wtab'){CX.wt=b.dataset.t;renderCx();return}
+ if(a==='shsee'){CX.sh=LOB.view.sh=+b.dataset.n;lobbyModel();renderCx();return}if(a==='wtab'){CX.wt=b.dataset.t;renderCx();return}if(a==='wflt'){const g=b.dataset.g,v=b.dataset.v;if(!g)CX.f={};else CX.f[g]=CX.f[g]===v?null:v;renderCx();return}
  if(a==='selbw'){LO.bw=+b.dataset.i;if(P&&!P.buster)P.bw=LO.bw;toast(BRK[LO.bw].name+' equipped')}
  else if(a==='selop'){LO.op=+b.dataset.i;toast(OPS[LO.op].name+' selected')}else if(a==='selw'){LO.w=+b.dataset.i;toast(WEAPONS[LO.w].name+' equipped')}else if(a==='selrig'){LO.rig=+b.dataset.i;toast(RIG_TYPES[LO.rig].name+' selected')}
  else{const id=b.dataset.id,kk=b.dataset.k,pay=c=>{if(PROG.coins<c){toast('Not enough coins');return false}PROG.coins-=c;return true};
@@ -4083,7 +4095,7 @@ function renderSheet(){const k=sheetKind,B=$('#shB');if(!k)return;let h='';
    const ub=(key)=>{const own=U2[key];return '<div class="scard" style="margin-top:8px;padding:8px"><b style="font-weight:400">'+(key==='g'?'Equipment: ':'Passive: ')+up[key][0]+'</b><p>'+up[key][1]+'</p>'+(own?'<button class="sbtn own" disabled>Owned</button>':'<button class="sbtn'+(PROG.coins<OPCOST[key]?' dim':'')+'" data-act="buyop" data-id="'+o.id+'" data-k="'+key+'">Buy · '+OPCOST[key].toLocaleString()+'</button>')+'</div>'};
    return '<div class="scard'+(i===LO.op?' sel':'')+'"><h3 class="o">'+o.name+' '+rankChip(m)+'</h3><p>'+m+' medals</p><p>'+o.gdesc+' Cooldown '+o.cd+' s.</p>'+(i===LO.op?'<button class="sbtn own" disabled>Selected</button>':'<button class="sbtn" data-act="selop" data-i="'+i+'">Select</button>')+ub('g')+ub('p')+'</div>'}).join('')+'</div>'}
  else if(k==='weapons'&&wTab==='b'){$('#shT').textContent='Weapons';h=wTabs()+'<p style="font-family:system-ui">Your Breaker weapon is what a Breaker Ammo box loads. Each box gives its shots once.</p><div class="sgrid">'+BRK.map((b,i)=>'<div class="scard'+(i===LO.bw?' sel':'')+'"><h3 class="o">'+b.name+'</h3><p>'+b.cls+' · '+b.shots+' shot'+(b.shots>1?'s':'')+' per box</p><p>'+b.desc+'</p>'+(i===LO.bw?'<button class="sbtn own" disabled>Equipped</button>':'<button class="sbtn" data-act="selbw" data-i="'+i+'">Equip</button>')+'</div>').join('')+'</div>'}
- else if(k==='weapons'){$('#shT').textContent='Weapons';h=wTabs()+coinLine+'<div class="sgrid">'+WEAPONS.map((w0,i)=>{const n=upLv(w0.id),w=wstat(w0,n),l=mLevel(w0.id),x=mastery[w0.id]||0,nx=MT[l]||null,pr=nx?((x-MT[l-1])/(nx-MT[l-1])*100):100,dps=Math.round(w.dmg*w.pel*w.rpm/60);
+ else if(k==='weapons'){$('#shT').textContent='Weapons';h=wTabs()+coinLine+'<div class="sgrid">'+wOrd().map(i=>{const w0=WEAPONS[i];const n=upLv(w0.id),w=wstat(w0,n),l=mLevel(w0.id),x=mastery[w0.id]||0,nx=MT[l]||null,pr=nx?((x-MT[l-1])/(nx-MT[l-1])*100):100,dps=Math.round(w.dmg*w.pel*w.rpm/60);
    const ups=WUP[w0.id].map((u,j)=>j<n?'<div class="up own'+(j===4?' pk':'')+'"><b>'+(j===4?'Ascended Perk: ':'')+u[0]+'</b><span>'+u[1]+'</span></div>':j===n?'<button class="up next" data-act="buyw" data-id="'+w0.id+'"><b>'+(j===4?'Ascended Perk: ':'')+u[0]+'</b><span>'+u[1]+'</span><span style="color:#ffd24a">'+UPCOST[j].toLocaleString()+' coins</span></button>':'<div class="up'+(j===4?' pk':'')+'"><b>'+(j===4?'Ascended Perk: ':'')+u[0]+'</b><span>'+u[1]+'</span><span>'+UPCOST[j].toLocaleString()+'</span></div>').join('');
    return '<div class="scard'+(i===LO.w?' sel':'')+'"><h3 class="o">'+w.name+'</h3><p>'+w.cls+' · '+(w.pel>1?w.pel+'×':'')+w.dmg+' dmg · '+w.rpm+' RPM · '+(w.blade?'no reload':w.mag+' rounds')+' · '+(w.ft?'focus '+(+w.ft.toFixed(2))+' s · ':'')+(+w.range.toFixed(1))+' tiles · '+dps+' DPS'+(w.rigDmg?' ('+Math.round(w.rigDmg*w.rpm/60)+' vs Rigs)':'')+'</p>'+(w.desc?'<p>'+w.desc+'</p>':'')+(i===LO.w?'<button class="sbtn own" disabled>Equipped</button>':'<button class="sbtn" data-act="selw" data-i="'+i+'">Equip</button>')+
    '<div class="ups">'+ups+'</div><div class="mx">Mastery '+l+'/5 · '+MPERK[l-1]+(nx?' · next: '+MPERK[l]+' at '+nx.toLocaleString()+' dmg':'')+'<u><i style="width:'+pr+'%"></i></u></div></div>'}).join('')+'</div>'}
