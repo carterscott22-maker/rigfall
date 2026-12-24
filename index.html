@@ -420,7 +420,7 @@ WEAPONS.forEach(w=>{if(!w.melee&&!w.lob)w.spd=+(w.spd*1.12).toFixed(1)}); // +12
 const RIG_TYPES=[
  {id:'pioneer',name:'Pioneer',role:'All-rounder',desc:'The original Rig: solid at every range, with a rocket salvo for groups.',hp:400,speed:2.88,dash:2.4,dashCd:4,stomp:35,pref:5.8,scale:1,col:[0x76824a,0xcdb98c],
   w:{id:'rig',name:'Thresher Cannon',dmg:24,pel:1,rpm:360,mag:12,rel:1.4,range:8.5,base:2,move:3,bloom:.4,bloomMax:4,rec:10,spd:26,auto:true,mob:1,col:0xffb347,splash:.9},
-  sup:{id:'salvo',name:'Salvo Core',range:9,r:2.2,desc:'Drag the circle over up to 3 enemies to mark them (Rigs take priority); release to fire 8 seeking missiles that only hit marked targets: 20 damage each to Operators, 30 each to Rigs.'}},
+  sup:{id:'salvo',name:'Salvo Core',range:9,r:2.2,desc:'Drag the circle over up to 3 enemies to mark them (Rigs take priority); release to fire 8 seeking missiles that only hit marked targets: 20 damage each to Operators, 30 each to Rigs. A target that thrusts shakes off every missile chasing it.'}},
  {id:'warhound',name:'Warhound',role:'Brawler',desc:'Anchor: blocks 25% of all damage from the front, can\'t be knocked back, and its pellets shove enemies.',hp:480,speed:2.76,dash:2.4,dashCd:4,stomp:45,pref:.9,scale:1.06,col:[0x5d646e,0xd9a62e],
   w:{id:'rig',name:'Scatter Cannon',dmg:9,knock:.25,pel:6,rpm:150,mag:6,rel:1.6,range:4.5,base:12,move:2,bloom:0,bloomMax:0,rec:10,spd:22,auto:true,mob:1,col:0xffb347},
   sup:{id:'charge',name:'Shield Charge',range:5,r:1.3,desc:'Charges 5 tiles behind its shield, immune to damage; 55 damage and a big knockback to everyone it hits.'}},
@@ -805,7 +805,7 @@ function trnLevel(){const W=26,H=39,ox=-13,oz=-23,c=new Uint8Array(W*H);
  .forEach(r=>{for(let x=r[0];x<r[1];x++)for(let z=r[2];z<r[3];z++)c[(z-oz)*W+(x-ox)]=r[4]});
  return finishLevel({W,H,ox,oz,c,spawns:[[[.5,7.5]],[[0,-20]]],ammo:[.5,2.5],ammoEvery:10})}
 // clearance map so Rigs path through 3-wide space
-// MAP RULE: every level must define an ammo point (L.ammo) in a central, contested spot; Breaker Ammo drops there every L.ammoEvery seconds (30 by default)
+// MAP RULE: every level must define an ammo point (L.ammo) in a central, contested spot, and 3v3 maps must keep (-7,0) and (7,0) open for the flanks; Breaker Ammo drops every L.ammoEvery seconds (30 by default)
 function finishLevel(L){if(!L.ammo)throw new Error('Every map needs a central Breaker Ammo point');L.ammoEvery=L.ammoEvery||30;const W=L.W,H=L.H,cl=new Uint8Array(W*H);const ok=(c,r)=>c>=0&&r>=0&&c<W&&r<H&&(L.c[r*W+c]===0||L.c[r*W+c]===3||L.c[r*W+c]===4);
  for(let r=0;r<H;r++)for(let c=0;c<W;c++){let k=1;for(let dr=-1;dr<=1&&k;dr++)for(let dc=-1;dc<=1;dc++)if(!ok(c+dc,r+dr)){k=0;break}cl[r*W+c]=k}L.cl=cl;return L}
 function cellAt(x,z){const cc=Math.floor(x-G.ox),r=Math.floor(z-G.oz);if(cc<0||r<0||cc>=G.W||r>=G.H)return 9;return G.c[r*G.W+cc]}
@@ -2219,8 +2219,12 @@ function hopSpot(u,dx,dz){let s=0;for(;s<=1.3;s+=.1){const c=cellAt(u.x+dx*s,u.z
  for(let k=e;k<e+1.4;k+=.1){const x=u.x+dx*k,z=u.z+dz*k;if(cellAt(x,z)===9)return null;if(!blocked(x,z,.42))return [x,z]}return null}
 function startHop(u,h,dx,dz){const d=Math.hypot(h[0]-u.x,h[1]-u.z);u.jump={x0:u.x,z0:u.z,x1:h[0],z1:h[1],t:0,dur:clamp(d/7.5,.34,.52)};u.ddx=dx;u.ddz=dz;u.face=Math.atan2(dx,dz);
  if(u.visible)puff(u.x,.2,u.z,0xdcd0b8,10,3,.18,.35);sfx('dash',volP(u,u.x,u.z,.6))}
+// Thrusting (or thrust-hopping) breaks a Salvo Core lock: the mark goes, and missiles in the air or still in the pods fly to where the target was
+function shakeOff(v){let n=0;for(const u of U){if(u===v)continue;if(u.marks&&u.marks.includes(v))u.marks=u.marks.filter(t=>t!==v);for(const s of u.salvo)if(s.seek&&s.tgt===v){s.tgt=null;s.lost=true;s.x=v.x;s.z=v.z;n++}}
+ for(const g of TH)if(g.k==='seek'&&g.tgt===v){g.tgt=null;g.tx=v.x;g.tz=v.z;n++}
+ if(n){dmgNum(v.x,v.rig?3.6:2.1,v.z,'EVADED','#8dffb0');tell(v,'Missiles shaken off!')}}
 function pressDash(u,ax,az){if(u.dead||u.calling||u.ejecting||grapBusy(u)||u.jump||u.stunT>0)return;if(u.flag){tell(u,'No thrust while carrying the flag');return}if(u.empT>now){tell(u,'Thrust pack jammed by EMP');return}if(tied(u)&&!u.rig){tell(u,'Anchored: no thrust');return}if(u.charge>0)return;
- const aim=ax!=null&&Math.hypot(ax,az)>.05;if(aim&&!u.rig&&u.dashC>=1){const d=Math.hypot(ax,az),h=hopSpot(u,ax/d,az/d);if(h){u.dashC--;startHop(u,h,ax/d,az/d);return}}if(u.rig){const r=u.rig;if(r.dashC<1)return;r.dashC--;u.dashT=u.dashDur=21/60;u.dashLen=RT(u).dash*1.06}else{if(u.dashC<1)return;u.dashC--;u.dashT=u.dashDur=.2;u.dashLen=1.75}
+ const aim=ax!=null&&Math.hypot(ax,az)>.05;if(aim&&!u.rig&&u.dashC>=1){const d=Math.hypot(ax,az),h=hopSpot(u,ax/d,az/d);if(h){u.dashC--;shakeOff(u);startHop(u,h,ax/d,az/d);return}}if(u.rig){const r=u.rig;if(r.dashC<1)return;r.dashC--;u.dashT=u.dashDur=21/60;u.dashLen=RT(u).dash*1.06}else{if(u.dashC<1)return;u.dashC--;u.dashT=u.dashDur=.2;u.dashLen=1.75}shakeOff(u);
  let dx=aim?ax:u.mx,dz=aim?az:u.mz;if(Math.hypot(dx,dz)<.2){dx=Math.sin(u.face);dz=Math.cos(u.face)}const d=Math.hypot(dx,dz);u.ddx=dx/d;u.ddz=dz/d;
  if(u.visible)puff(u.x,.2,u.z,u.rig?0x9a8a70:0xdcd0b8,8,2.5,.18,.35);sfx('dash',volP(u,u.x,u.z,.6));}
 function cluster(u,x,z){for(let i=0;i<5;i++){const a=i/5*6.283+rand(-.3,.3),d=rand(1.2,2.4);let x1=x+Math.sin(a)*d,z1=z+Math.cos(a)*d;if(solidAt(x1,z1)){x1=x+Math.sin(a)*.6;z1=z+Math.cos(a)*.6}
@@ -2520,7 +2524,7 @@ function updFires(dt){for(let i=FIRES.length-1;i>=0;i--){const f=FIRES[i];f.t-=d
 function updSalvo(u,dt){if(!u.salvo.length)return;for(const s of u.salvo)s.t-=dt;
  while(u.salvo.length&&u.salvo[0].t<=0){const s=u.salvo.shift();if(!u.rig)continue;
   if(s.seek){const pod=s.side?u.rig.R.podR:u.rig.R.podL;const v=new THREE.Vector3(0,.1,.3);pod.localToWorld(v);const mm=new THREE.Group();const mb=new THREE.Mesh(CYL,toon(0xe8e8e8));mb.scale.set(.1,.36,.1);mb.rotation.x=Math.PI/2;mm.add(mb);const tip=new THREE.Mesh(CONE,basic(0xd23a30));tip.scale.set(.11,.16,.11);tip.rotation.x=Math.PI/2;tip.position.z=.25;mm.add(tip);world.add(mm);
-   TH.push({k:'seek',m:mm,u,x:v.x,z:v.z,y:v.y,a:u.face+(s.side?.9:-.9)+rand(-.2,.2),tgt:s.tgt,lock:!!s.tgt,tx:s.x,tz:s.z,life:3,spd:8});puff(v.x,v.y,v.z,0xffb347,3,2,.12,.2);sfx('throw',volAt(u.x,u.z));continue}
+   TH.push({k:'seek',m:mm,u,x:v.x,z:v.z,y:v.y,a:u.face+(s.side?.9:-.9)+rand(-.2,.2),tgt:s.tgt,lock:!!s.tgt||!!s.lost,tx:s.x,tz:s.z,life:3,spd:8});puff(v.x,v.y,v.z,0xffb347,3,2,.12,.2);sfx('throw',volAt(u.x,u.z));continue}
   if(s.sky){const m=new THREE.Mesh(SPH,toon(0x3a3d44));m.scale.set(.22,.22,.36);const mm=new THREE.Group();mm.add(m);world.add(mm);TH.push({k:'rocket',m:mm,u,x0:s.x,z0:s.z-1.2,y0:9,x1:s.x,z1:s.z,t:0,dur:.45,h:0,dmg:22,r:1});continue}const pod=s.side?u.rig.R.podR:u.rig.R.podL;const v=new THREE.Vector3(0,0,.3);pod.localToWorld(v);
   const m=new THREE.Mesh(CYL,toon(0xd84a2a));m.scale.set(.08,.32,.08);m.rotation.x=Math.PI/2;const mm=new THREE.Group();mm.add(m);world.add(mm);
   TH.push({k:'rocket',m:mm,u,x0:v.x,z0:v.z,y0:v.y,x1:s.x,z1:s.z,t:0,dur:.5+Math.hypot(s.x-v.x,s.z-v.z)*.03,h:1.6});puff(v.x,v.y,v.z,0xffb347,3,2,.12,.2);sfx('throw',volAt(u.x,u.z))}}
@@ -2541,8 +2545,11 @@ function updOldRigs(dt){for(let i=oldRigs.length-1;i>=0;i--){const o=oldRigs[i];
 const angDiff=(a,b)=>((a-b+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
 const AMMO={active:false,t:0,prog:0,opener:null,g:null,lab:null,drop:0};
 // Hardpoint: the box sits on the flank opposite the zone (zone in the centre -> the flank the zone visits last)
-function ammoSpot(){if(!HPZ.on||!HPZ.list)return G.ammo;return HPZ.i===2?HPZ.list[1]:HPZ.list[2]}
-function ammoWhere(v){if(mode==='skm')return ' near both bases';if(!HPZ.on)return ' at the centre';return (AMMO.x<0)!==!!(v&&v.team===1)?' on the left flank':' on the right flank'}
+// Other 3v3 modes: the box swaps flanks every time one is opened, or after AMF.dur seconds if nobody opens it. The first flank is random
+const AMF={x:7,dur:40,side:1,t:0},flankOn=()=>mode==='tdm'||mode==='ctf'||mode==='bank';
+function ammoSpot(){if(flankOn())return [AMF.side*AMF.x,0];if(!HPZ.on||!HPZ.list)return G.ammo;return HPZ.i===2?HPZ.list[1]:HPZ.list[2]}
+function swapFlank(){AMF.side*=-1;AMF.t=AMF.dur;const sp=ammoSpot();moveAmmo(sp[0],sp[1])}
+function ammoWhere(v){if(mode==='skm')return ' near both bases';if(mode==='br')return '';if(!HPZ.on&&!flankOn())return ' at the centre';return (AMMO.x<0)!==!!(v&&v.team===1)?' on the left flank':' on the right flank'}
 function moveAmmo(x,z){AMMO.x=x;AMMO.z=z;if(AMMO.g)AMMO.g.position.set(x,AMMO.g.position.y,z);if(AMMO.pad)AMMO.pad.position.set(x,.03,z)}
 function initBox(A,x,z){A.active=false;A.t=MATCH()?20:3;A.prog=0;A.opener=null;A.drop=0;A.x=x;A.z=z;
  const g=new THREE.Group();const bx=toon(0x4a5530),st=toon(0xe8862a);part(g,BOX,bx,0,.32,0,.9,.6,.7,.045);part(g,BOX,st,0,.32,0,.92,.14,.72,0);part(g,BOX,toon(0x2e302b),0,.66,0,.94,.08,.74,.03);
@@ -2552,19 +2559,20 @@ function initBox(A,x,z){A.active=false;A.t=MATCH()?20:3;A.prog=0;A.opener=null;A
  A.lab=mkLabel('box','<div class="n o">Breaker Ammo</div><div class="bar"><i style="width:0%"></i></div>');A.lb=A.lab.querySelector('i');A.lab.style.display='none'}
 const BOXES=[AMMO];const myBox=t=>mode==='skm'&&BOXES[1]?BOXES[t===0?0:1]:AMMO;
 // Skirmish: two boxes, each just in front of a base (not inside it); either team can open either one
-function initAmmo(){BOXES.length=1;if(mode==='br'){initBox(AMMO,G.ammo[0],G.ammo[1]);G.boxes.forEach(p=>{if(Math.hypot(p[0]-G.ammo[0],p[1]-G.ammo[1])<1)return;const B={active:false,t:0,prog:0,opener:null,g:null,lab:null,drop:0};BOXES.push(B);initBox(B,p[0],p[1])})}else if(mode==='skm'){const B={active:false,t:0,prog:0,opener:null,g:null,lab:null,drop:0};BOXES.push(B);const p0=openAt(...mp(-6,10)),p1=openAt(...mp(6,-10));initBox(AMMO,p0[0],p0[1]);initBox(B,p1[0],p1[1])}else initBox(AMMO,G.ammo[0],G.ammo[1])}
+function initAmmo(){BOXES.length=1;if(mode==='br'){initBox(AMMO,G.ammo[0],G.ammo[1]);G.boxes.forEach(p=>{if(Math.hypot(p[0]-G.ammo[0],p[1]-G.ammo[1])<1)return;const B={active:false,t:0,prog:0,opener:null,g:null,lab:null,drop:0};BOXES.push(B);initBox(B,p[0],p[1])})}else if(mode==='skm'){const B={active:false,t:0,prog:0,opener:null,g:null,lab:null,drop:0};BOXES.push(B);const p0=openAt(...mp(-6,10)),p1=openAt(...mp(6,-10));initBox(AMMO,p0[0],p0[1]);initBox(B,p1[0],p1[1])}else{AMF.side=Math.random()<.5?-1:1;AMF.t=AMF.dur;const sp=flankOn()?ammoSpot():G.ammo;initBox(AMMO,sp[0],sp[1])}}
 function updAmmo(dt){for(const A of BOXES)updBox(A,dt)}
 function updBox(A,dt){if(!A.g)return;
- if(!A.active){A.t-=dt;if(A.t<=0){A.active=true;A.drop=1;A.prog=0;A.g.visible=true;if(mode!=='skm'&&mode!=='br'){const sp=ammoSpot();moveAmmo(sp[0],sp[1])}A.g.position.y=8;if(A===AMMO)tall(v=>mode==='br'?'Breaker Ammo has dropped at all five boxes!':'Breaker Ammo has dropped'+ammoWhere(v)+'!');ring(A.x,A.z,0xffb347,2,.6)}return}
+ if(!A.active){A.t-=dt;if(A.t<=0){A.active=true;A.drop=1;A.prog=0;A.g.visible=true;if(mode!=='skm'&&mode!=='br'){const sp=ammoSpot();moveAmmo(sp[0],sp[1])}A.g.position.y=8;AMF.t=AMF.dur;if(A===AMMO)tall(v=>mode==='br'?'Breaker Ammo has dropped at all five boxes!':'Breaker Ammo has dropped'+ammoWhere(v)+'!');ring(A.x,A.z,0xffb347,2,.6)}return}
  if(A.drop>0){A.drop=Math.max(0,A.drop-dt*2);A.g.position.y=A.drop*A.drop*8;if(A.drop===0){puff(A.x,.2,A.z,0xd8ccb0,14,3,.25,.5);shake=Math.max(shake,.15*volAt(A.x,A.z));sfx('boom',volAt(A.x,A.z)*.6)}return}
  A.g.userData.beam.material.opacity=.25+.12*Math.sin(now*6);
  const inR=[];let tm=0;for(const u of U)if(!u.dead&&!u.rig&&!u.calling&&!u.gr&&!u.bld&&!u.holo&&Math.hypot(u.x-A.x,u.z-A.z)<1.4){inR.push(u);tm|=1<<u.team}const teams={size:0};for(let b=tm;b;b&=b-1)teams.size++;
  if(A.opener&&!inR.includes(A.opener)){A.opener=null;A.prog=0}
  if(!A.opener)A.opener=inR.find(u=>!u.buster)||null;
  A.contested=teams.size>1;
+ if(flankOn()&&(AMF.t-=dt)<=0&&!A.opener){swapFlank();A.drop=1;A.prog=0;A.opener=null;A.g.position.y=8;ring(A.x,A.z,0xffb347,2,.6);tall(v=>'Breaker Ammo moved'+ammoWhere(v));return}
  if(A.opener&&!A.contested){A.prog+=dt;if(A.prog>=2){const u=A.opener;if(u.isP)u.bw=LO.bw;else if(u.net)u.bw=u.lo.bw;u.buster=BRK[u.bw||0].shots;A.active=false;A.t=G.ammoEvery;A.g.visible=false;A.opener=null;A.prog=0;
   ring(A.x,A.z,0xffb347,1.6,.5);puff(A.x,.6,A.z,0xffb347,12,3,.15,.5);sfx('zap',volAt(A.x,A.z));
-  tall(v=>v===u?BRK[u.bw].name+' loaded!'+(u.buster>1?' ('+u.buster+' shots)':''):MATCH()&&mode!=='br'&&(u.team!==v.team?'Enemy ':'Ally ')+u.name+' grabbed Breaker Ammo ('+BRK[u.bw].name+')')}}}
+  tall(v=>v===u?BRK[u.bw].name+' loaded!'+(u.buster>1?' ('+u.buster+' shots)':''):MATCH()&&mode!=='br'&&(u.team!==v.team?'Enemy ':'Ally ')+u.name+' grabbed Breaker Ammo ('+BRK[u.bw].name+')');if(flankOn())swapFlank()}}}
 function fireBuster(u,prefA){if(!u.buster||u.rig||u.dead||u.calling||u.flag)return false;
  let best=null,bs=1e9;const consider=(e,isRig)=>{const d=Math.hypot(e.x-u.x,e.z-u.z);if(d>14)return;const a=Math.atan2(e.x-u.x,e.z-u.z);let sc=d+(isRig?0:8);
   if(prefA!=null){const da=Math.abs(angDiff(a,prefA));if(da>.7)return;sc=da*10+d*.3+(isRig?0:3)}if(sc<bs){bs=sc;best=e}};
@@ -3216,12 +3224,12 @@ function aiUpdate(u,dt){const A=u.ai;if(u.dead)return;u.hold=false;u.aiming=fals
  else{if(!u.rig&&u.gcd<=0&&OPS[u.op].gadget==='syringe'&&Math.random()<dt*2){const m=hurtMate(u);if(u.hp<u.max*.6)useGadget(u,u.x,u.z);else if(m)useGadget(u,m.x,m.z)}
   if(low){[mx,mz]=navTo(u,home[0],home[1])}
   else{let gx,gz;if(A.zox===undefined){A.zox=rand(-1.4,1.4);A.zoz=rand(-1.4,1.4)}
-   const AB=myBox(u.team);if(AB.active&&!u.buster&&!u.rig&&(!(HPZ.on||mode==='skm')||Math.hypot(AB.x-u.x,AB.z-u.z)<6||ammoRunner(u.team)===u)){gx=AB.x;gz=AB.z}else if(HPZ.on){const z=hpZone();gx=z[0]+A.zox;gz=z[1]+A.zoz}else if(RD.on&&RD.b&&!RD.b.dead){const q=raidGoal(u);gx=q[0]+A.zox*2;gz=q[1]+A.zoz*2}else if(A.seen&&now-A.seen<4){gx=A.lx;gz=A.lz}else if(mode==='skm'&&bldDefend(u)){const b=bldDefend(u);const o=mp(0,b.team?2.5:-2.5);gx=b.x+o[0];gz=b.z+o[1]}else{let ne=null,nd=1e9;const ln=mode==='skm'&&A.lane!==undefined?SKM_LX[A.lane]:null;for(const e of U){if(e.team===u.team||e.dead||e.bld)continue;if(ln!==null&&Math.abs(laneOf(e)-ln)>7)continue;const dd=Math.hypot(e.x-u.x,e.z-u.z);if(dd<nd){nd=dd;ne=e}}
+   const AB=myBox(u.team);if(AB.active&&!u.buster&&!u.rig&&(!(HPZ.on||flankOn()||mode==='skm')||Math.hypot(AB.x-u.x,AB.z-u.z)<6||ammoRunner(u.team)===u)){gx=AB.x;gz=AB.z}else if(HPZ.on){const z=hpZone();gx=z[0]+A.zox;gz=z[1]+A.zoz}else if(RD.on&&RD.b&&!RD.b.dead){const q=raidGoal(u);gx=q[0]+A.zox*2;gz=q[1]+A.zoz*2}else if(A.seen&&now-A.seen<4){gx=A.lx;gz=A.lz}else if(mode==='skm'&&bldDefend(u)){const b=bldDefend(u);const o=mp(0,b.team?2.5:-2.5);gx=b.x+o[0];gz=b.z+o[1]}else{let ne=null,nd=1e9;const ln=mode==='skm'&&A.lane!==undefined?SKM_LX[A.lane]:null;for(const e of U){if(e.team===u.team||e.dead||e.bld)continue;if(ln!==null&&Math.abs(laneOf(e)-ln)>7)continue;const dd=Math.hypot(e.x-u.x,e.z-u.z);if(dd<nd){nd=dd;ne=e}}
     if(ne&&seenBy(ne,u.team)){gx=ne.x;gz=ne.z}else{if(!A.roam||now>A.roamT||Math.hypot(A.roam[0]-u.x,A.roam[1]-u.z)<1){A.roam=mode==='skm'?openAt(...mp(SKM_LX[A.lane!==undefined?A.lane:(A.lane=rand(0,3)|0)]+rand(-2,2),rand(-18,18))):[rand(-7,7),rand(-10,10)];if(mode==='skm'&&Math.random()<.35)A.lane=rand(0,3)|0;A.roamT=now+6}gx=A.roam[0];gz=A.roam[1]}}
    [mx,mz]=navTo(u,gx,gz)}
   if(u.mag<w.mag*.5&&u.rel<=0&&!u.rig)startReload(u)}
  if(u.buster&&!u.rig&&!(t&&t.rig)){for(const e of U)if(e.team!==u.team&&e.rig&&!e.dead&&Math.hypot(e.x-u.x,e.z-u.z)<12&&los(u.x,u.z,e.x,e.z)&&Math.random()<dt*1.5){botBreaker(u,e,Math.hypot(e.x-u.x,e.z-u.z));break}}
- if(mode==='skm'&&!u.rig&&!u.buster&&!(t&&t.flag)){const AB=myBox(u.team);if(AB.active&&ammoRunner(u.team)===u&&!(t&&Math.hypot(t.x-u.x,t.z-u.z)<3))[mx,mz]=navTo(u,AB.x,AB.z)}
+ if((mode==='skm'||flankOn())&&!u.rig&&!u.buster&&!u.flag&&!(t&&t.flag)){const AB=myBox(u.team);if(AB.active&&ammoRunner(u.team)===u&&!(t&&Math.hypot(t.x-u.x,t.z-u.z)<3))[mx,mz]=navTo(u,AB.x,AB.z)}
  if(mode==='br')[mx,mz]=brAI(u,t,dt,mx,mz,w,low);
  // hurt Operators use a friendly Field Beacon; with no enemy in sight, bots shoot enemy gadgets in their way; everyone walks out of an enemy Gravity Well
  if(!u.rig&&!u.flag&&u.hp<u.max*.5){const b=DEP.find(q=>q.k==='beacon'&&q.team===u.team&&Math.hypot(q.x-u.x,q.z-u.z)<6);if(b&&!(t&&Math.hypot(t.x-u.x,t.z-u.z)<3))[mx,mz]=Math.hypot(b.x-u.x,b.z-u.z)<BEACON.r*.5?[0,0]:navTo(u,b.x,b.z)}
@@ -3271,7 +3279,7 @@ addEventListener('pointerdown',e=>{if(!running||panelOpen||e.target.closest('#to
  if(k==='dash'&&(P.flag||P.rig&&P.rig.dashC<1||!P.rig&&P.dashC<1)){act('dash');tt.done=true} // nothing to aim: show the usual message/refusal now
  if(k==='rig'&&!P.rig){act('rig');tt.done=true}
  if(k==='gad'&&(P.rig||selfGad(OPS[P.op].gadget)||holoArmed(P))){act('gadAuto');tt.done=true}
- if(k==='bus'&&(!P.buster||P.rig||P.lance)){tt.done=true;if(!P.lance)toast(P.rig?'Eject to use your Breaker weapon':'Grab Breaker Ammo at the centre')}
+ if(k==='bus'&&(!P.buster||P.rig||P.lance)){tt.done=true;if(!P.lance)toast(P.rig?'Eject to use your Breaker weapon':'Grab Breaker Ammo'+ammoWhere())}
  if(k==='bus'&&!tt.done){brkKnob(0,0,true);if(BRK[P.bw].id==='lance'){const t=brkAuto(P,13,true);act('lance',t?Math.atan2(t.x-P.x,t.z-P.z):P.face,t)}}},{passive:false});
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mouse.on=true;mouse.t=now;mouse.cx=e.clientX;mouse.cy=e.clientY;return}
  const tt=touches[e.pointerId];if(!tt||tt.done)return;const R=75*S();let dx=(e.clientX-tt.x0)/R,dy=(e.clientY-tt.y0)/R;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}tt.dx=dx;tt.dy=dy;if(m>.18)tt.drag=true;
@@ -3292,7 +3300,7 @@ addEventListener('keydown',e=>{if(!running)return;const k=e.key.toLowerCase();if
  if(k==='e'&&!e.repeat){P.rig?act('eject'):act('rig')}
  if(k==='f'&&!e.repeat&&P.rig){const g=mouse.on&&screenToGround(mouse.cx,mouse.cy);g?act('salvo',g.x,g.z):act('rigAuto')}
  if(k==='r')act('reload');
- if((k==='g'||k==='x')&&!e.repeat){if(!P.buster)toast('Grab Breaker Ammo at the centre');else{const g=mouse.on&&screenToGround(mouse.cx,mouse.cy);act('breaker',g?Math.atan2(g.x-P.x,g.z-P.z):null,g?Math.hypot(g.x-P.x,g.z-P.z):null)}}
+ if((k==='g'||k==='x')&&!e.repeat){if(!P.buster)toast('Grab Breaker Ammo'+ammoWhere());else{const g=mouse.on&&screenToGround(mouse.cx,mouse.cy);act('breaker',g?Math.atan2(g.x-P.x,g.z-P.z):null,g?Math.hypot(g.x-P.x,g.z-P.z):null)}}
  if(/^[1-9]$/.test(k)&&WEAPONS[+k-1]&&!P.rig){if(mode==='trn'){setLoadout(P,P.op,+k-1);LO.w=+k-1;saveLo();toast(WEAPONS[P.w].name)}else{pendLO={op:(pendLO||LO).op,w:+k-1};LO.w=+k-1;saveLo();toast(WEAPONS[+k-1].name+' on respawn')}}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 // single-shot weapons: dragging the stick back to the middle cancels the shot
@@ -3419,7 +3427,7 @@ function updHUD(dt){
  if(P.dead)$('#dead').textContent=mode==='br'?'Eliminated · #'+(P.place||'?'):MATCH()?'Respawning in '+Math.ceil(P.deadT):'Respawning…';
  hudT-=dt;if(hudT>0)return;hudT=.05;
  if(mode==='br'){const R=gasR(),n=brAlive().length;$('#amm').textContent=n+' Operators left · '+(now<BR.delay?'Gas in '+Math.ceil(BR.delay-now)+'s':R>BR.rMin+.1?'Gas closing'+(inGas(P)?' · GET INSIDE!':''):'Final circle')+' · '+(P.buster?BRK[P.bw].name+' loaded':AMMO.active?'Breaker Ammo is up':'Breaker Ammo in '+Math.ceil(AMMO.t)+'s')}
- else{const a=$('#amm');a.textContent=(mode==='skm'?bldStatus()+' · ':'')+(CTF.on?ctfStatus()+' · ':'')+(HPZ.on?('Hardpoint '+(HPZ.state==='contested'?'contested':HPZ.state==='blue'?'held by Blue':HPZ.state==='red'?'held by Red':'open')+' · moves in '+Math.ceil(HPZ.t)+'s · '):'')+(!AMMO.g?'':AMMO.active?(P.buster?BRK[P.bw].name+' loaded':'Breaker Ammo is up'+ammoWhere()):'Breaker Ammo in '+Math.ceil(AMMO.t)+'s');}
+ else{const a=$('#amm');a.textContent=(mode==='skm'?bldStatus()+' · ':'')+(CTF.on?ctfStatus()+' · ':'')+(HPZ.on?('Hardpoint '+(HPZ.state==='contested'?'contested':HPZ.state==='blue'?'held by Blue':HPZ.state==='red'?'held by Red':'open')+' · moves in '+Math.ceil(HPZ.t)+'s · '):'')+(!AMMO.g?'':AMMO.active?(P.buster?BRK[P.bw].name+' loaded':'Breaker Ammo is up'+ammoWhere()):'Breaker Ammo'+(HPZ.on||flankOn()?ammoWhere():'')+' in '+Math.ceil(AMMO.t)+'s');}
  for(const k in CRATES){const c=CRATES[k];const show=c.hp<c.max;c.lab.style.display=show?'':'none';if(show){place(c.lab,scr(c.x,1.3,c.z));c.lb.style.width=(c.hp/c.max*100)+'%'}if(c.fl>0){c.fl-=.05;c.g.scale.setScalar(1+c.fl*.6)}else c.g.scale.setScalar(1)}
  {const bb=$('#bBus'),ok=(P.buster||P.lance)&&!P.rig;bb.classList.toggle('off',!ok);bb.classList.toggle('ready',!!ok);bb.style.setProperty('--p',P.buster||P.lance?100:0);$('#bust').textContent=P.lance?'Charging':P.buster?BRK[P.bw].name+(P.buster>1?' ×'+P.buster:''):'No ammo'}
  if(MATCH()){$('#sb').textContent=score[0];$('#sr').textContent=score[1];const s=Math.max(0,Math.ceil(matchT));$('#tm').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}
