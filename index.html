@@ -666,7 +666,10 @@ function part(p,geo,mat,x,y,z,sx,sy,sz,t){
  const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);
  if(t!==0){t=t||.035;const o=new THREE.Mesh(geo,OUT);o.scale.set(1+2*t/sx,1+2*t/sy,1+2*t/sz);o.userData.out=1;m.add(o)}
  p.add(m);return m}
-function canvasTex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
+// the drawing is copied into plain memory and the canvas is let go: phones can wipe a canvas when memory is low or the game is in the background, which turned the floor black
+function canvasTex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');fn(g,w,h);const t=new THREE.Texture(g.getImageData(0,0,w,h));t.needsUpdate=true;t.anisotropy=4;c.width=c.height=0;return t}
+// free a finished map's shapes and pictures on the graphics chip. Shared ones load again by themselves when they're next drawn
+function freeWorld(w){w.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isInstancedMesh)o.dispose();[].concat(o.material||[]).forEach(m=>{if(m.map)m.map.dispose()})})}
 const groundTex=canvasTex(256,256,(g)=>{for(let i=0;i<4;i++)for(let j=0;j<4;j++){g.fillStyle=(i+j)%2?'#c9b392':'#bfa887';g.fillRect(i*64,j*64,64,64);g.fillStyle='rgba(0,0,0,.06)';g.fillRect(i*64,j*64+60,64,4);g.fillRect(i*64+60,j*64,4,64)}});
 groundTex.wrapS=groundTex.wrapT=THREE.RepeatWrapping;
 const blockTex=canvasTex(64,64,(g)=>{g.fillStyle='#fff';g.fillRect(0,0,64,64);g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=6;g.strokeRect(3,3,58,58);g.fillStyle='rgba(255,255,255,.5)';g.fillRect(8,8,48,5)});
@@ -3402,7 +3405,7 @@ function prewarm(){try{const tmp=new THREE.Group();RIG_TYPES.forEach((t,i)=>{con
  // and the shaders people are wearing, so nobody's look makes the first second stutter
  new Set(NET.cl?NET.st.units.map(d=>cleanLo({sh:d[9]}).sh):[eqSh(LO.op),...PEERS.map(p=>p.lo.sh)]).forEach(i=>{if(!i)return;[OPS[0],OPS.find(o=>!SCULPT[o.kit])].forEach(o=>{if(!o)return;const b=buildOperator(o,TEAMC[0],SHD[i]);b.g.position.set(G.ox-30,0,0);tmp.add(b.g)})});
  [SLICE,SLASH].forEach(g=>tmp.add(new THREE.Mesh(g,basic(0xffffff,{transparent:true}))));scene.add(tmp);BP.forEach(b=>b.m.visible=true);renderer.compile(scene,camera);BP.forEach(b=>b.m.visible=false);scene.remove(tmp)}catch(e){}}
-function teardown(){running=false;ended=false;CELLS.length=0;DEP.length=0;WALLS.length=0;MK.length=0;WELLS.length=0;FIRES.length=0;BRD.length=0;for(const k in CRATES){CRATES[k].lab.remove();delete CRATES[k]}LFX.length=0;ACTQ.length=0;tickAcc=0;hitStop=0;CTF.on=false;CTF.f=[];scene.remove(world);world=new THREE.Group();scene.add(world);
+function teardown(){running=false;ended=false;CELLS.length=0;DEP.length=0;WALLS.length=0;MK.length=0;WELLS.length=0;FIRES.length=0;BRD.length=0;for(const k in CRATES){CRATES[k].lab.remove();delete CRATES[k]}LFX.length=0;ACTQ.length=0;tickAcc=0;hitStop=0;CTF.on=false;CTF.f=[];scene.remove(world);freeWorld(world);world=new THREE.Group();scene.add(world);
  HPZ.on=false;U.forEach(u=>u.lab.remove());BOXES.forEach(A=>{if(A.lab)A.lab.remove();A.g=null;A.lab=null});BOXES.length=1;T.forEach(t=>t.lab.remove());U.length=0;T.length=0;ORBS.length=0;TH.length=0;oldRigs.length=0;dpsLog.length=0;
  BP.forEach(b=>{b.on=false;b.m.visible=false});PP.forEach(p=>{p.life=0;p.m.visible=false});$('#feed').innerHTML='';$('#dead').style.display='none';P=null;G=null;pendLO=null;netReset()}
 function startMode(m){teardown();RD.on=false;mode=m;G=m==='trn'?trnLevel():m==='br'?brLevel():tdmLevel(m==='skm'?skmM().top:m==='raid'?RAID_TOP:MAPS[mapI()].top,m==='skm'&&skmM().wide);G.theme=m==='br'?'scrap':m==='skm'?skmM().theme:m==='raid'?'foundry':m==='trn'?'trn':MAPS[mapI()].theme;buildLevel();now=0;score=[0,0];BR.ending=false;matchT=m==='bank'?BANK.time:m==='raid'?RAID.time:m==='ctf'?CTF_TIME:m==='skm'?SKM.time:m==='br'?1e9:180;prewarm();
