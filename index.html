@@ -512,7 +512,7 @@ const PERKS={
  longshot:['Succession','Land a focused shot and your next shot focuses 30% faster','succ'],
  magpie:['Third Strike','Land 2 focused shots in a row and your next focused shot does 65 damage','third'],
  boxer:['Follow Up','After a focused kill, your next shot is instantly focused','follow'],
- dynamo:['Arc Nanos','Land the 3rd round of a burst to release 3 arc nanos. They float up, then latch on to enemies within 3.5 tiles for 8 damage each over 2 s. Enemies with nanos on them take 20% more damage from Dynamo','nano'],
+ dynamo:['Arc Nanos','Land the 3rd round of a burst to release 3 arc nanos. They float up, then latch on to enemies within 2 tiles for 3 s, each dealing 1 damage a second. Enemies take 20% more damage from Dynamo while nanos are on them','nano'],
  stormcoil:['Static','After a kill, your next 5 shots jump to 1 more enemy and reach 1.5 tiles further','static'],
  cyclone:['Flywheel','Stays spun up for 2 s after you let go of the trigger','fly'],
  thunderhead:['Short Circuit','Hit the same enemy with both barrels and their Thrust pack shorts out and has to recharge. Works on Rigs too','short'],
@@ -590,7 +590,8 @@ const SHD=[null,
  {id:'hex',name:'Hexguard',t:'r',fx:4,sc:9,road:5,m:0x23404a,s:0x1d2529,h:0x23404a,a:0xffb45a,v:0xffc879,c2:0x4fa6a0,c3:0x356a72},
  {id:'molten',name:'Molten Core',t:'l',fx:5,sc:6,goal:'raid',m:0x2c2223,s:0x1d1819,h:0x2c2223,a:0xff7a1e,v:0xffd24a,c2:0xff5a10,c3:0xffd060},
  {id:'aurora',name:'Aurora',t:'l',fx:6,sc:1,goal:'medal',m:0x6d8f9c,s:0x32304a,h:0x86a6b0,a:0xe8e2ff,v:0xd9ffe9,c2:0x3fe0b0,c3:0xb06cff},
- {id:'volt',name:'Voltage',t:'l',fx:7,sc:9,goal:'mast',m:0x272b34,s:0x1c1f26,h:0x272b34,a:0x5fffc0,v:0xb8ffd9,c2:0x4dffb4,c3:0xd8fff0}];
+ {id:'volt',name:'Voltage',t:'l',fx:7,sc:9,goal:'mast',m:0x272b34,s:0x1c1f26,h:0x272b34,a:0x5fffc0,v:0xb8ffd9,c2:0x4dffb4,c3:0xd8fff0},
+ {id:'bane',name:'Titanbane',t:'l',fx:6,sc:1,drop:1,m:0x8a6a30,s:0x1f1820,h:0x9a7634,a:0xffd24a,v:0xffe9a0,c2:0xffb52a,c3:0xb0184e}];
 const SHT={c:['Common','#b9c3cc'],r:['Rare','#4aa8ff'],l:['Legendary','#ffc42e']},SHGOAL={raid:['Clear 5 Boss Raids',5],medal:['Earn 1,000 medals with one Operator',1000],mast:['Reach Mastery 5 with any weapon',5]};
 const shP=()=>{const s=PROG.sh=PROG.sh||{};s.own=s.own||{};s.eq=s.eq||{};return s},shOwn=id=>!!shP().own[id];
 // position in SHD of the shader an Operator is wearing (0: their own colours)
@@ -631,7 +632,7 @@ try{const m2=localStorage.getItem('rigfall_m2');if(m2)mastery=JSON.parse(m2)||{}
 const mLevel=id=>{const x=mastery[id]||0;let l=1;for(let i=1;i<MT.length;i++)if(x>=MT[i])l=i+1;return l};
 const wstat=(w,n)=>{const o=Object.assign({},w);for(let i=0;i<n;i++)WUP[w.id][i][2](o);o.ups=n;return o};
 let mDirty=false;setInterval(()=>{if(mDirty){mDirty=false;try{localStorage.setItem('rigfall_m2',JSON.stringify(mastery))}catch(e){}}},2000);
-let LO={op:0,w:0,bw:0,rig:0,map:0,mode:'tdm'};try{const s=JSON.parse(localStorage.getItem('rigfall_loadout')||'null');if(s)LO={op:clamp(s.op|0,0,OPS.length-1),w:clamp(s.w|0,0,WEAPONS.length-1),bw:clamp(s.bw|0,0,BRK.length-1),rig:clamp(s.rig|0,0,RIG_TYPES.length-1),map:clamp(s.map|0,0,2),sm:clamp(s.sm|0,0,1),mode:['tdm','hp','ctf','skm','br','trn','bank','raid'].includes(s.mode)?s.mode:'tdm'}}catch(e){}
+let LO={op:0,w:0,bw:0,rig:0,map:0,mode:'tdm'};try{const s=JSON.parse(localStorage.getItem('rigfall_loadout')||'null');if(s)LO={op:clamp(s.op|0,0,OPS.length-1),w:clamp(s.w|0,0,WEAPONS.length-1),bw:clamp(s.bw|0,0,BRK.length-1),rig:clamp(s.rig|0,0,RIG_TYPES.length-1),map:clamp(s.map|0,0,2),sm:clamp(s.sm|0,0,1),rd:clamp(s.rd|0,0,1),mode:['tdm','hp','ctf','skm','br','trn','bank','raid'].includes(s.mode)?s.mode:'tdm'}}catch(e){}
 if(OPS[LO.op].bench)LO.op=0;if(WEAPONS[LO.w].bench)LO.w=0;
 
 /* ================= three setup ================= */
@@ -2002,7 +2003,7 @@ function hurtUnit(v,a,att,src,col){if(NET.cl)return;v.lastDmgSeen=now;if(v.dead|
  v.hp-=a;if(v.hp<=0){killUnit(v,att);if(mode==='br')checkEnd()}}
 function killUnit(v,att){if(v.bld){bldDown(v,att);return}if(v.holo){holoDown(v);return}bloodSport(v);if(v.gr){v.hp=0;v.dead=true;v.gone=true;v.burn=null;v.M.g.visible=false;v.lab.style.display='none';puff(v.x,.5,v.z,TEAMC[v.team],8,3,.18,.5,-6);
   if(att&&att.team!==v.team){att.gk=(att.gk||0)+1;if(mode==='skm'&&!att.gr){score[att.team]+=SKM.pts.gr;num(att,v.x,1.6,v.z,'+'+SKM.pts.gr,'#ffd24a');checkEnd()}}return}
- endGrap(v);if(v.maul)endMaul(v);if(v.lance){world.remove(v.lance.m);v.lance=null}if(v.flag)dropFlag(v,att);if(BANK.on)bankDrop(v);v.cloak=0;v.stunT=0;v.opStun=false;v.hp=0;v.ov=0;if(mode==='br'){if(v.buster>0)dropBreaker(v.x,v.z,v.bw||0,v.buster);dropCells(v.x,v.z)}v.buster=0;v.burn=null;v.dead=true;v.deadT=mode==='br'?1e9:mode==='raid'?RAID.resp:MATCH()?3:2.5;if(mode==='br')v.place=U.filter(e=>!e.gr&&!e.bld&&!e.dead).length+1;v.deaths++;v.M.g.visible=false;v.lab.style.display='none';
+ endGrap(v);if(v.maul)endMaul(v);if(v.lance){world.remove(v.lance.m);v.lance=null}if(v.flag)dropFlag(v,att);if(BANK.on)bankDrop(v);v.cloak=0;v.stunT=0;v.opStun=false;v.hp=0;v.ov=0;if(mode==='br'){if(v.buster>0)dropBreaker(v.x,v.z,v.bw||0,v.buster);dropCells(v.x,v.z)}v.buster=0;v.burn=null;v.dead=true;v.deadT=mode==='br'?1e9:mode==='raid'?RD.k.resp:MATCH()?3:2.5;if(mode==='br')v.place=U.filter(e=>!e.gr&&!e.bld&&!e.dead).length+1;v.deaths++;v.M.g.visible=false;v.lab.style.display='none';
  puff(v.x,.6,v.z,OPS[v.op].c1,16,4,.22,.7,-6);puff(v.x,.6,v.z,0xffffff,8,3,.15,.4);sfx('boom',volAt(v.x,v.z));
  if(att&&att!==v){att.kills++;opKill(att,v);if(MATCH()){feed(att,v,att.team!==0,v.team!==0);if(mode==='tdm'){score[att.team]++;checkEnd()}else if(mode==='skm'&&att.team!==v.team){score[att.team]+=SKM.pts.op;checkEnd()}
  if((att.isP||att.net)&&att.team!==v.team){if(!NET.on)hitStop=.06;snd(att,'kill');mark(att,v,true)}}}
@@ -2163,7 +2164,7 @@ function perkHit(b,v,kill,jump){const o=b.owner,p=b.perk,unit=v.alive===undefine
  else if(p==='static'){o.stat=5;say('STATIC')}}
 function perkMiss(b){if(b.perk==='storm'&&b.owner)b.owner.stm=0;if((b.perk==='lock'||b.perk==='rhythm')&&b.owner)b.owner.stk=0;else if(b.perk==='third'&&b.crit&&!b.third&&b.owner&&b.owner.tri<2)b.owner.tri=0}
 /* ---- Dynamo's Arc Nanos: st up (floating, looking for someone), go (flying at them), on (latched). v.nanT: until when Dynamo hits them harder, v.nanTm: for which team ---- */
-const NAN={n:3,rise:.45,see:3.5,spd:9,life:2.5,dmg:2,tick:.5,ticks:4,x:1.2,max:6};
+const NAN={n:3,rise:.45,see:2,spd:9,life:2.5,dmg:1,tick:1,ticks:3,x:1.2,max:6};
 const NANB=toon(0x26324a),NANC=basic(0x35e0ff),NANG=basic(0x18b4f0,{transparent:true,opacity:.38,depthWrite:false});
 function nanoSwarm(u,v){for(let i=0;i<NAN.n;i++){const m=new THREE.Group(),a=i*6.283/NAN.n+rand(-.4,.4);part(m,OCT,NANB,0,0,0,.2,.17,.2,.02);part(m,BOX,NANC,0,.03,0,.34,.035,.07,0);part(m,BOX,NANC,0,.03,0,.07,.035,.34,0);part(m,SPH,NANC,0,.08,0,.09,.09,.09,0);part(m,SPH,NANG,0,0,0,.4,.3,.4,0);m.position.set(v.x,.9,v.z);world.add(m);
   TH.push({k:'nano',m,u,team:u.team,x:v.x,z:v.z,y:.9,a,st:'up',t:0,sT:0,tgt:null,n:NAN.ticks,ph:rand(0,6.28)})}
@@ -2175,9 +2176,9 @@ function updNano(g,dt){g.t+=dt;g.ph+=dt*7;const fizz=()=>{if(g.m.visible)puff(g.
  if(g.st==='up'){const k=Math.min(1,g.t/NAN.rise),r=.77*dt/NAN.rise;if(k<1){g.x+=Math.sin(g.a)*r;g.z+=Math.cos(g.a)*r}g.y=.9+.75*(1-(1-k)*(1-k))+Math.sin(g.ph)*.06;
   if(k>=1&&(g.sT-=dt)<=0){g.sT=.1;v=nanoFoe(g);if(v){g.tgt=v;g.st='go'}}if(g.st==='up'&&g.t>=NAN.life)return fizz()}
  else if(g.st==='go'){const dx=v.x-g.x,dz=v.z-g.z,d=Math.hypot(dx,dz)||.01,s=Math.min(d,NAN.spd*dt);g.x+=dx/d*s;g.z+=dz/d*s;g.y=lerp(g.y,v.rig?1.5:.85,Math.min(1,dt*7));
-  if(wallAt(g.team,g.x,g.z)||g.t>=NAN.life+1)return fizz();if(d<bodyR(v)+.15){g.st='on';g.sT=0;sfx('hit',volAt(g.x,g.z)*.4)}}
- else{const r=bodyR(v)+.06;g.x=v.x+Math.sin(g.ph*.55)*r;g.z=v.z+Math.cos(g.ph*.55)*r;g.y=(v.rig?1.5:.85)+Math.sin(g.ph)*.12;v.nanT=now+.1;v.nanTm=g.team;
-  if((g.sT-=dt)<=0){if(g.n--<=0)return fizz();g.sT+=NAN.tick;const c='#7ff6ff';if(v.alive!==undefined)hurtTarget(v,NAN.dmg,g.u,'dynamo',c);else hurtUnit(v,NAN.dmg,g.u,'dynamo',c)}}
+  if(wallAt(g.team,g.x,g.z)||g.t>=NAN.life+1)return fizz();if(d<bodyR(v)+.15){g.st='on';g.sT=NAN.tick;sfx('hit',volAt(g.x,g.z)*.4)}}
+ else{const r=bodyR(v)+.06;g.x=v.x+Math.sin(g.ph*.55)*r;g.z=v.z+Math.cos(g.ph*.55)*r;g.y=(v.rig?1.5:.85)+Math.sin(g.ph)*.12;v.nanT=now+.02;v.nanTm=g.team;
+  if((g.sT-=dt)<=0){g.sT+=NAN.tick;const c='#7ff6ff';if(v.alive!==undefined)hurtTarget(v,NAN.dmg,g.u,'dynamo',c);else hurtUnit(v,NAN.dmg,g.u,'dynamo',c);if(--g.n<=0)return fizz()}}
  g.m.position.set(g.x,g.y,g.z);g.m.rotation.y=g.ph;g.m.visible=!(v&&v.visible===false);return false}
 function arcChain(b,hit){const A=b.arc,sn=new Set([hit]);let x=hit.x,z=hit.z;
  for(let i=0;i<A.n;i++){let best=null,bd=A.r+.01;
@@ -3037,19 +3038,33 @@ function bankGoal(u,t,inR){if(!BANK.on||u.gr||u.holo||u.rig)return null;const my
  Bosses are loosely based on the Titanfall 2 campaign bosses: Richter (missiles), Kane (fire),
  Ash (blade dashes), Viper (rail shots). */
 const RAID={time:300,resp:20,wave:25,cap:14,gap:1.8};
+// difficulties: boss health, boss damage, gap between attacks, how long warnings last, boss speed, drone health, grunt numbers and damage, chance to chain straight into another attack, respawn seconds, coin multiplier
+const RDIFF=[{name:'Normal',hp:1.25,dmg:1.1,gap:.8,warn:.95,spd:1.05,dr:1.15,wave:1,gr:.45,combo:0,resp:20,pay:1},
+ {name:'Legendary',hp:1.6,dmg:1.25,gap:.62,warn:.82,spd:1.2,dr:1.4,wave:1.2,gr:.5,combo:.35,resp:25,pay:3}];
+const LEGSH=.25; // chance of the exclusive shader on a Legendary clear
+// today's raid record. paid: coins the raid has given today, crate: its crate was given; leg: the day Legendary was last started, legR: how that went (on = left early)
+function raidP(){const R=PROG.raid=PROG.raid||{},d=dayKey();if(!R.paid||R.paid.d!==d)R.paid={d,n:R.claimed===d?700:0,crate:R.claimed===d};return R}
+const legOut=()=>raidP().leg===dayKey();let legArm=0;
+// Legendary is one attempt a day, so starting it takes two taps
+function goRaid(){if((LO.rd|0)===1){if(legOut()){LO.rd=0;saveLo();updMenuLo();toast('Legendary is used up for today. Switched to Normal');return}
+  if(Date.now()-legArm>4000){legArm=Date.now();toast('One Legendary attempt a day. Tap again to start');return}legArm=0}startMode('raid')}
+// one random upgrade you don't own yet: a weapon's next one, an Operator's or a Rig's (each kind equally likely). Returns [title, text]
+function giftUp(){PROG.rig=PROG.rig||{};const W=WEAPONS.filter(w=>!w.bench&&upLv(w.id)<UPN),O=[],R=[];OPS.forEach(o=>!o.bench&&['g','p'].forEach(k=>{if(!(PROG.op[o.id]||{})[k])O.push([PROG.op,o,k,OPUP])}));RIG_TYPES.forEach(o=>['c','k'].forEach(k=>{if(!(PROG.rig[o.id]||{})[k])R.push([PROG.rig,o,k,RGUP])}));
+ const L=[W,O,R].filter(x=>x.length);if(!L.length){PROG.coins+=3000;return ['+3,000 coins','you own every upgrade']}const l=pick(L);if(l===W){const w=pick(W),n=upLv(w.id);PROG.ups[w.id]=n+1;return [WUP[w.id][n][0],w.name]}
+ const [own,o,k,D]=pick(l);own[o.id]=Object.assign({},own[o.id],{[k]:true});return [D[o.id][k][0],o.name]}
 const RAID_TOP=[
 "bb........................b",
 "b..........R.R.R..........b",
 "...........................",
-"....##................##...",
-".....#................##...",
+"......................##...",
+"......................##...",
 "...........................",
-".......cc.........c........",
-"..................cc.......",
+".......cc..................",
+"...........................",
 "..b.....................b..",
-".bb......#......##.....bb..",
+".bb.....................bb.",
 ".........##................",
-"......c..............c.....",
+"...........................",
 "...........................",
 "......w.............w......"];
 const RAID_MAP={name:'Foundry',top:RAID_TOP};
@@ -3060,7 +3075,7 @@ const BOSSES=[
   ph:[{moves:['sweep','slam','barrage']},
    {at:.66,drones:3,say:'Shield up! Destroy the 3 drones',moves:['sweep','barrage','slam']},
    {at:.33,enrage:1,say:'Juggernaut is enraged!',moves:['charge','barrage','sweep','slam']}]},
- {id:'pyre',name:'Pyre',title:'Furnace Rig',frame:'warhound',col:[0x4a3226,0xff7a2a],hp:13000,gap:2.1,speed:1.7,turn:2.6,pref:3,scale:1.45,r:1.1,
+ {id:'pyre',name:'Pyre',title:'Furnace Rig',frame:'warhound',col:[0x4a3226,0xff7a2a],hp:11500,dm:.88,gap:2.1,speed:1.7,turn:2.6,pref:3,scale:1.45,r:1.1,
   about:'Fights up close with fire: flame walls, firebombs, and a burning aura in its second phase.',
   ph:[{moves:['flamewall','firebomb','slam']},
    {at:.66,aura:2.6,say:'Pyre is overheating! Keep your distance',moves:['flamewall','firebomb','charge']},
@@ -3085,14 +3100,18 @@ const TRAITS=[
  {id:'surge',name:'Rig Surge',desc:'Rig meters charge twice as fast',pay:.9},
  {id:'shielded',name:'Shielded Grunts',desc:'grunts have 120 health',pay:1.1}];
 const RAID_DR=[[-9,-3],[9,-3],[0,-11]];
-const RD={on:false,b:null,boss:BOSSES[0],trait:TRAITS[0],ph:0,tel:[],fx:[],drones:[],st:null};
+const RD={on:false,b:null,boss:BOSSES[0],trait:TRAITS[0],ph:0,tel:[],fx:[],drones:[],st:null,k:RDIFF[0],diff:0};
 // today's mission: the boss changes every day, the trait is mixed from the day number
 function raidToday(){const t=new Date(),dn=Math.floor((t.getTime()-t.getTimezoneOffset()*6e4)/864e5);let h=(dn*2654435761)>>>0;h=(h^(h>>>13))>>>0;return {boss:BOSSES[dn%BOSSES.length],trait:TRAITS[h%TRAITS.length]}}
-function raidBlurb(){const d=raidToday(),done=PROG.raid&&PROG.raid.claimed===dayKey();return (done?'Daily bonus claimed. ':'')+'Today: '+d.boss.name+', '+d.boss.title+'. '+d.boss.about+' Twist: '+d.trait.name+', '+d.trait.desc+'. You and 2 bots, 5 minutes. Respawn in 20 s, but if all 3 of you are down at once the raid fails. '+(done?'Clears still pay coins.':'Big payout and a crate for the first clear each day.')}
+function raidBlurb(){const d=raidToday();return 'Today: '+d.boss.name+', '+d.boss.title+'. '+d.boss.about+' Twist: '+d.trait.name+', '+d.trait.desc+'. You and 2 bots, 5 minutes. Pick Normal or Legendary at the top.'}
+function raidDiffs(){const R=raidP(),lg=legOut(),n=lg&&(LO.rd|0)?0:LO.rd|0,sh=SHD.find(s=>s&&s.drop),p='<p style="font-family:system-ui;text-align:center;max-width:620px;margin:0 auto 14px">';
+ return '<div class="maps"><span class="o">Difficulty</span>'+RDIFF.map((q,i)=>'<button class="mp'+(i===n?' sel':'')+'" data-act="rdiff" data-i="'+i+'"'+(i&&lg?' disabled style="opacity:.5"':'')+'>'+q.name+(i&&lg?(R.legR==='win'?' \u00b7 cleared today':' \u00b7 used today'):'')+'</button>').join('')+'</div>'+p+
+  (n?'<b>One attempt a day, win or lose. Leaving counts.</b> The boss has more health, hits harder, attacks faster and chains attacks together. Respawn in 25 s. Clear it for 3x coins, a free weapon, Rig or Operator upgrade, and a 1 in 4 chance at the exclusive '+sh.name+' shader'+(shOwn(sh.id)?' (owned)':'')+'.'
+   :'Try as often as you like. Respawn in 20 s, but if all 3 of you are down at once the raid fails. '+(R.paid.n?'Today\'s raid coins are already claimed.':'The first clear each day pays coins and a Victory Crate.'))+(n&&R.paid.n?' You already have today\'s Normal coins, so you get the difference.':'')+'</p>'}
 const angTo=(B,t)=>Math.atan2(t.x-B.x,t.z-B.z);
 function clipLen(x,z,a,len,r){const sx=Math.sin(a),sz=Math.cos(a);for(let s=.25;s<=len;s+=.25){const px=x+sx*s,pz=z+sz*s;if(r?blocked(px,pz,r):solidAt(px,pz))return Math.max(.5,s-.25)}return len}
 // ground warnings: 'c' = circle of radius a; 'l' = line from (x,z) along angle a, len long, w wide. f runs when it fills up.
-function tel(kind,x,z,a,len,w,dur,f){const g=new THREE.Group();g.position.set(x,.05,z);const geo=kind==='c'?DISC:BOX;
+function tel(kind,x,z,a,len,w,dur,f){dur*=RD.k.warn;const g=new THREE.Group();g.position.set(x,.05,z);const geo=kind==='c'?DISC:BOX;
  const base=new THREE.Mesh(geo,basic(0xff3a2a,{transparent:true,opacity:.2,depthWrite:false})),fill=new THREE.Mesh(geo,basic(0xff5a3a,{transparent:true,opacity:.42,depthWrite:false}));
  if(kind==='c'){base.scale.setScalar(a);fill.scale.setScalar(.01);fill.position.y=.01;const rg=new THREE.Mesh(RING,basic(0xff3a2a,{transparent:true,opacity:.9,depthWrite:false}));rg.scale.setScalar(a);rg.position.y=.02;g.add(rg)}
  else{g.rotation.y=a;base.scale.set(w,.02,len);base.position.z=len/2;fill.scale.set(w,.02,.01);fill.position.y=.01}
@@ -3120,7 +3139,7 @@ const MOVES={
  flamewall(B,t){const a=angTo(B,t),len=clipLen(B.x,B.z,a,9,0);tel('l',B.x,B.z,a,len,1.6,.8,T=>{for(let k=1.2;k<T.len;k+=.8)layFire(B,T.x+Math.sin(T.a)*k,T.z+Math.cos(T.a)*k,.85,5);raidHit(T,30)});return 1.2},
  firebomb(B,t){const tg=squad(B).slice(0,3);if(!tg.length)tg.push(t);tg.forEach((v,i)=>{const p=openAt(v.x+(v.vx||0)*.5+rand(-.8,.8),v.z+(v.vz||0)*.5+rand(-.8,.8));tel('c',p[0],p[1],1.7,0,0,1.1+i*.15,T=>{layFire(B,T.x,T.z,1.6,6);raidHit(T,32);boomAt(T.x,T.z,0xff8a2a)})});return 1},
  arc(B,t){const a=angTo(B,t);[-.38,0,.38].forEach(o=>{const aa=a+o,len=clipLen(B.x,B.z,aa,10,0);tel('l',B.x,B.z,aa,len,1,.7,T=>{raidHit(T,42);beam(T,0x8fe8ff,.25);for(let k=1;k<T.len;k+=1)puff(T.x+Math.sin(T.a)*k,.5,T.z+Math.cos(T.a)*k,0x8fe8ff,2,2,.14,.3)})});sfx('throw',volAt(B.x,B.z));return 1.1},
- rail(B,t){const T=tel('l',B.x,B.z,angTo(B,t),16,.7,1.4,T=>{T.len=clipLen(T.x,T.z,T.a,16,0);raidHit(T,115);beam(T,0xffe070,.35);shake=Math.max(shake,.25);sfx('boom',1)});T.trk=t;T.lock=.95;return 1.7},
+ rail(B,t){const T=tel('l',B.x,B.z,angTo(B,t),16,.7,1.4,T=>{T.len=clipLen(T.x,T.z,T.a,16,0);raidHit(T,115);beam(T,0xffe070,.35);shake=Math.max(shake,.25);sfx('boom',1)});T.trk=t;T.lock=T.dur-.45;return 1.7},
  blink(B,t){const dx=t.x-B.x,dz=t.z-B.z,d=Math.hypot(dx,dz)||1,p=openAt(clamp(t.x+dx/d*2.2,-8.5,8.5),clamp(t.z+dz/d*2.2,-9.5,9.5));if(blocked(p[0],p[1],B.bld.r*.75))return MOVES.charge(B,t);
   tel('c',p[0],p[1],2.3,0,0,.8,T=>{puff(B.x,1.5,B.z,0x8fe8ff,14,3,.25,.5);B.x=T.x;B.z=T.z;B.face=angTo(B,t);raidHit(T,45,{knock:1.6});ring(T.x,T.z,0x8fe8ff,T.r,.4);puff(T.x,1,T.z,0x8fe8ff,14,4,.2,.4);sfx('boom',volAt(T.x,T.z))});return 1.2}};
 function makeBoss(D){const T=Object.assign({},RIG_TYPES.find(r=>r.id===D.frame)||RIG_TYPES[0],{col:D.col}),m=buildRig(TEAMC[1],T),g=new THREE.Group();m.g.scale.setScalar(D.scale);g.add(m.g);
@@ -3128,7 +3147,7 @@ function makeBoss(D){const T=Object.assign({},RIG_TYPES.find(r=>r.id===D.frame)|
  const sh=new THREE.Mesh(SPH,basic(0x7fe0ff,{transparent:true,opacity:.16,depthWrite:false}));sh.scale.setScalar(D.r*2.3);sh.position.y=1.8;sh.visible=false;g.add(sh);
  const au=new THREE.Mesh(RING,basic(0xff7a2a,{transparent:true,opacity:.8,depthWrite:false}));au.position.y=.06;au.visible=false;g.add(au);
  g.position.set(0,0,-8);world.add(g);
- const hp=Math.round(D.hp*(RD.trait.id==='armored'?1.3:1)),lab=mkLabel('en bd bossl','<div class="h o"></div><div class="bar"><i></i></div>');
+ const hp=Math.round(D.hp*RD.k.hp*(RD.trait.id==='armored'?1.3:1)),lab=mkLabel('en bd bossl','<div class="h o"></div><div class="bar"><i></i></div>');
  const u={team:1,x:0,z:-8,face:0,aimA:0,hp,max:hp,bld:{kind:'boss',core:false,r:D.r,lh:4,raid:true},boss:true,bossW:RAIDW,name:D.name,dead:false,rig:null,calling:0,hidden:false,reveal:0,shield:0,
   vx:0,vz:0,lastShot:-9,lastDmg:-99,lastAim:-9,kills:0,deaths:0,dmg:0,meter:0,salvo:[],mag:9999,fireCd:0,bloom:0,moveF:0,rel:0,visible:true,flashT:0,M:{g,body:m.g,mats:m.mats,vm,sh,au,fc:-1},lab,ai:null,tT:0,tgt:null};
  u.lH=lab.querySelector('.h');u.lB=lab.querySelector('.bar i');U.push(u);ring(0,-8,0xff4a3a,2.5,.6);return u}
@@ -3136,20 +3155,20 @@ function mkDrone(x,z){const g=new THREE.Group(),mats=[];const M=c=>{const m=toon
  part(h,BOX,M(0x2e3038),0,0,0,.62,.3,.62);part(h,BOX,M(0xd23a30),0,.2,0,.42,.1,.42);const mt=M(0x8a919c);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(q=>part(h,CYL,mt,q[0]*.42,.12,q[1]*.42,.34,.04,.34));part(h,BOX,basic(0x7fe0ff),0,-.02,.32,.3,.1,.03,0);
  g.position.set(x,0,z);world.add(g);const teth=new THREE.Mesh(BOX,basic(0x7fe0ff,{transparent:true,opacity:.45,depthWrite:false}));world.add(teth);
  const lab=mkLabel('en bd','<div class="n o">Drone</div><div class="h o"></div><div class="bar"><i></i></div>');
- const u={id:U.length,team:1,x,z,face:0,aimA:0,hp:350,max:350,bld:{kind:'drone',core:false,r:.6,lh:2.5,raid:true},name:'Shield Drone',dead:false,rig:null,calling:0,hidden:false,reveal:0,shield:0,
+ const dh=Math.round(350*RD.k.dr),u={id:U.length,team:1,x,z,face:0,aimA:0,hp:dh,max:dh,bld:{kind:'drone',core:false,r:.6,lh:2.5,raid:true},name:'Shield Drone',dead:false,rig:null,calling:0,hidden:false,reveal:0,shield:0,
   vx:0,vz:0,lastShot:-9,lastDmg:-99,lastAim:-9,kills:0,deaths:0,dmg:0,salvo:[],mag:9999,fireCd:0,bloom:0,moveF:0,rel:0,visible:true,flashT:0,M:{g,mats,head:h,teth},lab,ai:null,tT:0,tgt:null};
  u.lN=lab.querySelector('.n');u.lH=lab.querySelector('.h');u.lB=lab.querySelector('.bar i');U.push(u);RD.drones.push(u);ring(x,z,0x7fe0ff,1.2,.5);puff(x,1.5,z,0x7fe0ff,10,3,.2,.4);return u}
 // reinforcements drop in at random open spots around the arena, never right on top of the squad
 function raidSpot(){const sq=U.filter(u=>u.team===0&&!u.dead&&!u.bld);for(let k=0;k<60;k++){const x=rand(-12,12),z=rand(-12,12),c=cellAt(x,z);if((c!==0&&c!==4)||blocked(x,z,.45))continue;if(sq.some(u=>Math.hypot(u.x-x,u.z-z)<(k<40?7:4.5)))continue;if(Math.hypot(RD.b.x-x,RD.b.z-z)<2.5)continue;return [x,z]}const s=G.spawns[1][Math.random()*G.spawns[1].length|0];return openAt(s[0],s[1]+1)}
-function raidWave(){const B=RD.b,ph=RD.boss.ph[RD.ph];let n=Math.round((RD.trait.id==='swarm'?9:6)*(ph.waveX||1));const hp=RD.trait.id==='shielded'?120:60;
- const sq=U.filter(u=>u.team===0&&!u.dead&&!u.bld);let alive=U.filter(g=>g.gr&&!g.dead).length;for(let i=0;i<n&&alive<Math.min(18,RAID.cap*(ph.waveX||1));i++,alive++){const p=raidSpot();let gx=0,gz=6,bd=1e9;for(const u of sq){const q=Math.hypot(u.x-p[0],u.z-p[1]);if(q<bd){bd=q;gx=u.x;gz=u.z}}
+function raidWave(){const B=RD.b,ph=RD.boss.ph[RD.ph];let n=Math.round((RD.trait.id==='swarm'?9:6)*(ph.waveX||1)*RD.k.wave);const hp=RD.trait.id==='shielded'?120:60;
+ const sq=U.filter(u=>u.team===0&&!u.dead&&!u.bld);let alive=U.filter(g=>g.gr&&!g.dead).length;for(let i=0;i<n&&alive<Math.min(18,RAID.cap*(ph.waveX||1)*RD.k.wave);i++,alive++){const p=raidSpot();let gx=0,gz=6,bd=1e9;for(const u of sq){const q=Math.hypot(u.x-p[0],u.z-p[1]);if(q<bd){bd=q;gx=u.x;gz=u.z}}
   const g=makeUnit({team:1,op:0,w:0,gr:true,name:'Grunt',hp,max:hp,ai:null,gai:{t:rand(.4,.9),wps:[p,[gx,gz]],i:1,tgt:null}});g.id=U.indexOf(g);g.x=p[0];g.z=p[1];g.face=Math.atan2(gx-p[0],gz-p[1]);g.aimA=g.face;ring(g.x,g.z,TEAMC[1],.9,.5);puff(g.x,1.2,g.z,0xff8a7a,6,2,.18,.4)}
  toast(RD.w1?'Reinforcements dropping in!':'Grunt reinforcements incoming!');RD.w1=true}
-function raidRoster(){const td=raidToday();RD.boss=(RD.force&&BOSSES.find(b=>b.id===RD.force))||td.boss;RD.trait=(RD.forceT&&TRAITS.find(x=>x.id===RD.forceT))||td.trait;
+function raidRoster(){const td=raidToday();RD.diff=(LO.rd|0)===1?1:0;RD.k=RDIFF[RD.diff];if(RD.diff){const R=raidP();R.leg=dayKey();R.legR='on';saveProg()}RD.boss=(RD.force&&BOSSES.find(b=>b.id===RD.force))||td.boss;RD.trait=(RD.forceT&&TRAITS.find(x=>x.id===RD.forceT))||td.trait;
  Object.assign(RD,{on:true,ph:0,tel:[],fx:[],drones:[],st:null,busy:2,cd:3,tT:0,tgt:null,waveT:14,over:false,win:false,last:null,hudT:0,w1:false,waveT:18,left:0,dieT:0,auT:0});
  const names=BOTNAMES.slice().sort(()=>Math.random()-.5);for(let i=0;i<2;i++)makeUnit({team:0,op:rOp(),w:rWp(),rigT:rand(0,RIG_TYPES.length)|0,name:names[i],ai:{t:0}});
  let k=0;U.forEach(u=>{if(u.team!==0)return;const s=G.spawns[0][k++%G.spawns[0].length];u.x=s[0];u.z=s[1];u.face=Math.PI;u.aimA=u.face;u.shield=1.5});
- RD.b=makeBoss(RD.boss);$('#bossH').style.display='';$('#bhN').textContent=RD.boss.name;$('#bhT').textContent=RD.boss.title;$('#bhX').textContent=RD.trait.id==='none'?'Daily mission':RD.trait.name+': '+RD.trait.desc;raidHUD()}
+ RD.b=makeBoss(RD.boss);$('#bossH').style.display='';$('#bhN').textContent=RD.boss.name;$('#bhT').textContent=RD.boss.title;$('#bhX').textContent=RD.k.name+' · '+(RD.trait.id==='none'?'Daily mission':RD.trait.name+': '+RD.trait.desc);raidHUD()}
 function raidPhase(i){const B=RD.b,p=RD.boss.ph[i];RD.ph=i;RD.st=null;RD.busy=1.4;RD.cd=2;if(p.enrage)B.enr=true;if(p.drones)RAID_DR.slice(0,p.drones).forEach(q=>mkDrone(q[0],q[1]));if(p.waveX)RD.waveT=Math.min(RD.waveT,2);
  toast(p.say||'Phase '+(i+1));flash(B.x,2,B.z,0xff4a3a,3,.4);ring(B.x,B.z,0xff4a3a,3.5,.6);shake=Math.max(shake,.4);sfx('rig',1);raidHUD()}
 // cornered: pressed against the arena edge with someone close, or unable to move for a moment
@@ -3164,7 +3183,7 @@ function bossUpdate(B,dt){if(B.dead)return;RD.tried=false;B.flashT-=dt;const D=R
  if(ph.aura){RD.auT-=dt;if(RD.auT<=0){RD.auT=.5;for(const v of U)if(v.team!==B.team&&!v.dead&&!v.bld&&!(v.calling>0)&&Math.hypot(v.x-B.x,v.z-B.z)<ph.aura+(v.rig?.9:.4))hurtUnit(v,9,B,'burn','#ff9a3a')}
   if(Math.random()<dt*10){const q=rand(0,6.283),d=rand(B.bld.r,ph.aura);puff(B.x+Math.sin(q)*d,.2,B.z+Math.cos(q)*d,0xff8a2a,1,1,.15,.4,-2)}}
  RD.tT-=dt;if(RD.tT<=0){RD.tT=.5;let best=null,bd=1e9;for(const e of U){if(e.team===B.team||e.dead||e.calling>0||e.bld)continue;const d=Math.hypot(e.x-B.x,e.z-B.z)-(e.aggOn===B&&now-(e.aggT||-9)<2?3:0);if(d<bd){bd=d;best=e}}RD.tgt=best}
- const t=RD.tgt&&!RD.tgt.dead&&!(RD.tgt.calling>0)?RD.tgt:null,sp=D.speed*(B.enr?1.3:1),st=RD.st;
+ const t=RD.tgt&&!RD.tgt.dead&&!(RD.tgt.calling>0)?RD.tgt:null,sp=D.speed*RD.k.spd*(B.enr?1.3:1),st=RD.st;
  if(st){st.t+=dt;
   if(st.k==='sweep'){const k=(st.t-st.spin)/st.dur;B.aimA=st.a0+(st.a1-st.a0)*clamp(k,0,1);B.face=angLerp(B.face,B.aimA,Math.min(1,dt*8));
    if(k>=0){B.fireCd-=dt;if(B.fireCd<=0){B.mag=9999;shoot(B)}}else if(Math.random()<dt*20)puff(B.x+Math.sin(B.face)*B.bld.r,1.7,B.z+Math.cos(B.face)*B.bld.r,0xffb347,1,1.5,.12,.2);if(k>=1)RD.st=null}
@@ -3178,7 +3197,7 @@ function bossUpdate(B,dt){if(B.dead)return;RD.tried=false;B.flashT-=dt;const D=R
    const cn=bossCornered(B,d);RD.cnT=cn?(RD.cnT||0)+dt:0;
    if(RD.busy<=0&&RD.cnT>1.2){RD.cnT=0;RD.last='charge';const busy=MOVES.charge(B,{x:clamp(-B.x*.3,-3,3),z:B.z<0?-2:2});RD.busy=busy;RD.cd=Math.max(RD.cd,busy+.6)}
    else if(RD.busy<=0){if(d>D.pref)bossMove(B,t.x,t.z,sp,dt);else if(d<D.pref-2.5){const ax=B.x-dx/d*3,az=B.z-dz/d*3;if(Math.abs(ax)<8.5&&Math.abs(az)<9.5)bossMove(B,ax,az,sp*.6,dt);else{const sx=-dz/d,sz=dx/d,k=(sx*-B.x+sz*-B.z)>=0?1:-1;bossMove(B,B.x+sx*k*3,B.z+sz*k*3,sp*.7,dt)}}
-   if(RD.cd<=0&&d<15){const ms=ph.moves;let m=ms[Math.random()*ms.length|0];if(ms.length>1&&m===RD.last)m=ms[(ms.indexOf(m)+1)%ms.length];RD.last=m;const busy=MOVES[m](B,t)||1;RD.busy=busy;RD.cd=busy+(D.gap||RAID.gap)*(B.enr?.65:1)*(RD.trait.id==='overclock'?.7:1)}}}
+   if(RD.cd<=0&&d<15){const ms=ph.moves;let m=ms[Math.random()*ms.length|0];if(ms.length>1&&m===RD.last)m=ms[(ms.indexOf(m)+1)%ms.length];RD.last=m;const busy=MOVES[m](B,t)||1;RD.busy=busy;RD.cd=busy+(Math.random()<RD.k.combo?.1:(D.gap||RAID.gap)*RD.k.gap*(B.enr?.65:1)*(RD.trait.id==='overclock'?.7:1))}}}
  else if(!RD.st&&RD.busy<=0)bossMove(B,0,-4,sp*.6,dt);
  for(const v of U){if(v===B||v.dead||v.bld||v.calling>0)continue;const ex=v.x-B.x,ez=v.z-B.z,d=Math.hypot(ex,ez)||.01,mn=B.bld.r+(v.rig?.85:.38);if(d<mn)moveBy(v,ex/d*(mn-d),ez/d*(mn-d),v.rig?.75:.4)}
  B.vx=(B.x-px)/dt;B.vz=(B.z-pz)/dt;B.moving=Math.hypot(B.vx,B.vz)>.2;if(!RD.tried)RD.stuckT=0}
@@ -3188,7 +3207,7 @@ function animBoss(B,dt){const o=B.M;B.visible=true;o.g.position.set(B.x,0,B.z);o
  o.sh.visible=B.shield>0;if(o.sh.visible)o.sh.material.opacity=.13+.06*Math.sin(now*5);o.au.visible=!!ph.aura;if(ph.aura)o.au.scale.setScalar(ph.aura+Math.sin(now*6)*.08);
  const fc=B.flashT>0?0x553322:B.enr?(Math.sin(now*8)>0?0x4a0a00:0x1a0000):0;if(fc!==o.fc){o.fc=fc;o.mats.forEach(m=>m.emissive&&m.emissive.setHex(fc))}o.vm.color.setHex(Math.sin(now*7)>0?0xffc060:0xff6a2a);
  for(const d of RD.drones){const tb=d.M.teth;if(d.dead){tb.visible=false;continue}d.M.head.position.y=1.5+Math.sin(now*3+d.x)*.12;const dx=B.x-d.x,dz=B.z-d.z,l=Math.hypot(dx,dz);tb.visible=true;tb.scale.set(.06,.06,l);tb.position.set(d.x+dx/2,1.6,d.z+dz/2);tb.rotation.y=Math.atan2(dx,dz)}}
-function raidDmg(v,a,att,src){if(RD.trait.id==='glass')a*=1.25;if(att&&att.gr&&att.team!==0)a*=.4; // raid grunts come in numbers but hit softly
+function raidDmg(v,a,att,src){if(RD.trait.id==='glass')a*=1.25;if(att&&att.gr&&att.team!==0)a*=RD.k.gr;if(att&&att.boss)a*=RD.k.dmg*(RD.boss.dm||1); // raid grunts come in numbers but hit softly
  if(v.boss&&att){if(Math.abs(angDiff(Math.atan2(att.x-v.x,att.z-v.z),v.face))>1.95){a*=1.5;if((att.isP||att.net)&&Math.random()<.3)num(att,v.x,4.4,v.z,'WEAK SPOT','#ffd24a')}att.bdmg=(att.bdmg||0)+a}
  if(att&&att.boss&&src==='boss'&&RD.trait.id==='incendiary')burnOn(v,att);return a}
 function raidDown(v,att){v.hp=0;v.dead=true;v.lab.style.display='none';
@@ -3209,13 +3228,16 @@ function updRaid(dt){if(!RD.on)return;const B=RD.b;
  for(let i=RD.fx.length-1;i>=0;i--){const f=RD.fx[i];f.t-=dt;f.m.material.opacity=.85*Math.max(0,f.t/f.max);if(f.t<=0){world.remove(f.m);RD.fx.splice(i,1)}}
  if(!B.dead&&!RD.over){RD.waveT-=dt;if(RD.waveT<=0){raidWave();RD.waveT=(RD.trait.id==='swarm'?20:RAID.wave)*(B.enr?.65:1)}}
  RD.hudT-=dt;if(RD.hudT<=0){RD.hudT=.1;raidHUD()}checkEnd()}
-function endRaid(){$('#bossH').style.display='none';const B=RD.b,D=RD.boss,T=RD.trait,win=RD.win,dealt=clamp(1-B.hp/B.max,0,1);let coins=0,first=false,cr=false;
- if(!NET.on){if(win){coins=Math.round((300+Math.round(RD.left)*2)*T.pay);const d=dayKey(),R=PROG.raid=PROG.raid||{};R.wins=(R.wins||0)+1;if(R.claimed===undefined&&R.day===d&&R.n>0)R.claimed=d;if(R.day!==d){R.day=d;R.n=0}R.n=(R.n||0)+1;if(R.claimed!==d){R.claimed=d;first=true;coins+=Math.round(400*T.pay);cr=earnCrate()}}
-  else coins=Math.round(150*dealt*T.pay);PROG.coins+=coins;saveProg()}
- const cw=crateDay().n,s=Math.round(RD.left);
- $('#eR').innerHTML='<span>+'+coins+' coins'+(first?' (incl. daily bonus)':win&&!NET.on?' (daily bonus already claimed today)':'')+(T.pay!==1?' · '+T.name+' ×'+T.pay:'')+'</span>'+(cr?'<span style="background:#2f7a4a">Victory Crate earned</span>':'')+(cw?'<span style="background:#2f7a4a">'+cw+' crate'+(cw>1?'s':'')+' to open in the lobby</span>':'');
+function endRaid(){$('#bossH').style.display='none';const B=RD.b,D=RD.boss,T=RD.trait,win=RD.win,dealt=clamp(1-B.hp/B.max,0,1);let coins=0,cr=false,up=null,shd=null;const leg=RD.diff===1,R=raidP(),had=R.paid.n;
+ // the raid pays once a day: the first clear. Legendary after Normal tops it up to the Legendary amount. Failing pays nothing
+ if(win){const full=Math.round((700+Math.round(RD.left)*2)*T.pay*RD.k.pay);R.wins=(R.wins||0)+1;coins=leg?Math.max(0,full-had):had?0:full;R.paid.n=Math.max(had,coins?full:0);R.claimed=dayKey();if(!R.paid.crate){R.paid.crate=true;cr=earnCrate()}
+  if(leg){R.legR='win';up=giftUp();const s=SHD.find(s=>s&&s.drop);if(s&&!shOwn(s.id)&&Math.random()<LEGSH){shP().own[s.id]=1;shd=s}}PROG.coins+=coins}
+ else if(leg)R.legR='lost';saveProg();
+ const cw=crateDay().n,s=Math.round(RD.left),chip=x=>'<span style="background:#2f7a4a">'+x+'</span>',gold='<span style="background:#c98a1a">';
+ $('#eR').innerHTML='<span>'+(coins?'+'+coins.toLocaleString()+' coins'+(had?' (topped up from Normal)':'')+(T.pay!==1?' · '+T.name+' x'+T.pay:''):win?'Today\'s raid coins already claimed':leg?'No reward. Legendary is back tomorrow':had?'Today\'s raid coins already claimed':'No coins yet. Try again!')+'</span>'+(up?gold+(up[0][0]==='+'?'Bonus: ':'Free upgrade: ')+up[0]+' ('+up[1]+')</span>':'')+(shd?gold+'Exclusive shader: '+shd.name+'!</span>':'')+(cr?chip('Victory Crate earned'):'')+(cw?chip(cw+' crate'+(cw>1?'s':'')+' to open in the lobby'):'');
+ if(leg)$('#eA').textContent='Play Normal';
  $('#eT').textContent=win?'Boss Defeated!':'Mission Failed';$('#eT').style.color=win?'#ffd24a':'#ff6a6a';
- $('#eS').textContent=D.name+' · '+T.name+' · '+(win?'cleared with '+(s/60|0)+':'+String(s%60).padStart(2,'0')+' left':Math.round(dealt*100)+'% of its health taken');
+ $('#eS').textContent=RD.k.name+' · '+D.name+' · '+T.name+' · '+(win?'cleared with '+(s/60|0)+':'+String(s%60).padStart(2,'0')+' left':Math.round(dealt*100)+'% of its health taken');
  $('#end thead').innerHTML='<tr><th>Operator</th><th>Boss damage</th><th>Grunts</th><th>Deaths</th></tr>';
  const rows=U.filter(u=>u.team===0&&!u.gr&&!u.bld&&!u.holo).sort((a,b)=>(b.bdmg||0)-(a.bdmg||0)),tb=$('#eB');tb.innerHTML='';
  rows.forEach(u=>{const tr=document.createElement('tr');tr.className=u.isP?'me':'bl';[u.name+(u.isP?' (you)':'')+' · '+WEAPONS[u.w].name,Math.round(u.bdmg||0),u.gk||0,u.deaths].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)});
@@ -3614,7 +3636,7 @@ function startMode(m){teardown();RD.on=false;mode=m;G=m==='trn'?trnLevel():m==='
  initAmmo();initHP();initCTF();initBank();initSKM();initGas();U.forEach((u,i)=>u.id=i);if(NET.on)netBegin();camX=P.x;camZ=P.z;document.body.classList.toggle('skm',m==='skm');document.body.classList.toggle('br',m==='br');document.body.classList.toggle('raid',m==='raid');document.body.classList.toggle('bank',m==='bank');
  document.body.classList.add('play');$('#top').style.display='flex';$('#score').classList.toggle('tdm',m!=='trn'&&m!=='br');$('#dps').style.display=m==='trn'?'':'none';
  $('#menu').classList.remove('on');$('#end').classList.remove('on');running=true;if(!AC)initAudio();if(AC&&AC.state==='suspended')AC.resume();
- toast(m==='bank'?'Tag Bank! Collect dog tags and bank 20 first':m==='raid'?'Daily Boss Raid: defeat '+RD.boss.name+' in 5 minutes!':m==='tdm'?'First to 15 kills!':m==='hp'?'Hold the hardpoint! First to 100':m==='ctf'?'Capture the Flag! First to 3 captures':m==='skm'?'Skirmish! Destroy the enemy Core or reach '+SKM.goal:m==='br'?'Battle Royale! Last Operator standing wins':'Training Ground')}
+ toast(m==='bank'?'Tag Bank! Collect dog tags and bank 20 first':m==='raid'?RD.k.name+' Boss Raid: defeat '+RD.boss.name+' in 5 minutes!':m==='tdm'?'First to 15 kills!':m==='hp'?'Hold the hardpoint! First to 100':m==='ctf'?'Capture the Flag! First to 3 captures':m==='skm'?'Skirmish! Destroy the enemy Core or reach '+SKM.goal:m==='br'?'Battle Royale! Last Operator standing wins':'Training Ground')}
 function checkEnd(){if(ended)return;if(mode==='raid'){raidEnd();return}
  if(mode==='br'){if(BR.ending)return;const al=brAlive();if(P.dead||al.length<=1){BR.ending=true;if(al.length===1)al[0].place=1;setTimeout(()=>{if(!ended&&mode==='br')endMatch()},1400)}return}const goal=mode==='bank'?BANK.goal:mode==='hp'?100:mode==='ctf'?CTF_CAPS:mode==='skm'?SKM.goal:15;
  if(mode==='ctf'&&CTF.ot&&score[0]!==score[1]){endMatch();return}
@@ -3650,7 +3672,7 @@ function updMenuLo(){shCheck();const o=OPS[LO.op],m=opMedals(o.id),r=rankOf(m);
  $('#lOp').textContent=o.name;$('#lW').textContent=WEAPONS[LO.w].name+' · '+BRK[LO.bw].name;$('#lR').textContent=RIG_TYPES[LO.rig].name;$('#lName').textContent=o.name+' · '+WEAPONS[LO.w].name;
  $('#lMed').innerHTML='';const sp=document.createElement('span');sp.className='rk';sp.style.background=r[2];sp.textContent=r[0];$('#lMed').append(m+' medals ',sp);
  $('#csName').textContent=PROG.call||'Operator';const tot=OPS.reduce((a,o)=>a+opMedals(o.id),0);$('#csRank').textContent=tot+' total medals';
- $('#coinT').textContent=PROG.coins.toLocaleString();$('#gmT').textContent=MODES[LO.mode||'tdm']+(LO.mode==='trn'?'':' · '+mapName());
+ $('#coinT').textContent=PROG.coins.toLocaleString();$('#gmT').textContent=MODES[LO.mode||'tdm']+(LO.mode==='trn'?'':' · '+(LO.mode==='raid'?RDIFF[LO.rd|0].name:mapName()));
  {const eq=augEq(o.id);$('#lBad').innerHTML=ci(GICON[o.gadget])+eq.map(a=>a&&augOwn(o.id,a)?ci(AUGM[a].ic):ci(SVGI.plus,'off')).join('')}lobbyModel()}
 // ---- lobby showcase scene: the selected Operator on a pad
 const LOB={scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(30,1,.1,100),g:null,t:0};
@@ -3742,7 +3764,7 @@ $('#qt').onclick=()=>{if(panelOpen)togglePanel();goLobby()};
 
 function updMaps(){document.querySelectorAll('[data-map]').forEach(b=>b.classList.toggle('sel',+b.dataset.map===LO.map))}
 
-$('#eA').onclick=()=>{if(NET.on){toMenu();openSheet('room')}else startMode(mode)};$('#eM').onclick=()=>{if(NET.on){leaveRoom();toMenu()}else goLobby()};
+$('#eA').onclick=()=>{if(NET.on){toMenu();openSheet('room')}else{if(mode==='raid'&&RD.diff){LO.rd=0;saveLo()}startMode(mode)}};$('#eM').onclick=()=>{if(NET.on){leaveRoom();toMenu()}else goLobby()};
 // ---- opening a crate: three clamps to break; each one can raise the tier, then the lid pops
 let CR=null,crN=0;
 function openCrate(){const R=rollCrate();if(!R){closeCrate();return}if(!AC)initAudio();if(AC&&AC.state==='suspended')AC.resume();
@@ -3764,7 +3786,7 @@ $('#cBox').onclick=crateTap;$('#cBtns').onclick=e=>{const b=e.target.closest('[d
    They run only their own movement themselves (clTick), nudged toward what the host says, and draw everyone else a moment in the past.
    Each player sees their own team as blue at the bottom: red-team players get the map turned half a circle (NET.f = -1).
    PeerJS only introduces the devices to each other by room code; it's downloaded when someone opens a room, never in normal play. */
-const NETV=9,ROOMID='battle-rigs-room-',RMODES=['tdm','hp','ctf'],RKEY='ABCDEFGHJKMNPQRSTUVWXYZ';
+const NETV=10,ROOMID='battle-rigs-room-',RMODES=['tdm','hp','ctf'],RKEY='ABCDEFGHJKMNPQRSTUVWXYZ';
 let ROOM=null,PEER=null,HC=null,PEERS=[],netMsg='',joinCode='',netTok=0,netOid=0;
 const secs=()=>performance.now()/1e3,fin=v=>typeof v==='number'&&isFinite(v),q3=v=>Math.round(v*1e3)/1e3;
 const myLo=()=>({op:LO.op,w:LO.w,rig:LO.rig,bw:LO.bw,sh:eqSh(LO.op)}),cleanLo=l=>{l=l||{};return {op:(o=>OPS[o].bench?0:o)(clamp(l.op|0,0,OPS.length-1)),w:(w=>WEAPONS[w].bench?0:w)(clamp(l.w|0,0,WEAPONS.length-1)),rig:clamp(l.rig|0,0,RIG_TYPES.length-1),bw:clamp(l.bw|0,0,BRK.length-1),sh:clamp(l.sh|0,0,SHD.length-1)}};
@@ -4036,7 +4058,7 @@ function renderCx(){const k=CX.k;if(!k)return;const det=CX.v==='det';$('#cx').cl
  $('#cxN').textContent=det?'':k==='ops'?ops.length:k==='rigs'?RIG_TYPES.length:CX.wt==='p'?wShow().length:BRK.length;
  const sr=$('#cxB .dr'),sy=sr&&CX.pick==='sh'?sr.scrollTop:0;$('#cxB').innerHTML=det?cxDetail():cxGrid(ops);if(sy&&$('#cxB .dr'))$('#cxB .dr').scrollTop=sy}
 // the shader picker on an Operator's page: tapping one shows it on the model straight away, owned or not
-function shPanel(o,i){const wear=eqSh(i),n=CX.sh==null?wear:CX.sh,s=SHD[n],own=!n||shOwn(s.id);let h='<b>'+(s?s.name:'Original colours')+'</b><p>'+(s?'<span style="color:'+SHT[s.t][1]+'">'+SHT[s.t][0]+' shader</span> · ':'')+(!s?o.name+'\'s own look.':own?'Yours to wear on any Operator.':s.t==='c'?'Unlock once, wear it on any Operator.':s.t==='r'?'Found in Rare Victory Crates'+(s.road!=null?', or at '+ROAD[s.road][0]+' medals on any Operator\'s Journey':'')+'.':SHGOAL[s.goal][0]+' to unlock it.')+'</p>';
+function shPanel(o,i){const wear=eqSh(i),n=CX.sh==null?wear:CX.sh,s=SHD[n],own=!n||shOwn(s.id);let h='<b>'+(s?s.name:'Original colours')+'</b><p>'+(s?'<span style="color:'+SHT[s.t][1]+'">'+SHT[s.t][0]+' shader</span> · ':'')+(!s?o.name+'\'s own look.':own?'Yours to wear on any Operator.':s.t==='c'?'Unlock once, wear it on any Operator.':s.t==='r'?'Found in Rare Victory Crates'+(s.road!=null?', or at '+ROAD[s.road][0]+' medals on any Operator\'s Journey':'')+'.':s.drop?'A 1 in 4 chance each time you clear the Legendary Boss Raid.':SHGOAL[s.goal][0]+' to unlock it.')+'</p>';
  if(!own&&s.goal){const v=Math.min(shProg(s.goal),SHGOAL[s.goal][1]),mx=SHGOAL[s.goal][1];h+='<p>'+v.toLocaleString()+' / '+mx.toLocaleString()+'</p><div class="shw"><u style="width:'+v/mx*100+'%"></u></div>'}
  h+='<div class="shr">'+(own?(n===wear?'<button class="sbtn own" disabled>Wearing</button>':'<button class="sbtn" data-act="shwear" data-n="'+n+'">Wear</button>')+'<button class="sbtn" data-act="shall" data-n="'+n+'">All Operators</button>':s.cost?'<button class="sbtn'+(PROG.coins<s.cost?' dim':'')+'" data-act="shbuy" data-n="'+n+'">Unlock · '+s.cost.toLocaleString()+'</button>':'<button class="sbtn dim" disabled>Locked</button>')+'</div>';
  return h+'<div class="shg">'+SHD.map((q,j)=>'<button class="shb t-'+(q?q.t:'c')+(j===n?' pk':'')+'" data-act="shsee" data-n="'+j+'" aria-label="'+(q?q.name:'Original colours')+'"'+(q?' style="background-image:url('+shPic(j)+')"':'')+'>'+(q?'':'<svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M6.5 17.5l11-11" stroke="#fff" stroke-width="2.5"/></svg>')+(j===wear?'<i>✓</i>':q&&!shOwn(q.id)?'<i class="lk">'+(q.cost?'$':'?')+'</i>':'')+'</button>').join('')+'</div>'}
@@ -4129,11 +4151,11 @@ function renderSheet(){const k=sheetKind,B=$('#shB');if(!k)return;let h='';
    '<div class="scard"><h3 class="o">What\'s inside</h3><table class="odds"><tr><th>Crate</th><th>Chance</th><th>Reward</th></tr>'+CRATE.tiers.map(q=>'<tr><td style="color:'+q.col+'">'+q.name+'</td><td>'+Math.round(q.p*100)+'%</td><td>'+q.win+'</td></tr>').join('')+'</table></div>'}
  else if(k==='room'){$('#shT').textContent='Play with friends';h=roomSheet()}
  else if(k==='mode'){$('#shT').textContent='Gamemode';const md=LO.mode||'tdm';
-  h='<div class="modes">'+[['tdm','Team Deathmatch','3v3 against bots. First team to 15 kills, or the most after 3 minutes.'],['hp','Hardpoint','3v3 against bots. Hold the zone to score; it moves every 40 s. First to 100.'],['skm','Skirmish','4v4 with AI grunts and home bases. Destroy the enemy Core to win, or reach '+SKM.goal+' points (grunt 1, Operator 5, Rig or turret 10). 4 minutes.'],['ctf','Capture the Flag','3v3 against bots. Grab the enemy flag and run it home. First to 3 captures, 3 minutes.'],['br','Battle Royale','10 Operators, no teams, on Scrapyard. Break supply crates for Rig cells, grab Breaker Ammo from five boxes or fallen Operators, and stay ahead of the gas. Last one standing wins.'],['bank','Tag Bank','3v3 against bots. Every eliminated enemy drops a dog tag only your team can grab: bank them at your base. Die carrying tags and they are lost. Bank 3, 6 or 10 at once to drop a grunt and drone blocker on the enemy bank, which jams it until cleared. First to 20 banked, 3 minutes. Rigs cannot carry tags.'],['raid','Boss Raid · Daily',raidBlurb()],['trn','Training Ground','Dummies, a boss, a range lane and a sentry. No rewards.']].map(x=>'<button class="mode '+x[0]+' o" data-act="mode" data-m="'+x[0]+'" style="'+(md===x[0]?'outline:4px solid #ffd24a':'')+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>').join('')+'</div>'+
+  h=(md==='raid'?raidDiffs():'')+'<div class="modes">'+[['tdm','Team Deathmatch','3v3 against bots. First team to 15 kills, or the most after 3 minutes.'],['hp','Hardpoint','3v3 against bots. Hold the zone to score; it moves every 40 s. First to 100.'],['skm','Skirmish','4v4 with AI grunts and home bases. Destroy the enemy Core to win, or reach '+SKM.goal+' points (grunt 1, Operator 5, Rig or turret 10). 4 minutes.'],['ctf','Capture the Flag','3v3 against bots. Grab the enemy flag and run it home. First to 3 captures, 3 minutes.'],['br','Battle Royale','10 Operators, no teams, on Scrapyard. Break supply crates for Rig cells, grab Breaker Ammo from five boxes or fallen Operators, and stay ahead of the gas. Last one standing wins.'],['bank','Tag Bank','3v3 against bots. Every eliminated enemy drops a dog tag only your team can grab: bank them at your base. Die carrying tags and they are lost. Bank 3, 6 or 10 at once to drop a grunt and drone blocker on the enemy bank, which jams it until cleared. First to 20 banked, 3 minutes. Rigs cannot carry tags.'],['raid','Boss Raid · Daily',raidBlurb()],['trn','Training Ground','Dummies, a boss, a range lane and a sentry. No rewards.']].map(x=>'<button class="mode '+x[0]+' o" data-act="mode" data-m="'+x[0]+'" style="'+(md===x[0]?'outline:4px solid #ffd24a':'')+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>').join('')+'</div>'+
    (md==='skm'?'<div class="maps"><span class="o">Map</span>'+SKMS.map((mp,i)=>'<button class="mp'+(i===(LO.sm|0)?' sel':'')+'" data-act="smap" data-i="'+i+'">'+mp.name+'</button>').join('')+'</div>':md==='trn'||md==='raid'||md==='br'?'':'<div class="maps"><span class="o">Map</span>'+MAPS.map((mp,i)=>'<button class="mp'+(i===LO.map?' sel':'')+'" data-act="map" data-i="'+i+'">'+mp.name+'</button>').join('')+'</div>')}
  else if(k==='settings'){$('#shT').textContent='Menu';h='<div class="sgrid"><div class="scard"><h3 class="o">Sound</h3><button class="sbtn" data-act="sound">'+(muted?'Sound off':'Sound on')+'</button></div>'+
    '<div class="scard"><h3 class="o">Performance</h3><p>Show frame rate, game ticks per second and the slowest frame (ms) in the corner.</p><button class="sbtn" data-act="fps">'+(FX.stats?'Hide':'Show')+' FPS counter</button></div>'+
-   '<div class="scard"><h3 class="o">Prototype coins</h3><p>Add coins or crates to test upgrades. Not in the real game.</p><button class="sbtn" data-act="coins">+100,000 coins</button> <button class="sbtn" data-act="tcrate">+1 test crate</button> <button class="sbtn" data-act="dcrate">Reset daily crates</button></div>'+
+   '<div class="scard"><h3 class="o">Prototype coins</h3><p>Add coins or crates to test upgrades. Not in the real game.</p><button class="sbtn" data-act="coins">+100,000 coins</button> <button class="sbtn" data-act="tcrate">+1 test crate</button> <button class="sbtn" data-act="dcrate">Reset daily crates</button> <button class="sbtn" data-act="draid">Reset daily raid</button></div>'+
    '<div class="scard"><h3 class="o">Reset progress</h3><p>Start over from zero: clears coins, upgrades, augments, shaders, medals, Journey, mastery, crates and raid progress saved in this browser. Keeps your call sign and settings.</p><button class="sbtn" style="background:#e0453a;color:#fff" data-act="reset">'+(Date.now()-rstArm<4000?'Tap again to confirm':'Reset progress')+'</button></div>'+
    '<div class="scard"><h3 class="o">Controls</h3><p>Touch: left thumb moves; drag on the right to aim the cone (hold to fire automatics, release for semi-autos); tap to fire at the nearest target. Buttons: Thrust, Equipment, Rig, Rig Breaker.</p><p>Keyboard: WASD move · mouse aim · click fire · Space thrust · Q equipment · E Rig / eject · F Rig super · G Rig Breaker · R reload · Tab loadout.</p></div></div>'}
  else if(k==='call'){$('#shT').textContent='Call sign';h='<div class="scard"><p>Your call sign shows over your head and in the kill feed.</p><input id="csIn" maxlength="14" value="'+esc(PROG.call||'')+'" style="font:inherit;font-size:20px;padding:8px 12px;border-radius:10px;border:3px solid #111;width:min(100%,320px)"> <button class="sbtn" data-act="savecall">Save</button></div>'}
@@ -4150,12 +4172,13 @@ let rstArm=0;$('#sheet').addEventListener('click',e=>{const b=e.target.closest('
  else if(a==='buyop'){const id=b.dataset.id,k=b.dataset.k,c=OPCOST[k];if(PROG.coins<c){toast('Not enough coins');return}PROG.coins-=c;PROG.op[id]=Object.assign({},PROG.op[id],{[k]:true});saveProg();toast(OPUP[id][k][0]+' unlocked!')}
  else if(a==='jop'){jOp=+b.dataset.i}
  else if(a==='claim'){const id=b.dataset.id,i=PROG.road[id]||0,r=ROAD[i];if(!r||opMedals(id)<r[0])return;PROG.coins+=r[1];PROG.road[id]=i+1;const sr=SHD.find(s=>s&&s.road===i&&!shOwn(s.id));if(sr)shP().own[sr.id]=1;saveProg();toast('+'+r[1]+' coins'+(r[2]?' · '+r[2]:'')+(sr?' · '+sr.name+' shader':''))}
- else if(a==='mode'){LO.mode=b.dataset.m}else if(a==='map'){LO.map=+b.dataset.i}else if(a==='smap'){LO.sm=+b.dataset.i}
+ else if(a==='mode'){LO.mode=b.dataset.m;if(LO.mode==='raid'){saveLo();renderSheet();for(let e=$('#sheet .maps');e;e=e.parentElement)e.scrollTop=0;return}}else if(a==='map'){LO.map=+b.dataset.i}else if(a==='smap'){LO.sm=+b.dataset.i}else if(a==='rdiff'){LO.rd=+b.dataset.i}
  else if(a==='sound'){muted=!muted;$('#mu').textContent=muted?'Sound off':'Sound on'}
  else if(a==='fps'){FX.stats=!FX.stats;$('#fps').style.display=FX.stats?'block':'none';try{localStorage.setItem('rigfall_fps',FX.stats?'1':'')}catch(e){}renderSheet();return}
  else if(a==='coins'){PROG.coins+=100000;saveProg();toast('+100,000 coins')}
  else if(a==='dcrate'){crateDay().w=0;saveProg();toast('Daily crates reset: '+CRATE.perDay+' left today')}
- else if(a==='tcrate'){crateDay().n++;saveProg();toast('+1 Victory Crate')}
+ else if(a==='draid'){const R=raidP();R.leg=R.claimed='';R.paid=null;saveProg();toast('Daily raid reset')}
+  else if(a==='tcrate'){crateDay().n++;saveProg();toast('+1 Victory Crate')}
  else if(a==='reset'){if(Date.now()-rstArm>4000){rstArm=Date.now();toast('Tap Reset again to wipe all progress');renderSheet();setTimeout(()=>{if(document.querySelector('#sheet [data-act=reset]'))renderSheet()},4100);return}
   rstArm=0;PROG={coins:0,ups:{},op:{},rig:{},medals:{},road:{},aug:{own:{},eq:{},by:{}},call:PROG.call,day:'',crate:{day:'',w:0,n:0}};mastery={};mDirty=true;saveProg();LO.op=0;LO.w=0;LO.bw=0;LO.rig=0;if(typeof updMenuLo==='function')updMenuLo();toast('Progress reset: back to zero')}
  else if(a==='savecall'){const v=($('#csIn').value||'').trim().slice(0,14);PROG.call=v||'Operator';saveProg();closeSheet();return}
@@ -4165,7 +4188,7 @@ document.querySelectorAll('#menu [data-sheet]').forEach(b=>b.onclick=()=>['ops',
 $('#lTap').onclick=()=>openCx('ops',LO.op);
 document.querySelectorAll('#menu [data-soon]').forEach(b=>b.onclick=()=>openSheet(b.dataset.soon));
 $('#callsign').onclick=()=>openSheet('call');
-$('#battleB').onclick=()=>{if(NET.on)openSheet('room');else startMode(LO.mode||'tdm')};
+$('#battleB').onclick=()=>{if(NET.on)openSheet('room');else if(LO.mode==='raid')goRaid();else startMode(LO.mode||'tdm')};
 // opened from an invite link: fill in the code, ready to press Join
 {const m=/^#room=([A-Za-z]{5})$/.exec(location.hash);if(m){joinCode=m[1].toUpperCase();history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>openSheet('room'),0)}}
 saveLo();
