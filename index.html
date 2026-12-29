@@ -1079,7 +1079,7 @@ function dressCover(K,crates){const th=G.theme;
 
 /* ---- Modelled map pieces: painted props from env/<file>, used once they have loaded (the built-in shapes until then, or if they can't load).
    Looks only: collision, cover and hiding stay on the grid. w = footprint in tiles ---- */
-const ENVM={crate:{file:'env_crate',w:1,lit:1.4},scrub:{file:'env_scrub',w:1.42,fade:true},ammo:{file:'env_ammo',w:1.08,lit:1.25},wall:{file:'env_wall',w:2,lit:.9},bags:{file:'env_bags',w:2,lit:.92},cont:{file:'env_cont',w:2,dye:.78},drum:{file:'env_drum',w:.5,dye:.82},block:{file:'env_block',w:2},logs:{file:'env_logs',w:2},slate:{file:'env_slate',w:2,lit:1.45},chest:{file:'env_chest',w:1,lit:1.45},fir:{file:'env_fir',w:1.42,fade:true},car:{file:'env_cont',w:3.86,dye:.78,snow:true}},ENVF={sand:null,deck:null,ice:null},EUP={value:new THREE.Vector4(0,0,0,0)};
+const ENVM={crate:{file:'env_crate',w:1,lit:1.4},scrub:{file:'env_scrub',w:1.42,fade:true},ammo:{file:'env_ammo',w:1.08,lit:1.25},wall:{file:'env_wall',w:2,lit:.9},bags:{file:'env_bags',w:2,lit:.92},cont:{file:'env_cont',w:2,dye:.78},drum:{file:'env_drum',w:.5,dye:.82},block:{file:'env_block',w:2},logs:{file:'env_logs',w:2},slate:{file:'env_slate',w:2,lit:1.45},chest:{file:'env_chest',w:1,lit:1.45},fir:{file:'env_fir',w:1.42,fade:true},car:{file:'env_cont',w:3.86,dye:.78,snow:true},core:{file:'env_core',w:2.6},tbase:{file:'env_tbase',w:1.6},thead:{file:'env_thead',w:1.6},spawn:{file:'env_spawn',w:1.2}},ENVF={sand:null,deck:null,ice:null},EUP={value:new THREE.Vector4(0,0,0,0)};
 const envTex=f=>new Promise((ok,no)=>new THREE.TextureLoader().load('env/'+f,ok,0,no));
 async function loadProp(d){const get=x=>fetch('env/'+d.file+x).then(r=>{if(!r.ok)throw 0;return x==='.bin'?r.arrayBuffer():r.json()}),[m,b,map,nor]=await Promise.all([get('.json'),get('.bin'),envTex(d.file+'.jpg'),envTex(d.file+'_n.jpg')]),n=m.n,P=new Float32Array(n*3),pi=new Int16Array(b,0,n*3);
  for(let i=0;i<n*3;i++)P[i]=pi[i]/16384*d.w;[map,nor].forEach(t=>{t.flipY=false;t.anisotropy=4});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(new Uint16Array(b,n*6,n*2),2,true));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b,n*10+m.i*2,n*3),3,true));
@@ -1091,6 +1091,12 @@ function propMat(d){const m=new THREE.MeshStandardMaterial({map:d.map,normalMap:
   if(d.snow){p.fragmentShader='varying vec3 vSn;\n'+p.fragmentShader;p.vertexShader='varying vec3 vSn;\n'+p.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSn=position;')}}}if(!d.fade)return m;
  m.customProgramCacheKey=()=>'envfade';m.onBeforeCompile=p=>{p.uniforms.uEP=EUP;p.vertexShader='varying vec2 vEW;\n'+p.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nvEW=(instanceMatrix*vec4(position,1.)).xz;\n#else\nvEW=vec2(1e5);\n#endif');
   p.fragmentShader='varying vec2 vEW;uniform vec4 uEP;\n'+p.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n{float k=uEP.z*(1.-smoothstep(.55,1.25,distance(vEW,uEP.xy)))*.56;vec2 q=floor(gl_FragCoord.xy),h=floor(q*.5);float b=fract(h.x/2.+h.y*h.y*.75)*.25+fract(q.x/2.+q.y*q.y*.75);if(k>b+.03)discard;}')};return m}
+// objectives: blue armour and cyan lights take the team's colours, and the lights glow
+const TEAMP=[[0x2f7de0,0x38e6ff],[0xe03a2c,0xff4a38],[0xb9b2cc,0xe9e2ff],[0xe0a020,0xffd95a]];
+function teamMat(d,k){const m=propMat(d),a=new THREE.Color(TEAMP[k][0]),b=new THREE.Color(TEAMP[k][1]),v=c=>'vec3('+[c.r,c.g,c.b].map(x=>x.toFixed(4)).join(',')+')';m.customProgramCacheKey=()=>'envteam'+k;
+ m.onBeforeCompile=p=>{p.fragmentShader=p.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nvec3 tq=diffuseColor.rgb/max(diffuse.r,.001);float tb=max(tq.b,.001),tg=smoothstep(.2,.45,(min(tq.g,tq.b)-tq.r)/tb)*smoothstep(.55,.75,tq.g/tb)*smoothstep(.12,.3,tq.g),ta=smoothstep(.35,.6,(tq.b-tq.r)/tb)*smoothstep(.08,.2,tq.b)*(1.-tg);diffuseColor.rgb=mix(diffuseColor.rgb,'+v(a)+'*(tb/.86)*diffuse.r,ta);diffuseColor.rgb=mix(diffuseColor.rgb,'+v(b)+'*.35*diffuse.r,tg);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+='+v(b)+'*tg*diffuse.r*.75;')};return m}
+// spawn pads sunk into the floor so only the lit top shows; one draw call per colour
+function spawnPads(list,k){const d=ENVM.spawn;if(!d.ok||!list.length)return false;const im=new THREE.InstancedMesh(d.g,teamMat(d,k),list.length),mx=new THREE.Matrix4();list.forEach((s,i)=>{mx.makeTranslation(s[0],.05-d.h,s[1]);im.setMatrixAt(i,mx)});im.frustumCulled=false;world.add(im);return true}
 const envShade=canvasTex(64,64,g=>{const q=g.createRadialGradient(32,32,8,32,32,31);q.addColorStop(0,'rgba(60,36,14,.5)');q.addColorStop(.6,'rgba(60,36,14,.3)');q.addColorStop(1,'rgba(60,36,14,0)');g.fillStyle=q;g.fillRect(0,0,64,64)});
 // list: [x, z, turn, size, stretch x, y, z, colour]; one draw call for the pieces and one for the soft shade under them
 function putProps(d,list){if(!list.length)return;const im=new THREE.InstancedMesh(d.g,propMat(d),list.length),sh=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),basic(G.theme==='dock'||G.theme==='frost'?0x5a7cc0:0xffffff,{map:envShade,transparent:true,depthWrite:false}),list.length),mx=new THREE.Matrix4(),v=new THREE.Vector3(),c=new THREE.Color();
@@ -1145,7 +1151,7 @@ function buildLevel(){
  // spawn pads
  const pad=(x,z,c)=>{const t=canvasTex(128,128,(g)=>{g.fillStyle=c;g.beginPath();g.arc(64,64,62,0,7);g.fill();g.fillStyle='#1b1b1b';for(let a=0;a<12;a++){g.beginPath();g.moveTo(64,64);g.arc(64,64,62,a*.5236,a*.5236+.26);g.fill()}g.fillStyle='#3a3f4a';g.beginPath();g.arc(64,64,48,0,7);g.fill()});
   const m=new THREE.Mesh(DISC,basic(0xffffff,{map:t,transparent:true}));m.scale.setScalar(.7);m.position.set(x,.02,z);world.add(m)};
- if(mode==='br')G.spawns.forEach(s=>pad(s[0][0],s[0][1],'#c9c3d6'));else if(MATCH()){G.spawns[0].forEach(s=>pad(s[0],s[1],'#3d8bff'));G.spawns[1].forEach(s=>pad(s[0],s[1],'#ff4a3a'))}else pad(G.spawns[0][0][0],G.spawns[0][0][1],'#f0b429')}
+ const pads=(L,k,c)=>{if(!spawnPads(L,k))L.forEach(s=>pad(s[0],s[1],c))};if(mode==='br')pads(G.spawns.map(s=>s[0]),2,'#c9c3d6');else if(MATCH()){pads(G.spawns[0],0,'#3d8bff');pads(G.spawns[1],1,'#ff4a3a')}else pads([G.spawns[0][0]],3,'#f0b429')}
 function groundText(txt,x,z,w,color){const t=canvasTex(256,64,(g)=>{g.font='48px "Lilita One",sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=8;g.strokeStyle='rgba(0,0,0,.35)';g.strokeText(txt,128,34);g.fillStyle=color||'rgba(255,255,255,.75)';g.fillText(txt,128,34)});
  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/4),basic(0xffffff,{map:t,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,.03,z);world.add(m);return m}
 
@@ -3043,11 +3049,12 @@ const BLD={tur:{hp:450,r:.65,lh:2.1},core:{hp:1250,r:1.2,lh:3.6}};
 const coreOpen=t=>SKM.B.some(b=>b.team===t&&!b.bld.core&&b.dead);
 function bldTiles(u,v){const r=u.bld.r+.1;for(let c=Math.floor(u.x-r-G.ox);c<=Math.floor(u.x+r-G.ox);c++)for(let rr=Math.floor(u.z-r-G.oz);rr<=Math.floor(u.z+r-G.oz);rr++){if(c<0||rr<0||c>=G.W||rr>=G.H)continue;
   const cx=G.ox+c+.5,cz=G.oz+rr+.5;if(Math.hypot(cx-u.x,cz-u.z)<=r+.45&&(v===0?G.c[rr*G.W+c]===5:G.c[rr*G.W+c]===0||G.c[rr*G.W+c]===4))G.c[rr*G.W+c]=v}}
-function bldMesh(kind,team){const g=new THREE.Group(),mats=[];const M=c=>{const m=toon(c);mats.push(m);return m};const tc=TEAMC[team],dk=M(0x3a3f4a),mt=M(0x8a919c),tm=M(tc);const o={g,mats};
- if(kind==='tur'){part(g,CYL,dk,0,.3,0,1.15,.6,1.15);part(g,CYL,tm,0,.63,0,1.02,.08,1.02);const h=new THREE.Group();h.position.y=1.05;g.add(h);
+function bldMesh(kind,team){const g=new THREE.Group(),mats=[];const M=c=>{const m=toon(c);mats.push(m);return m};const tc=TEAMC[team],dk=M(0x3a3f4a),mt=M(0x8a919c),tm=M(tc);const o={g,mats},piece=(d,to)=>{const m=teamMat(d,team?1:0);mats.push(m);to.add(new THREE.Mesh(d.g,m))},shade=r=>{const s=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),basic(G.theme==='dock'||G.theme==='frost'?0x5a7cc0:0xffffff,{map:envShade,transparent:true,depthWrite:false}));s.scale.set(r,1,r);s.position.set(.06,.013,.06);s.renderOrder=-1;g.add(s)};
+ if(kind==='tur'&&ENVM.tbase.ok&&ENVM.thead.ok){shade(1.85);piece(ENVM.tbase,g);part(g,CYL,M(0x2c2f36),0,.33,0,.92,.06,.92,0);const h=new THREE.Group();g.add(h);piece(ENVM.thead,h);o.head=h}
+ else if(kind==='tur'){part(g,CYL,dk,0,.3,0,1.15,.6,1.15);part(g,CYL,tm,0,.63,0,1.02,.08,1.02);const h=new THREE.Group();h.position.y=1.05;g.add(h);
   part(h,BOX,mt,0,0,0,.72,.42,.72);part(h,BOX,tm,0,.24,0,.5,.08,.5);part(h,BOX,dk,-.12,.04,.55,.12,.12,.7);part(h,BOX,dk,.12,.04,.55,.12,.12,.7);part(h,BOX,basic(team?0xff6a5a:0x7fd0ff),0,.06,.37,.36,.1,.03,0);o.head=h}
- else{part(g,CYL,dk,0,.25,0,2.5,.5,2.5);part(g,CYL,tm,0,.53,0,2.3,.08,2.3);part(g,BOX,mt,0,1.4,0,1,2,1);[-1,1].forEach(sx=>part(g,BOX,dk,sx*.62,1.1,0,.24,1.5,.8));
-  const gem=part(g,OCT,basic(team?0xff8a7a:0x8fd8ff),0,2.75,0,.8,1.1,.8,0);o.gem=gem;
+ else{if(ENVM.core.ok){shade(3.5);piece(ENVM.core,g)}else{part(g,CYL,dk,0,.25,0,2.5,.5,2.5);part(g,CYL,tm,0,.53,0,2.3,.08,2.3);part(g,BOX,mt,0,1.4,0,1,2,1);[-1,1].forEach(sx=>part(g,BOX,dk,sx*.62,1.1,0,.24,1.5,.8));
+  const gem=part(g,OCT,basic(team?0xff8a7a:0x8fd8ff),0,2.75,0,.8,1.1,.8,0);o.gem=gem}
   const sh=new THREE.Mesh(SPH,basic(tc,{transparent:true,opacity:.16,depthWrite:false}));sh.scale.setScalar(3.4);sh.position.y=1.2;g.add(sh);o.shield=sh}
  return o}
 function makeBld(kind,team,x,z){const st=BLD[kind];const M=bldMesh(kind,team);M.g.position.set(x,0,z);world.add(M.g);
@@ -3062,7 +3069,7 @@ function updBld(u,dt){if(u.boss){bossUpdate(u,dt);return}if(u.dead)return;u.flas
  const t=u.tgt&&!u.tgt.dead?u.tgt:null;if(!t)return;const d=Math.hypot(t.x-u.x,t.z-u.z),ld=d/w.spd*.6,want=Math.atan2(t.x+t.vx*ld-u.x,t.z+t.vz*ld-u.z);
  u.aimA=angLerp(u.aimA,want,Math.min(1,dt*6));if(Math.abs(angDiff(want,u.aimA))<.15&&u.fireCd<=0){u.mag=9999;shoot(u)}}
 function animBld(u,dt){if(u.boss){animBoss(u,dt);return}const o=u.M;u.visible=!u.dead;if(o.head&&!u.dead)o.head.rotation.y=u.aimA;if(o.gem){o.gem.rotation.y=now*1.2;o.gem.position.y=2.75+Math.sin(now*2)*.08}
- if(o.shield)o.shield.visible=!u.dead&&!coreOpen(u.team);const fc=u.flashT>0?0x553322:0;o.mats.forEach(m=>m.emissive&&m.emissive.setHex(fc))}
+ if(o.shield)o.shield.visible=!u.dead&&!coreOpen(u.team);const fc=u.flashT>0&&!u.dead?0x553322:0;o.mats.forEach(m=>m.emissive&&m.emissive.setHex(fc))}
 function bldDown(v,att){if(v.bld.bank){bankDroneDown(v);return}if(v.bld.raid){raidDown(v,att);return}v.hp=0;v.dead=true;v.lab.style.display='none';const o=v.M;o.mats.forEach(m=>m.color&&m.color.multiplyScalar(.45));if(o.head)o.head.visible=false;if(o.gem)o.gem.visible=false;if(o.shield)o.shield.visible=false;
  bldTiles(v,0);finishLevel(G);SKM.mmB=null;flash(v.x,1,v.z,0xff8a3a,2.2,.4);puff(v.x,1,v.z,0x6a6a6a,22,4,.4,.9,2);puff(v.x,1,v.z,0xffb347,12,5,.25,.5);shake=Math.max(shake,.35*volAt(v.x,v.z)+.1);sfx('boom',1);
  const bt=1-v.team,tn=v.team?'Red':'Blue';
