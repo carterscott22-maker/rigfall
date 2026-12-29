@@ -1060,22 +1060,46 @@ function squareBushes(bush){if(!bush.length)return;const th=BUSHC[G.theme]||BUSH
   for(let k=0;k<T;k++){const h=rand(.3,.55),s=rand(.22,.34);e.set(rand(-.25,.25),rand(0,6),rand(-.25,.25));q.setFromEuler(e);mx.compose(new THREE.Vector3(t[0]+rand(-.36,.36),.44+h/2,t[1]+rand(-.36,.36)),q,new THREE.Vector3(s,h,s));tf.setMatrixAt(i*T+k,mx);col.setHex(kpick(th[1])).multiplyScalar(rand(.92,1.08));tf.setColorAt(i*T+k,col)}});
  world.add(io);world.add(im);world.add(tf)}
 function dressCover(K,crates){const th=G.theme;
- for(const r of coverRects(1)){const L=Math.max(r.w,r.d),S=Math.min(r.w,r.d);const f=pickWall(th,r,L,S),jt=f===kKeel||f===kIsland||f===kBoxcar?.015:.16/L;K.at(r.x,r.z,(r.d>r.w?Math.PI/2:0)+rand(-jt,jt));f(K,L,S)}
+ for(const r of th==='outpost'?envCover():coverRects(1)){const L=Math.max(r.w,r.d),S=Math.min(r.w,r.d);const f=pickWall(th,r,L,S),jt=f===kKeel||f===kIsland||f===kBoxcar?.015:.16/L;K.at(r.x,r.z,(r.d>r.w?Math.PI/2:0)+rand(-jt,jt));f(K,L,S)}
  for(const r of coverRects(2)){const L=Math.max(r.w,r.d),S=Math.min(r.w,r.d),f=pickCrate(th,r,L,S);if(!f){for(let a=r.r0;a<=r.r1;a++)for(let b=r.c0;b<=r.c1;b++)crates.push([G.ox+b+.5+rand(-.03,.03),G.oz+a+.5+rand(-.03,.03),th==='frost'?0x9a7a52:th==='jungle'?0xa07a45:0x7d8448,rand(.84,.98),rand(-.1,.1)]);continue}K.at(r.x,r.z,(r.d>r.w?Math.PI/2:0)+rand(-.1,.1)/L);f(K,L,S)}}
 
+/* ---- Modelled map pieces: painted props from env/<file>, used once they have loaded (the built-in shapes until then, or if they can't load).
+   Looks only: collision, cover and hiding stay on the grid. w = footprint in tiles ---- */
+const ENVM={crate:{file:'env_crate',w:1,lit:1.4},scrub:{file:'env_scrub',w:1.42,fade:true},ammo:{file:'env_ammo',w:1.08,lit:1.25},wall:{file:'env_wall',w:2,lit:.9},bags:{file:'env_bags',w:2,lit:.92}},ENVF={sand:null},EUP={value:new THREE.Vector4(0,0,0,0)};
+const envTex=f=>new Promise((ok,no)=>new THREE.TextureLoader().load('env/'+f,ok,0,no));
+async function loadProp(d){const get=x=>fetch('env/'+d.file+x).then(r=>{if(!r.ok)throw 0;return x==='.bin'?r.arrayBuffer():r.json()}),[m,b,map,nor]=await Promise.all([get('.json'),get('.bin'),envTex(d.file+'.jpg'),envTex(d.file+'_n.jpg')]),n=m.n,P=new Float32Array(n*3),pi=new Int16Array(b,0,n*3);
+ for(let i=0;i<n*3;i++)P[i]=pi[i]/16384*d.w;[map,nor].forEach(t=>{t.flipY=false;t.anisotropy=4});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(new Uint16Array(b,n*6,n*2),2,true));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b,n*10+m.i*2,n*3),3,true));
+ g.setIndex(new THREE.BufferAttribute(new Uint16Array(b,n*10,m.i),1));g.computeBoundingSphere();d.g=g;d.map=map;d.nor=nor;d.h=m.size[1]*d.w;d.sx=m.size[0]*d.w;d.sz=m.size[2]*d.w;d.ok=true}
+// leaves next to your own Operator turn see-through while you hide in them, so you never lose sight of yourself
+function propMat(d){const m=new THREE.MeshStandardMaterial({map:d.map,normalMap:d.nor,roughness:.85,metalness:0});m.normalScale.set(1,-1);m.color.setScalar(d.lit||1);if(!d.fade)return m;
+ m.customProgramCacheKey=()=>'envfade';m.onBeforeCompile=p=>{p.uniforms.uEP=EUP;p.vertexShader='varying vec2 vEW;\n'+p.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nvEW=(instanceMatrix*vec4(position,1.)).xz;\n#else\nvEW=vec2(1e5);\n#endif');
+  p.fragmentShader='varying vec2 vEW;uniform vec4 uEP;\n'+p.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n{float k=uEP.z*(1.-smoothstep(.55,1.25,distance(vEW,uEP.xy)))*.56;vec2 q=floor(gl_FragCoord.xy),h=floor(q*.5);float b=fract(h.x/2.+h.y*h.y*.75)*.25+fract(q.x/2.+q.y*q.y*.75);if(k>b+.03)discard;}')};return m}
+const envShade=canvasTex(64,64,g=>{const q=g.createRadialGradient(32,32,8,32,32,31);q.addColorStop(0,'rgba(60,36,14,.5)');q.addColorStop(.6,'rgba(60,36,14,.3)');q.addColorStop(1,'rgba(60,36,14,0)');g.fillStyle=q;g.fillRect(0,0,64,64)});
+// list: [x, z, turn, size, stretch x, y, z]; one draw call for the pieces and one for the soft shade under them
+function putProps(d,list){if(!list.length)return;const im=new THREE.InstancedMesh(d.g,propMat(d),list.length),sh=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),basic(0xffffff,{map:envShade,transparent:true,depthWrite:false}),list.length),mx=new THREE.Matrix4(),v=new THREE.Vector3(),c=new THREE.Color();
+ list.forEach((p,i)=>{const a=p[4]||1,b=p[6]||1;mx.makeRotationY(p[2]).scale(v.set(p[3]*a,p[3]*(p[5]||1),p[3]*b));mx.setPosition(p[0],0,p[1]);im.setMatrixAt(i,mx);im.setColorAt(i,c.setScalar(rand(.93,1.05)));const s=p[3]*1.32;mx.makeRotationY(p[2]).scale(v.set(d.sx*a*s,1,d.sz*b*s));mx.setPosition(p[0]+.05,.012,p[1]+.05);sh.setMatrixAt(i,mx)});im.frustumCulled=sh.frustumCulled=false;sh.renderOrder=-1;world.add(sh);world.add(im)}
+function loadEnv(){for(const k in ENVM)loadProp(ENVM[k]).catch(e=>console.warn('Map piece not loaded: '+k,e));envTex('env_sand.jpg').then(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;ENVF.sand=t}).catch(()=>{})}
+
+// Outpost cover: broken walls on 2-tile pieces (rubble end toward the opening), sandbags on 1 and 3-4 tile pieces. Returns what it could not draw
+function envCover(){const wl=[],bg=[],rest=[],open=(c,r)=>{if(c<0||r<0||c>=G.W||r>=G.H)return 0;const t=G.c[r*G.W+c];return t!==1&&t!==2};
+ for(const r of coverRects(1)){const X=r.w>=r.d,L=Math.max(r.w,r.d),S=Math.min(r.w,r.d);
+  if(L===2&&S===1&&ENVM.wall.ok){const hi=X?open(r.c1+1,r.r0):open(r.c0,r.r1+1),lo=X?open(r.c0-1,r.r0):open(r.c0,r.r0-1),fl=hi===lo?Math.random()<.5:!hi;wl.push([r.x,r.z,(X?Math.PI/2:0)+(fl?Math.PI:0),.99,1,.82,1])}
+  else if(S===1&&ENVM.bags.ok){const n=L<2?1:Math.round(L/2+.1),l=L/n;for(let i=0;i<n;i++){const o=(i+.5)*l-L/2;bg.push([r.x+(X?o:0),r.z+(X?0:o),(X?0:Math.PI/2)+(Math.random()<.5?Math.PI:0),1,l/2*1.01,rand(.88,.94),1.12])}}
+  else rest.push(r)}
+ putProps(ENVM.wall,wl);putProps(ENVM.bags,bg);return rest}
 function buildLevel(){
  const W=G.W,H=G.H,cx=G.ox+W/2,cz=G.oz+H/2;
- const GD=GND[G.theme]||GND.def,gt=GD.tex.clone();gt.needsUpdate=true;gt.repeat.set(W/4,H/4);
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(W,H),toon(0xffffff,{map:gt}));ground.rotation.x=-Math.PI/2;ground.position.set(cx,0,cz);world.add(ground);
+ const GD=GND[G.theme]||GND.def,OP=G.theme==='outpost',sand=OP&&ENVF.sand,gt=(sand||GD.tex).clone();gt.needsUpdate=true;gt.repeat.set(W/(sand?8:4),H/(sand?8:4));
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(W,H),toon(sand?0xcccbc0:0xffffff,{map:gt}));ground.rotation.x=-Math.PI/2;ground.position.set(cx,0,cz);world.add(ground);
  const walls=[],crates=[],bush=[],water=[],supply=[],TH=G.theme,DR=!!TH&&TH!=='trn';
  grass.material.color.setHex(GD.out);scene.background.setHex(GD.bg);
  for(let r=-1;r<=H;r++)for(let c=-1;c<=W;c++){const x=G.ox+c+.5,z=G.oz+r+.5;const t=(c<0||r<0||c>=W||r>=H)?9:G.c[r*W+c];
   if(t===9)walls.push([x,z,GD.edge,1.25]);else if(t===1){if(!DR)walls.push([x,z,0x6d7686,1])}else if(t===2){if(!DR)crates.push([x,z,0x7d8448,.92])}else if(t===4)bush.push([x,z]);else if(t===3)water.push([x,z]);else if(t===6)supply.push([x,z,r*W+c]);
-  else if(t===0&&Math.random()<.05){const m=new THREE.Mesh(BOX,toon(GD.deb));m.scale.set(.8,.02,.5);m.position.set(x,.01,z);m.rotation.y=rand(-.3,.3);world.add(m)}}
+  else if(t===0&&!sand&&Math.random()<.05){const m=new THREE.Mesh(BOX,toon(GD.deb));m.scale.set(.8,.02,.5);m.position.set(x,.01,z);m.rotation.y=rand(-.3,.3);world.add(m)}}
  if(DR){const K=mkKit();dressCover(K,crates);if(TH==='dock'){dockSet(K);deckPaint(K);dockWater(K,water);water.length=0}else if(TH==='jungle'){jungleSet(K,water);water.length=0}else if(TH==='frost'){frostSet(K,water);water.length=0}K.build();if(TH==='dock'){groundText('07',G.ox+G.W/2,G.oz+3.6,4.6,'rgba(255,255,255,.42)');groundText('07',G.ox+G.W/2,G.oz+G.H-3.6,4.6,'rgba(255,255,255,.42)')}}
- blocks(walls,blockTex);blocks(crates,crateTex);supply.forEach(p=>makeCrate(p[0],p[1],p[2]));
+ blocks(walls,blockTex);if(OP&&ENVM.crate.ok)putProps(ENVM.crate,crates.map(p=>[p[0],p[1],(Math.random()*4|0)*Math.PI/2+p[4]*.6,rand(.96,1.02)]));else blocks(crates,crateTex);supply.forEach(p=>makeCrate(p[0],p[1],p[2]));
  const wm=toon(0x2b8fd6),wr=toon(0x7fd4f0);water.forEach(p=>{const a=new THREE.Mesh(BOX,wr);a.scale.set(1,.05,1);a.position.set(p[0],.02,p[1]);world.add(a);const b=new THREE.Mesh(BOX,wm);b.scale.set(.86,.07,.86);b.position.set(p[0],.03,p[1]);world.add(b)});
- squareBushes(bush);
+ if(OP&&ENVM.scrub.ok)putProps(ENVM.scrub,bush.map(p=>[p[0]+rand(-.07,.07),p[1]+rand(-.07,.07),rand(0,6.28),rand(.92,1.08)]));else squareBushes(bush);
  // lamps + trees outside
  const pm=toon(0x3a3f4a),lm=basic(0xffd27a),tm=toon(0x3d8a34),tr=toon(0x6b4a2e);
  for(let z=G.oz+3;z<G.oz+H;z+=9)[G.ox-1.6,G.ox+W+1.6].forEach(x=>{const g=new THREE.Group();g.position.set(x,0,z);part(g,CYL,pm,0,1.2,0,.14,2.4,.14);part(g,BOX,pm,0,2.45,0,.36,.18,.36);part(g,BOX,lm,0,2.25,0,.26,.24,.26,0);world.add(g)});
@@ -2705,7 +2729,7 @@ function swapFlank(){AMF.side*=-1;AMF.t=AMF.dur;const sp=ammoSpot();moveAmmo(sp[
 function ammoWhere(v){if(mode==='skm')return ' near both bases';if(mode==='br')return '';if(!HPZ.on&&!flankOn())return ' at the centre';return (AMMO.x<0)!==!!(v&&v.team===1)?' on the left flank':' on the right flank'}
 function moveAmmo(x,z){AMMO.x=x;AMMO.z=z;if(AMMO.g)AMMO.g.position.set(x,AMMO.g.position.y,z);if(AMMO.pad)AMMO.pad.position.set(x,.03,z)}
 function initBox(A,x,z){A.active=false;A.t=MATCH()?20:3;A.prog=0;A.opener=null;A.drop=0;A.x=x;A.z=z;
- const g=new THREE.Group();const bx=toon(0x4a5530),st=toon(0xe8862a);part(g,BOX,bx,0,.32,0,.9,.6,.7,.045);part(g,BOX,st,0,.32,0,.92,.14,.72,0);part(g,BOX,toon(0x2e302b),0,.66,0,.94,.08,.74,.03);
+ const g=new THREE.Group();const bx=toon(0x4a5530),st=toon(0xe8862a);if(ENVM.ammo.ok)g.add(new THREE.Mesh(ENVM.ammo.g,propMat(ENVM.ammo)));else{part(g,BOX,bx,0,.32,0,.9,.6,.7,.045);part(g,BOX,st,0,.32,0,.92,.14,.72,0);part(g,BOX,toon(0x2e302b),0,.66,0,.94,.08,.74,.03)}
  const beam=new THREE.Mesh(CYL,basic(0xffb347,{transparent:true,opacity:.35,depthWrite:false}));beam.scale.set(.3,10,.3);beam.position.y=5;g.add(beam);g.userData.beam=beam;
  g.visible=false;g.position.set(A.x,0,A.z);world.add(g);A.g=g;
  const pad=new THREE.Mesh(RING,basic(0xffb347,{transparent:true,opacity:.5,depthWrite:false}));pad.scale.setScalar(1.3);pad.position.set(A.x,.03,A.z);world.add(pad);A.pad=pad;
@@ -3773,6 +3797,7 @@ function frame(t){requestAnimationFrame(frame);SHU.value=t/1000%3600;const raw=(
  for(const u of U)animUnit(u,dt);
  updFx(dt);updCam(dt);updAimViz();updHUD(dt);drawMM(dt);
  for(let i=0;i<sv.length;i+=3){sv[i].x=sv[i+1];sv[i].z=sv[i+2]}
+ {const e=EUP.value,on=P&&P.hidden&&!P.rig&&!P.dead?1:0;if(P){e.x=P.x;e.y=P.z}e.z+=(on-e.z)*Math.min(1,raw*9)}
  renderer.render(scene,camera);statsTick(raw,n,performance.now()-t0)}catch(err){console.error(err)}}
 function statsTick(raw,n,ms){if(!FX.stats)return;FX.fA=(FX.fA||0)+raw;FX.fN=(FX.fN||0)+1;FX.ticks+=n;FX.ms=Math.max(FX.ms,ms);if(FX.fA<.5)return;
  $('#fps').textContent=Math.round(FX.fN/FX.fA)+' fps · '+Math.round(FX.ticks/FX.fA)+' ticks/s · '+FX.ms.toFixed(1)+' ms';FX.fA=FX.fN=FX.ticks=0;FX.ms=0}
@@ -4239,6 +4264,7 @@ saveLo();
 // menu backdrop: show the TDM arena behind the menu
 function backdrop(){return;scene.remove(world);world=new THREE.Group();scene.add(world);G=tdmLevel(MAPS[LO.map].top);mode='tdm';buildLevel();mode=null;camX=0;camZ=0}LO.mode=LO.mode||'tdm';updMenuLo();
 requestAnimationFrame(frame);if(FX.stats)$('#fps').style.display='block';
+if(!/[?&]oldmap/.test(location.search))loadEnv();
 if(!/[?&]oldjax/.test(location.search))for(const k in MODEL)loadTri(k).catch(e=>console.warn('Operator model not loaded: '+k,e));
 }
 </script>
