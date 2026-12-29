@@ -1225,7 +1225,7 @@ const holdOf=id=>id==='volt'?HOLDS.blade:id==='cyclone'?HOLDS.hip:id==='magpie'|
 // everything on the torso except the head and the gun turns together, so the chest can blade while the gun keeps pointing where the Operator aims
 function addTwist(up,head,gun){const t=new THREE.Group();t.name='Chest';up.children.slice().forEach(c=>{if(c!==head&&c!==gun)t.add(c)});up.add(t);return t}
 // pose the chest, then turn and slightly stretch both arms so the gloves meet the gun
-function holdGun(o,h,id){const Q=holdOf(id),c=Math.cos(Q.tw),n=Math.sin(Q.tw);o.gun.position.set(-Q.x,o.hip+Q.y,Q.z);o.gz=Q.z;o.chest.rotation.y=-Q.tw;o.head.rotation.z=Q.tilt;
+function holdGun(o,h,id){o.h=h;const Q=holdOf(id),c=Math.cos(Q.tw),n=Math.sin(Q.tw);o.gun.position.set(-Q.x,o.hip+Q.y,Q.z);o.gz=Q.z;o.chest.rotation.y=-Q.tw;o.head.rotation.z=Q.tilt;
  [[o.aR,-1,h[0],h[1],.045],[o.aL,1,h[2],h[3],.05]].forEach(([a,s,z,y,out])=>{const sx=s*(s>0?.225:.25),sz=s>0?.05:.02;a.position.x=sx;a.position.z=sz;
   const wx=-Q.x+s*out,wz=Q.z+z,dx=wx*c+wz*n-sx,dy=o.hip+Q.y+y-a.position.y,dz=-wx*n+wz*c-sz,l=Math.hypot(dx,dy,dz);a.rotation.set(Math.atan2(-dz,-dy),0,Math.asin(dx/l));a.scale.y=clamp(l/.27,1,1.45)});o.aRx=o.aR.rotation.x;o.aLx=o.aL.rotation.x}
 const TEAMC=[0x3d8bff,0xff4a3a],MEC=0x7dff5a;for(let i=2;i<10;i++)TEAMC[i]=TEAMC[1]; // Battle Royale: every other team is an enemy, so red
@@ -1678,7 +1678,51 @@ function buildSculpt(op,ringC,sh){const S=SCULPT[op.kit],g=new THREE.Group(),mat
  const ring=new THREE.Mesh(RING,basic(ringC,{transparent:true,opacity:.85,depthWrite:false}));ring.scale.setScalar(.48);ring.position.y=.03;g.add(ring);
  const shield=new THREE.Mesh(SPH,basic(0x7fe0ff,{transparent:true,opacity:.25,depthWrite:false}));shield.scale.setScalar(1.35);shield.position.y=.65;shield.visible=false;g.add(shield);
  const chest=addTwist(up,head,gun);return gun.userData.op={g,body,up,chest,hip:.44,gz:.18,lL,lR,aL,aR,gun,head,jets,mats,ring,shield,aRx:-.7}}
-function buildOperator(op,ringC,sh){if(SCULPT[op.kit])return buildSculpt(op,ringC,sh);
+/* ---- Modelled Operators: one skinned, painted mesh from op/<file>. Until the files arrive (or if they can't), the sculpted version is used.
+   The game keeps moving the same simple groups (body, up, chest, head, legs, gun); triPose reads them and bends the real skeleton to match ---- */
+const MODEL={jax:{file:'op_jax',tall:1.36,jet:[.119,.125,-.25]}},TRIB=['Hip','Waist','Spine01','Spine02','Head','L_Clavicle','L_Upperarm','L_Forearm','L_Hand','R_Clavicle','R_Upperarm','R_Forearm','R_Hand','L_Thigh','L_Calf','L_Foot','R_Thigh','R_Calf','R_Foot'],TB={};TRIB.forEach((n,i)=>TB[n]=i);
+async function loadTri(kit){const d=MODEL[kit],K=d.tall/.981,[m,b]=await Promise.all([fetch('op/'+d.file+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('op/'+d.file+'.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})]),n=m.n,o=n*10+m.i*2;
+ const tex=f=>new Promise((ok,no)=>new THREE.TextureLoader().load('op/'+f,t=>{t.flipY=false;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());ok(t)},0,no));const [map,nor]=await Promise.all([tex(d.file+'.jpg'),tex(d.file+'_n.jpg')]);
+ const P=new Float32Array(n*3),pi=new Int16Array(b,0,n*3);for(let i=0;i<n*3;i++)P[i]=pi[i]/32767*K;const g=new THREE.BufferGeometry(),A=(k,a,s,z)=>g.setAttribute(k,new THREE.BufferAttribute(a,s,z));
+ A('position',P,3);A('uv',new Uint16Array(b,n*6,n*2),2,true);A('normal',new Int8Array(b,o,n*3),3,true);A('skinIndex',new Uint8Array(b,o+n*3,n*4),4);A('skinWeight',new Uint8Array(b,o+n*7,n*4),4,true);g.setIndex(new THREE.BufferAttribute(new Uint16Array(b,n*10,m.i),1));g.computeBoundingSphere();g.boundingSphere.radius*=1.35;
+ d.j=m.joints.map(v=>new THREE.Vector3(v[0]*K,v[1]*K,v[2]*K));d.inv=d.j.map(v=>new THREE.Matrix4().makeTranslation(-v.x,-v.y,-v.z));d.g=g;d.map=map;d.nor=nor;d.K=K;d.ok=true;
+ for(const k in PORT.c)if(k.startsWith('op')&&OPS[parseInt(k.slice(2))]&&OPS[parseInt(k.slice(2))].kit===kit)delete PORT.c[k];if(!mode){lobbyModel();if(CX.on||CX.v)try{renderCx()}catch(e){}}}
+// glowing parts are read from the paint; a worn shader recolours suit, armour, helmet and accents but keeps the painted shading
+function triMat(d,sh){const m=new THREE.MeshStandardMaterial({map:d.map,normalMap:d.nor,roughness:.62,metalness:0,skinning:true});m.normalScale.set(1,-1);const C=k=>({value:new THREE.Color(sh?sh[k]:0)}),u={uM:C('m'),uS:C('s'),uH:C('h'),uA:C('a'),uV:C('v'),uHY:{value:d.j[TB.Head].y+.03}};
+ m.customProgramCacheKey=()=>'tri'+(sh?1:0);m.onBeforeCompile=p=>{Object.assign(p.uniforms,u);
+  if(sh)p.vertexShader='varying float vBY;\n'+p.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBY=position.y;');
+  p.fragmentShader=(sh?'varying float vBY;uniform vec3 uM,uS,uH,uA,uV;uniform float uHY;\n':'')+p.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat triG=smoothstep(.2,.45,min(diffuseColor.g,diffuseColor.b)-diffuseColor.r);'+(sh?'{vec3 q=diffuseColor.rgb;float l=dot(q,vec3(.33)),rd=smoothstep(.1,.22,q.r-max(q.g,q.b)),hd=smoothstep(uHY-.02,uHY+.02,vBY);vec3 cl=mix(mix(uS*clamp(l/.3,.35,2.4),uH*clamp(l/.27,.35,1.6),hd),mix(uM*clamp(l/.3,.35,1.6),uA*clamp(l/.42,.4,1.4),hd),rd);diffuseColor.rgb=mix(cl,uV,triG);}':''))
+   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*triG*.75;')};return m}
+const TV=[...Array(12)].map(()=>new THREE.Vector3()),TM=[...Array(6)].map(()=>new THREE.Matrix4()),TQ=[...Array(4)].map(()=>new THREE.Quaternion()),TE=new THREE.Euler(),T1=new THREE.Vector3(1,1,1);
+class TriMesh extends THREE.SkinnedMesh{updateMatrixWorld(f){super.updateMatrixWorld(f);if(this.op)triPose(this.op,this)}}
+// bone = parent frame x move to the joint x turn (x size)
+const triSet=(M,par,j,q,s)=>M.compose(j,q,TV[11].setScalar(s||1)).premultiply(par);
+function triPose(o,me){const d=me.tri,J=d.j,B=me.skeleton.bones,W=n=>B[TB[n]].matrixWorld,Q=TQ[0],[body,up]=TM,rot=(x,y,z)=>Q.setFromEuler(TE.set(x,y,z));
+ o.body.updateMatrix();o.up.updateMatrix();o.gun.updateMatrix();o.chest.updateMatrix();body.copy(o.body.matrix);up.multiplyMatrices(body,o.up.matrix);
+ const tw=o.chest.rotation.y,br=Math.sin(o.up.position.y*60)*.0;
+ triSet(W('Hip'),up,J[TB.Hip],rot(0,tw*.12,0));triSet(W('Waist'),up,J[TB.Waist],rot(0,tw*.35,0));triSet(W('Spine01'),up,J[TB.Spine01],rot(0,tw*.7,0));triSet(W('Spine02'),up,J[TB.Spine02],rot(br,tw,0));
+ triSet(W('Head'),up,J[TB.Head],rot(o.head.rotation.x,o.head.rotation.y+tw*.12,o.head.rotation.z));
+ // legs: the knee gives as the leg swings back, and the boot stays level
+ [['L',o.lL],['R',o.lR]].forEach(([s,l])=>{const a=l.rotation.x,k=Math.abs(a)*.25+Math.max(0,a)*.9,th=W(s+'_Thigh'),ca=W(s+'_Calf'),H=TM[2].copy(body);H.elements[13]+=o.up.position.y*.6;
+  triSet(th,H,J[TB[s+'_Thigh']],rot(a*.85-k*.2,0,0));triSet(ca,th,TV[0].copy(J[TB[s+'_Calf']]).sub(J[TB[s+'_Thigh']]),rot(k,0,0));triSet(W(s+'_Foot'),ca,TV[0].copy(J[TB[s+'_Foot']]).sub(J[TB[s+'_Calf']]),rot(-(a*.85+k*.8)*.55,0,0))});
+ // arms: shoulder, elbow and glove reach for the grips, wherever the gun is right now
+ const sp=W('Spine02'),chest=TM[3].multiplyMatrices(up,o.chest.matrix);[['L',1,o.aL,2,.05],['R',-1,o.aR,0,.045]].forEach(([s,sg,a,hi,out])=>{const iu=TB[s+'_Upperarm'],iF=TB[s+'_Forearm'],ih=TB[s+'_Hand'],U=W(s+'_Upperarm'),F=W(s+'_Forearm');
+  triSet(W(s+'_Clavicle'),sp,TV[0].copy(J[TB[s+'_Clavicle']]).sub(J[TB.Spine02]),rot(0,0,0));
+  const S=TV[1].copy(J[iu]).sub(J[TB.Spine02]).applyMatrix4(sp),T=TV[2];if(o.h&&o.gun.visible)T.set(sg*out*.75,o.h[hi+1]-.012,o.h[hi]).applyMatrix4(o.gun.matrix).applyMatrix4(up);else{a.updateMatrix();T.set(0,-.25,0).applyMatrix4(a.matrix).applyMatrix4(chest)}
+  const u0=TV[3].copy(J[iF]).sub(J[iu]),f0=TV[4].copy(J[ih]).sub(J[iF]),pl=.062*d.K,l1=u0.length(),l2=f0.length()+pl,D=TV[5].copy(T).sub(S),ds=D.length()||.001,st=clamp(ds/((l1+l2)*.97),1,1.5),r1=l1*st,r2=l2*st,dd=clamp(ds,Math.abs(r1-r2)+.01,(r1+r2)*.999);D.divideScalar(ds);
+  const ca=clamp((r1*r1+dd*dd-r2*r2)/(2*r1*dd),-1,1),pole=TV[6].set(sg*.75,-1,-.35).transformDirection(chest);pole.addScaledVector(D,-pole.dot(D)).normalize();const E=TV[7].copy(S).addScaledVector(D,r1*ca).addScaledVector(pole,r1*Math.sqrt(1-ca*ca));
+  // each piece turns the shortest way from its rest direction, seen from the chest, so the gloves never twist
+  const cq=TQ[1].setFromRotationMatrix(chest),ci=TQ[2].copy(cq).invert(),turn=(M,at,to,rest)=>{const v=TV[8].copy(to).sub(at).normalize().applyQuaternion(ci);Q.setFromUnitVectors(TV[9].copy(rest).normalize(),v).premultiply(cq);M.compose(at,Q,TV[10].setScalar(st))};
+  turn(U,S,E,u0);turn(F,E,T,f0);W(s+'_Hand').copy(F).multiply(TM[4].makeTranslation(f0.x,f0.y,f0.z))})}
+function buildTri(op,ringC,sh){const d=MODEL[op.kit],g=new THREE.Group(),H=.44;g.userData.ns=1;g.name=op.name;const G3=(n,p,x,y)=>{const b=new THREE.Group();b.name=n;b.position.set(x,y,0);p.add(b);return b};
+ const body=G3('Root',g,0,0),lL=G3('Leg_L',body,.1,H),lR=G3('Leg_R',body,-.1,H),up=G3('Torso',body,0,0),aL=G3('Arm_L',up,.262,H+.29),aR=G3('Arm_R',up,-.262,H+.29),head=G3('Head',up,0,H+.63),gun=G3('Weapon',up,-GUNX,H+.12);gun.position.z=.18;aL.rotation.set(-.95,0,.5);aR.rotation.set(-.7,0,-.08);
+ const jets=[-1,1].map(s=>{const j=new THREE.Mesh(SPH,basic(0x6ff8ff,{transparent:true,opacity:.9}));j.position.set(s*d.jet[0],H+d.jet[1],d.jet[2]);j.scale.setScalar(.01);up.add(j);return j});
+ const blob=new THREE.Mesh(DISC,basic(0x000000,{transparent:true,opacity:.28,depthWrite:false}));blob.scale.setScalar(.45);blob.position.y=.015;g.add(blob);
+ const ring=new THREE.Mesh(RING,basic(ringC,{transparent:true,opacity:.85,depthWrite:false}));ring.scale.setScalar(.48);ring.position.y=.03;g.add(ring);
+ const shield=new THREE.Mesh(SPH,basic(0x7fe0ff,{transparent:true,opacity:.25,depthWrite:false}));shield.scale.setScalar(1.35);shield.position.y=.65;shield.visible=false;g.add(shield);
+ const chest=addTwist(up,head,gun),m=triMat(d,sh),me=new TriMesh(d.g,m);me.name='Body';me.tri=d;me.bindMode='detached';me.bind(new THREE.Skeleton(d.j.map(()=>{const b=new THREE.Bone();b.matrixAutoUpdate=false;return b}),d.inv),new THREE.Matrix4());g.add(me);
+ const o=gun.userData.op={g,body,up,chest,hip:H,gz:.18,lL,lR,aL,aR,gun,head,jets,mats:[m],ring,shield,aRx:-.7,tri:me};me.op=o;triPose(o,me);return o}
+function buildOperator(op,ringC,sh){if(MODEL[op.kit]&&MODEL[op.kit].ok)return buildTri(op,ringC,sh);if(SCULPT[op.kit])return buildSculpt(op,ringC,sh);
  const g=new THREE.Group(),mats=[];g.userData.ns=1;const M=(c,r,k)=>{const m=shMat(c,sh,r,k);mats.push(m);return m}; // ns: in rooms every device builds bodies itself, so they're never sent as objects
  const q=(p,geo,mat,x,y,z,sx,sy,sz,t)=>part(p,geo,mat,x,y,z,sx,sy,sz,t===0?0:.026);
  const c1=M(op.c1,'m'),c2=M(op.c2,'s'),dk=M(0x26252b),gm=M(0x3a3d44),hel=M(op.helm||0x5d626b,'h'),acc=M(0xe8862a,'a'),skin=M(op.skin||0xe8b48a),wht=M(0xf2f2f2),vis=basic(sh?sh.v:op.visor);mats.push(vis);
@@ -4195,6 +4239,7 @@ saveLo();
 // menu backdrop: show the TDM arena behind the menu
 function backdrop(){return;scene.remove(world);world=new THREE.Group();scene.add(world);G=tdmLevel(MAPS[LO.map].top);mode='tdm';buildLevel();mode=null;camX=0;camZ=0}LO.mode=LO.mode||'tdm';updMenuLo();
 requestAnimationFrame(frame);if(FX.stats)$('#fps').style.display='block';
+if(!/[?&]oldjax/.test(location.search))for(const k in MODEL)loadTri(k).catch(e=>console.warn('Operator model not loaded: '+k,e));
 }
 </script>
 <script>/* home-screen app: offline cache when hosted (ignored anywhere it can't run) */
