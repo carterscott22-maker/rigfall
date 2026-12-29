@@ -1045,9 +1045,15 @@ function deckPaint(K){const W=G.W,H=G.H,fl=(x,z)=>cellAt(x,z)===0,cz=G.oz+H/2;
  for(let z=G.oz+.4;z<G.oz+H-.4;z+=1.5)if(fl(G.ox+W/2,z+.35)&&fl(G.ox+W/2,z-.1)){K.at(G.ox+W/2,z+.35,0,.004);K.p(KG.box,0xe8c232,0,0,0,.14,.006,.9,0,0,0,0)}
  [G.ox+1.15,G.ox+W-1.15].forEach(x=>{for(let z=G.oz+.5;z<G.oz+H-.5;z+=.5)if(fl(x,z)){K.at(x,z,0,.004);K.p(KG.box,0xeeeeee,0,0,0,.1,.006,.52,0,0,0,0)}});
  [[-5,G.oz+1.5,G.oz+7.5],[5,G.oz+H-7.5,G.oz+H-1.5]].forEach(c=>[-.28,.28].forEach(dx=>{for(let z=c[1];z<c[2];z+=.5)if(fl(c[0]+dx,z)){K.at(c[0]+dx,z+.25,0,.004);K.p(KG.box,0x2a2c31,0,0,0,.07,.006,.52,0,0,0,0)}}));
+ if(ENVF.deck)return;
  for(let r=0;r<H;r++)for(let c=0;c<W;c++){if(G.c[r*W+c]!==3)continue;const x=G.ox+c+.5,z=G.oz+r+.5;
   [-1,1].forEach(sd=>{if(cellAt(x,z+sd)===3)return;for(let k=0;k<2;k++){if(Math.random()<.6)continue;K.at(x-.25+k*.5+rand(-.08,.08),z+sd*.5,rand(-.25,.25));K.p(KG.box,kpick([0x6b7076,0x585d63,0x7a4a2a]),0,.04,sd*rand(-.02,.06),rand(.35,.5),.07,rand(.14,.26),sd*rand(.15,.45),0,rand(-.2,.2))}})}}
-function dockWater(K,water){for(const p of water){K.at(p[0],p[1],0);K.p(KG.box,0x5f5443,0,.012,0,1.002,.02,1.002,0,0,0,0);
+// on the painted deck: round puddles that run together, each layer drawn over the one before
+function softPuddles(water){if(!water.length)return;const bl=n=>{const s=new THREE.Shape();for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,r=.5+.03*Math.sin(a*3+1)+.02*Math.sin(a*5);i?s.lineTo(Math.cos(a)*r,Math.sin(a)*r):s.moveTo(Math.cos(a)*r,Math.sin(a)*r)}return new THREE.ShapeGeometry(s).rotateX(-Math.PI/2)},g=bl(28),mx=new THREE.Matrix4(),v=new THREE.Vector3(),sp=water.map(p=>[p[0]+rand(-.05,.05),p[1]+rand(-.05,.05),rand(0,6.28),rand(.95,1.04)]),n0=sp.length;
+ water.forEach(p=>[[1,0],[0,1],[1,1]].forEach(o=>{if([[o[0],o[1]],[o[0],0],[0,o[1]]].every(q=>water.some(w=>Math.abs(w[0]-p[0]-q[0])<.1&&Math.abs(w[1]-p[1]-q[1])<.1)))sp.push([p[0]+o[0]/2,p[1]+o[1]/2,rand(0,6.28),.94])}));
+ const lay=(col,y,L)=>{if(!L.length)return;const im=new THREE.InstancedMesh(g,basic(col),L.length);L.forEach((p,i)=>{mx.makeRotationY(p[2]).scale(v.set(p[3],1,p[4]||p[3]));mx.setPosition(p[0],y,p[1]);im.setMatrixAt(i,mx)});im.frustumCulled=false;world.add(im)};
+ lay(0x7b7f88,.008,sp.map(p=>[p[0],p[1],p[2],p[3]*1.2]));lay(0x4d949e,.013,sp.map(p=>[p[0],p[1],p[2],p[3]*1.08]));lay(0x5fabb3,.018,sp.map(p=>[p[0]+.02,p[1]+.05,p[2],p[3]*.94]));lay(0xb4dfe0,.023,sp.slice(0,n0).filter(()=>Math.random()<.5).map(p=>[p[0]-.16,p[1]-.2,.35,.3,.09]))}
+function dockWater(K,water){if(ENVF.deck)return softPuddles(water);for(const p of water){K.at(p[0],p[1],0);K.p(KG.box,0x5f5443,0,.012,0,1.002,.02,1.002,0,0,0,0);
  K.p(KG.cyl,0x4c8a86,rand(-.12,.12),.026,rand(-.12,.12),rand(.7,.95),.012,rand(.7,.95),0,0,0,0);K.p(KG.cyl,0x7cc0b6,rand(-.2,.2),.034,rand(-.2,.2),rand(.2,.35),.005,rand(.15,.3),0,0,0,0);
  if(Math.random()<.2)K.p(KG.ico,KC.dirt2,rand(-.35,.35),.03,rand(-.35,.35),.2,.08,.16,0,rand(0,6),0,0)}}
 // grassy, tile-square bushes: a turf block plus tufts, colours per theme
@@ -1060,26 +1066,37 @@ function squareBushes(bush){if(!bush.length)return;const th=BUSHC[G.theme]||BUSH
   for(let k=0;k<T;k++){const h=rand(.3,.55),s=rand(.22,.34);e.set(rand(-.25,.25),rand(0,6),rand(-.25,.25));q.setFromEuler(e);mx.compose(new THREE.Vector3(t[0]+rand(-.36,.36),.44+h/2,t[1]+rand(-.36,.36)),q,new THREE.Vector3(s,h,s));tf.setMatrixAt(i*T+k,mx);col.setHex(kpick(th[1])).multiplyScalar(rand(.92,1.08));tf.setColorAt(i*T+k,col)}});
  world.add(io);world.add(im);world.add(tf)}
 function dressCover(K,crates){const th=G.theme;
- for(const r of th==='outpost'?envCover():coverRects(1)){const L=Math.max(r.w,r.d),S=Math.min(r.w,r.d);const f=pickWall(th,r,L,S),jt=f===kKeel||f===kIsland||f===kBoxcar?.015:.16/L;K.at(r.x,r.z,(r.d>r.w?Math.PI/2:0)+rand(-jt,jt));f(K,L,S)}
- for(const r of coverRects(2)){const L=Math.max(r.w,r.d),S=Math.min(r.w,r.d),f=pickCrate(th,r,L,S);if(!f){for(let a=r.r0;a<=r.r1;a++)for(let b=r.c0;b<=r.c1;b++)crates.push([G.ox+b+.5+rand(-.03,.03),G.oz+a+.5+rand(-.03,.03),th==='frost'?0x9a7a52:th==='jungle'?0xa07a45:0x7d8448,rand(.84,.98),rand(-.1,.1)]);continue}K.at(r.x,r.z,(r.d>r.w?Math.PI/2:0)+rand(-.1,.1)/L);f(K,L,S)}}
+ for(const r of th==='outpost'?envCover():th==='dock'?envDock(1):coverRects(1)){const L=Math.max(r.w,r.d),S=Math.min(r.w,r.d);const f=pickWall(th,r,L,S),jt=f===kKeel||f===kIsland||f===kBoxcar?.015:.16/L;K.at(r.x,r.z,(r.d>r.w?Math.PI/2:0)+rand(-jt,jt));f(K,L,S)}
+ for(const r of th==='dock'?envDock(2):coverRects(2)){const L=Math.max(r.w,r.d),S=Math.min(r.w,r.d),f=pickCrate(th,r,L,S);if(!f){for(let a=r.r0;a<=r.r1;a++)for(let b=r.c0;b<=r.c1;b++)crates.push([G.ox+b+.5+rand(-.03,.03),G.oz+a+.5+rand(-.03,.03),th==='frost'?0x9a7a52:th==='jungle'?0xa07a45:0x7d8448,rand(.84,.98),rand(-.1,.1)]);continue}K.at(r.x,r.z,(r.d>r.w?Math.PI/2:0)+rand(-.1,.1)/L);f(K,L,S)}}
 
 /* ---- Modelled map pieces: painted props from env/<file>, used once they have loaded (the built-in shapes until then, or if they can't load).
    Looks only: collision, cover and hiding stay on the grid. w = footprint in tiles ---- */
-const ENVM={crate:{file:'env_crate',w:1,lit:1.4},scrub:{file:'env_scrub',w:1.42,fade:true},ammo:{file:'env_ammo',w:1.08,lit:1.25},wall:{file:'env_wall',w:2,lit:.9},bags:{file:'env_bags',w:2,lit:.92}},ENVF={sand:null},EUP={value:new THREE.Vector4(0,0,0,0)};
+const ENVM={crate:{file:'env_crate',w:1,lit:1.4},scrub:{file:'env_scrub',w:1.42,fade:true},ammo:{file:'env_ammo',w:1.08,lit:1.25},wall:{file:'env_wall',w:2,lit:.9},bags:{file:'env_bags',w:2,lit:.92},cont:{file:'env_cont',w:2,dye:.78},drum:{file:'env_drum',w:.5,dye:.82},block:{file:'env_block',w:2}},ENVF={sand:null,deck:null},EUP={value:new THREE.Vector4(0,0,0,0)};
 const envTex=f=>new Promise((ok,no)=>new THREE.TextureLoader().load('env/'+f,ok,0,no));
 async function loadProp(d){const get=x=>fetch('env/'+d.file+x).then(r=>{if(!r.ok)throw 0;return x==='.bin'?r.arrayBuffer():r.json()}),[m,b,map,nor]=await Promise.all([get('.json'),get('.bin'),envTex(d.file+'.jpg'),envTex(d.file+'_n.jpg')]),n=m.n,P=new Float32Array(n*3),pi=new Int16Array(b,0,n*3);
  for(let i=0;i<n*3;i++)P[i]=pi[i]/16384*d.w;[map,nor].forEach(t=>{t.flipY=false;t.anisotropy=4});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(new Uint16Array(b,n*6,n*2),2,true));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b,n*10+m.i*2,n*3),3,true));
  g.setIndex(new THREE.BufferAttribute(new Uint16Array(b,n*10,m.i),1));g.computeBoundingSphere();d.g=g;d.map=map;d.nor=nor;d.h=m.size[1]*d.w;d.sx=m.size[0]*d.w;d.sz=m.size[2]*d.w;d.ok=true}
 // leaves next to your own Operator turn see-through while you hide in them, so you never lose sight of yourself
-function propMat(d){const m=new THREE.MeshStandardMaterial({map:d.map,normalMap:d.nor,roughness:.85,metalness:0});m.normalScale.set(1,-1);m.color.setScalar(d.lit||1);if(!d.fade)return m;
+function propMat(d){const m=new THREE.MeshStandardMaterial({map:d.map,normalMap:d.nor,roughness:.85,metalness:0});m.normalScale.set(1,-1);m.color.setScalar(d.lit||1);if(d.dye){m.customProgramCacheKey=()=>'envdye'+d.dye;
+  // the painted shell takes the piece's own colour; dark metal parts keep theirs
+  m.onBeforeCompile=p=>{p.fragmentShader=p.fragmentShader.replace('#include <color_fragment>','{vec3 t=diffuseColor.rgb;float a=max(t.r,max(t.g,t.b)),b=min(t.r,min(t.g,t.b));diffuseColor.rgb=mix(t,vColor*(a/'+d.dye.toFixed(3)+'),smoothstep(.3,.55,(a-b)/max(a,.001)));}')}}if(!d.fade)return m;
  m.customProgramCacheKey=()=>'envfade';m.onBeforeCompile=p=>{p.uniforms.uEP=EUP;p.vertexShader='varying vec2 vEW;\n'+p.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nvEW=(instanceMatrix*vec4(position,1.)).xz;\n#else\nvEW=vec2(1e5);\n#endif');
   p.fragmentShader='varying vec2 vEW;uniform vec4 uEP;\n'+p.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n{float k=uEP.z*(1.-smoothstep(.55,1.25,distance(vEW,uEP.xy)))*.56;vec2 q=floor(gl_FragCoord.xy),h=floor(q*.5);float b=fract(h.x/2.+h.y*h.y*.75)*.25+fract(q.x/2.+q.y*q.y*.75);if(k>b+.03)discard;}')};return m}
 const envShade=canvasTex(64,64,g=>{const q=g.createRadialGradient(32,32,8,32,32,31);q.addColorStop(0,'rgba(60,36,14,.5)');q.addColorStop(.6,'rgba(60,36,14,.3)');q.addColorStop(1,'rgba(60,36,14,0)');g.fillStyle=q;g.fillRect(0,0,64,64)});
-// list: [x, z, turn, size, stretch x, y, z]; one draw call for the pieces and one for the soft shade under them
-function putProps(d,list){if(!list.length)return;const im=new THREE.InstancedMesh(d.g,propMat(d),list.length),sh=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),basic(0xffffff,{map:envShade,transparent:true,depthWrite:false}),list.length),mx=new THREE.Matrix4(),v=new THREE.Vector3(),c=new THREE.Color();
- list.forEach((p,i)=>{const a=p[4]||1,b=p[6]||1;mx.makeRotationY(p[2]).scale(v.set(p[3]*a,p[3]*(p[5]||1),p[3]*b));mx.setPosition(p[0],0,p[1]);im.setMatrixAt(i,mx);im.setColorAt(i,c.setScalar(rand(.93,1.05)));const s=p[3]*1.32;mx.makeRotationY(p[2]).scale(v.set(d.sx*a*s,1,d.sz*b*s));mx.setPosition(p[0]+.05,.012,p[1]+.05);sh.setMatrixAt(i,mx)});im.frustumCulled=sh.frustumCulled=false;sh.renderOrder=-1;world.add(sh);world.add(im)}
-function loadEnv(){for(const k in ENVM)loadProp(ENVM[k]).catch(e=>console.warn('Map piece not loaded: '+k,e));envTex('env_sand.jpg').then(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;ENVF.sand=t}).catch(()=>{})}
+// list: [x, z, turn, size, stretch x, y, z, colour]; one draw call for the pieces and one for the soft shade under them
+function putProps(d,list){if(!list.length)return;const im=new THREE.InstancedMesh(d.g,propMat(d),list.length),sh=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),basic(G.theme==='dock'?0x5a7cc0:0xffffff,{map:envShade,transparent:true,depthWrite:false}),list.length),mx=new THREE.Matrix4(),v=new THREE.Vector3(),c=new THREE.Color();
+ list.forEach((p,i)=>{const a=p[4]||1,b=p[6]||1;mx.makeRotationY(p[2]).scale(v.set(p[3]*a,p[3]*(p[5]||1),p[3]*b));mx.setPosition(p[0],0,p[1]);im.setMatrixAt(i,mx);if(p[7])c.setHex(p[7]).multiplyScalar(rand(.95,1.05));else c.setScalar(rand(.93,1.05));im.setColorAt(i,c);const s=p[3]*1.32;mx.makeRotationY(p[2]).scale(v.set(d.sx*a*s,1,d.sz*b*s));mx.setPosition(p[0]+.05,.012,p[1]+.05);sh.setMatrixAt(i,mx)});im.frustumCulled=sh.frustumCulled=false;sh.renderOrder=-1;world.add(sh);world.add(im)}
+function loadEnv(){for(const k in ENVM)loadProp(ENVM[k]).catch(e=>console.warn('Map piece not loaded: '+k,e));for(const k in ENVF)envTex('env_'+k+'.jpg').then(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;ENVF[k]=t}).catch(()=>{})}
 
+// Dry Dock cover. type 1: roadblocks. type 2: containers on 2+ tile pieces, drums or a crate on single tiles. Returns what it could not draw
+const DYE=[0xc8622e,0x2f8a8f,0x3a6ea5,0x4c8a52],DRY=[0xd9962e,0xb5452f,0x3a6ea5,0x6f7a3a];
+function envDock(type){const L1={block:[],cont:[],drum:[],crate:[]},rest=[],row=(d,out,x,z,X,L,n,y,col)=>{const lx=d.sx>=d.sz,l=L/n/d.w,e=.97/Math.min(d.sx,d.sz);for(let i=0;i<n;i++){const o=(i+.5)*L/n-L/2;out.push([x+(X?o:0),z+(X?0:o),(lx===X?0:Math.PI/2)+(Math.random()<.5?Math.PI:0),.985,lx?l:e,y,lx?e:l,col&&col()])}};
+ for(const r of coverRects(type)){const X=r.w>=r.d,L=Math.max(r.w,r.d),S=Math.min(r.w,r.d);
+  if(type===1&&ENVM.block.ok){for(let b=0;b<S;b++){const o=b+.5-S/2;row(ENVM.block,L1.block,r.x+(X?0:o),r.z+(X?o:0),X,L,Math.max(1,Math.round(L/2+.1)),.84)}}
+  else if(type===2&&L>1&&ENVM.cont.ok){for(let b=0;b<S;b++){const o=b+.5-S/2;row(ENVM.cont,L1.cont,r.x+(X?0:o),r.z+(X?o:0),X,L,Math.max(1,Math.floor(L/2)),.92,()=>kpick(DYE))}}
+  else if(type===2&&L===1&&ENVM.drum.ok){if(ENVM.crate.ok&&Math.random()<.35)L1.crate.push([r.x,r.z,(Math.random()*4|0)*Math.PI/2+rand(-.06,.06),.99]);else{const a=rand(0,6.28),c=kpick(DRY);for(let i=0;i<3;i++)L1.drum.push([r.x+Math.sin(a+i*2.094)*.26,r.z+Math.cos(a+i*2.094)*.26,rand(0,6.28),rand(.96,1.03),1,1,1,Math.random()<.7?c:kpick(DRY)])}}
+  else rest.push(r)}
+ for(const k in L1)putProps(ENVM[k],L1[k]);return rest}
 // Outpost cover: broken walls on 2-tile pieces (rubble end toward the opening), sandbags on 1 and 3-4 tile pieces. Returns what it could not draw
 function envCover(){const wl=[],bg=[],rest=[],open=(c,r)=>{if(c<0||r<0||c>=G.W||r>=G.H)return 0;const t=G.c[r*G.W+c];return t!==1&&t!==2};
  for(const r of coverRects(1)){const X=r.w>=r.d,L=Math.max(r.w,r.d),S=Math.min(r.w,r.d);
@@ -1089,8 +1106,8 @@ function envCover(){const wl=[],bg=[],rest=[],open=(c,r)=>{if(c<0||r<0||c>=G.W||
  putProps(ENVM.wall,wl);putProps(ENVM.bags,bg);return rest}
 function buildLevel(){
  const W=G.W,H=G.H,cx=G.ox+W/2,cz=G.oz+H/2;
- const GD=GND[G.theme]||GND.def,OP=G.theme==='outpost',sand=OP&&ENVF.sand,gt=(sand||GD.tex).clone();gt.needsUpdate=true;gt.repeat.set(W/(sand?8:4),H/(sand?8:4));
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(W,H),toon(sand?0xcccbc0:0xffffff,{map:gt}));ground.rotation.x=-Math.PI/2;ground.position.set(cx,0,cz);world.add(ground);
+ const GD=GND[G.theme]||GND.def,OP=G.theme==='outpost',DK=G.theme==='dock',sand=OP?ENVF.sand:DK&&ENVF.deck,gt=(sand||GD.tex).clone();gt.needsUpdate=true;gt.repeat.set(W/(sand?8:4),H/(sand?8:4));
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(W,H),toon(sand?(DK?0xc4c8cc:0xcccbc0):0xffffff,{map:gt}));ground.rotation.x=-Math.PI/2;ground.position.set(cx,0,cz);world.add(ground);
  const walls=[],crates=[],bush=[],water=[],supply=[],TH=G.theme,DR=!!TH&&TH!=='trn';
  grass.material.color.setHex(GD.out);scene.background.setHex(GD.bg);
  for(let r=-1;r<=H;r++)for(let c=-1;c<=W;c++){const x=G.ox+c+.5,z=G.oz+r+.5;const t=(c<0||r<0||c>=W||r>=H)?9:G.c[r*W+c];
@@ -1099,7 +1116,7 @@ function buildLevel(){
  if(DR){const K=mkKit();dressCover(K,crates);if(TH==='dock'){dockSet(K);deckPaint(K);dockWater(K,water);water.length=0}else if(TH==='jungle'){jungleSet(K,water);water.length=0}else if(TH==='frost'){frostSet(K,water);water.length=0}K.build();if(TH==='dock'){groundText('07',G.ox+G.W/2,G.oz+3.6,4.6,'rgba(255,255,255,.42)');groundText('07',G.ox+G.W/2,G.oz+G.H-3.6,4.6,'rgba(255,255,255,.42)')}}
  blocks(walls,blockTex);if(OP&&ENVM.crate.ok)putProps(ENVM.crate,crates.map(p=>[p[0],p[1],(Math.random()*4|0)*Math.PI/2+p[4]*.6,rand(.96,1.02)]));else blocks(crates,crateTex);supply.forEach(p=>makeCrate(p[0],p[1],p[2]));
  const wm=toon(0x2b8fd6),wr=toon(0x7fd4f0);water.forEach(p=>{const a=new THREE.Mesh(BOX,wr);a.scale.set(1,.05,1);a.position.set(p[0],.02,p[1]);world.add(a);const b=new THREE.Mesh(BOX,wm);b.scale.set(.86,.07,.86);b.position.set(p[0],.03,p[1]);world.add(b)});
- if(OP&&ENVM.scrub.ok)putProps(ENVM.scrub,bush.map(p=>[p[0]+rand(-.07,.07),p[1]+rand(-.07,.07),rand(0,6.28),rand(.92,1.08)]));else squareBushes(bush);
+ if((OP||DK)&&ENVM.scrub.ok)putProps(ENVM.scrub,bush.map(p=>[p[0]+rand(-.07,.07),p[1]+rand(-.07,.07),rand(0,6.28),rand(.92,1.08),1,1,1,DK?0xe6d8b0:0]));else squareBushes(bush);
  // lamps + trees outside
  const pm=toon(0x3a3f4a),lm=basic(0xffd27a),tm=toon(0x3d8a34),tr=toon(0x6b4a2e);
  for(let z=G.oz+3;z<G.oz+H;z+=9)[G.ox-1.6,G.ox+W+1.6].forEach(x=>{const g=new THREE.Group();g.position.set(x,0,z);part(g,CYL,pm,0,1.2,0,.14,2.4,.14);part(g,BOX,pm,0,2.45,0,.36,.18,.36);part(g,BOX,lm,0,2.25,0,.26,.24,.26,0);world.add(g)});
