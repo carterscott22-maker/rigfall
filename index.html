@@ -1536,7 +1536,7 @@ function vestKit(put,H,K,collar){const LR=[-1,1];
 function sleeve(put,b,s,K,cuff){put(b,'suit',gLoft([[-.165,.068,.07],[-.13,.08,.082],[-.095,.071,.073],[-.045,.082,.085],[.01,.076,.08],[.045,.045,.05]],10,1,2),0,0,0,0,0,0,K);
  if(cuff)put(b,typeof cuff==='string'?cuff:'suit',gLoft([[-.196,.07,.074],[-.186,.084,.088],[-.146,.087,.091],[-.136,.076,.08]],10,1,1),0,0,0,0,0,0,K);
  put(b,'plate',gBox(.03,.115,.115,.012),s*.084,-.046,0,0,0,s*.16,K);put(b,'white',gBadge(.066),s*.1035,-.042,0,0,s*Math.PI/2,0);mitt(put,b,s,K)}
-function trousers(put,b,s,K,L,toe){put(b,'suit',gLoft([[-.262,.09,.097],[-.242,.116,.124],[-.2,.117,.125],[-.145,.096,.102],[.0,.096,.105],[.04,.07,.085]],12,.9,0),0,0,0,0,0,0,K);
+function trousers(put,b,s,K,L,toe){put(b,'suit',gLoft([[-.262,.09,.097],[-.242,.116,.124],[-.2,.117,.125],[-.145,.096,.102],[-.105,.097,.104],[-.06,.097,.105],[.0,.096,.105],[.04,.07,.085]],12,.9,0),0,0,0,0,0,0,K);
  put(b,'dark',gLoft([[-.142,.094,.1],[-.112,.107,.113],[-.082,.094,.1]],12,.9,0),0,0,0);
  put(b,'dark',gStud(.166,.19,.05,.022),0,-.112,.092,0,0,0,K);put(b,'knee',gBox(.136,.138,.04,.018),0,-.108,.122);[-1,1].forEach(i=>[-1,1].forEach(j=>put(b,'plate',gDot(.0125,6),i*.044,-.108+j*.044,.1425,0,0,0)));boot(put,b,s,K,L,toe)}
 /* Jax: matches the four-view art sheet. Sizes are metres before the in-game scale; front is +z, origin between the soles */
@@ -1888,12 +1888,12 @@ function buildSculpt(op,ringC,sh){const S=SCULPT[op.kit],g=new THREE.Group(),mat
  const T=Object.assign(S.mats(M,C,sh),{vis,out:OUT});if(T.cyan)mats.push(T.cyan);
  const G3=(n,p,x,y)=>{const b=new THREE.Group();b.name=n;b.position.set(x,y,0);p.add(b);return b},body=G3('Root',g,0,0),lL=G3('Leg_L',body,C.legX,H),lR=G3('Leg_R',body,-C.legX,H),up=G3('Torso',body,0,0),aL=G3('Arm_L',up,C.armX,H+.29),aR=G3('Arm_R',up,-C.armX,H+.29),head=G3('Head',up,0,H+.63),gun=G3('Weapon',up,-GUNX,H+.12);
  gun.position.z=.18;head.scale.setScalar(C.head);aL.rotation.set(-.95,0,.5);aR.rotation.set(-.7,0,-.08);
- const GG=S.geo(),bones={head,up,aL,aR,lL,lR};for(const b in bones)for(const r in GG[b]){const m=new THREE.Mesh(GG[b][r],T[r]);m.name=bones[b].name+'_'+r;if(r==='out')m.userData.out=1;bones[b].add(m)}
+ const GG=S.geo(),bones={head,up,aL,aR};for(const b in bones)for(const r in GG[b]){const m=new THREE.Mesh(GG[b][r],T[r]);m.name=bones[b].name+'_'+r;if(r==='out')m.userData.out=1;bones[b].add(m)}
  const jets=[-1,1].map(s=>{const j=new THREE.Mesh(SPH,basic(0x6ff8ff,{transparent:true,opacity:.9}));j.position.set(s*S.jet[0],H+S.jet[1],S.jet[2]);j.scale.setScalar(.01);up.add(j);return j});
  const blob=new THREE.Mesh(DISC,basic(0x000000,{transparent:true,opacity:.28,depthWrite:false}));blob.scale.setScalar(.45);blob.position.y=.015;g.add(blob);
  const ring=new THREE.Mesh(RING,basic(ringC,{transparent:true,opacity:.85,depthWrite:false}));ring.scale.setScalar(.48);ring.position.y=.03;g.add(ring);
  const shield=new THREE.Mesh(SPH,basic(0x7fe0ff,{transparent:true,opacity:.25,depthWrite:false}));shield.scale.setScalar(1.35);shield.position.y=.65;shield.visible=false;g.add(shield);
- const chest=addTwist(up,head,gun);return gun.userData.op={g,body,up,chest,hip:.44,gz:.18,lL,lR,aL,aR,gun,head,jets,mats,ring,shield,aRx:-.7}}
+ const chest=addTwist(up,head,gun),o=gun.userData.op={g,body,up,chest,hip:.44,gz:.18,lL,lR,aL,aR,gun,head,jets,mats,ring,shield,aRx:-.7},TL=Object.assign(S.mats(M,C,sh),{vis:basic(vis.color.getHex())});if(TL.cyan)mats.push(TL.cyan);sculptLegs(o,S,TL);return o}
 /* ---- Modelled Operators: one skinned, painted mesh from op/<file>. Until the files arrive (or if they can't), the sculpted version is used.
    The game keeps moving the same simple groups (body, up, chest, head, legs, gun); triPose reads them and bends the real skeleton to match ---- */
 const MODEL={jax:{file:'op_jax',tall:1.36,jet:[.119,.125,-.25]}},TRIB=['Hip','Waist','Spine01','Spine02','Head','L_Clavicle','L_Upperarm','L_Forearm','L_Hand','R_Clavicle','R_Upperarm','R_Forearm','R_Hand','L_Thigh','L_Calf','L_Foot','R_Thigh','R_Calf','R_Foot'],TB={};TRIB.forEach((n,i)=>TB[n]=i);
@@ -1919,8 +1919,7 @@ function triPose(o,me){const d=me.tri,J=d.j,B=me.skeleton.bones,W=n=>B[TB[n]].ma
  triSet(W('Hip'),up,J[TB.Hip],rot(0,tw*.12,0));triSet(W('Waist'),up,J[TB.Waist],rot(0,tw*.35,0));triSet(W('Spine01'),up,J[TB.Spine01],rot(0,tw*.7,0));triSet(W('Spine02'),up,J[TB.Spine02],rot(br,tw,0));
  triSet(W('Head'),up,J[TB.Head],rot(o.head.rotation.x,o.head.rotation.y+tw*.12,o.head.rotation.z));
  // legs: the knee gives as the leg swings back, and the boot stays level
- [['L',o.lL],['R',o.lR]].forEach(([s,l])=>{const a=l.rotation.x,k=Math.abs(a)*.25+Math.max(0,a)*.9,th=W(s+'_Thigh'),ca=W(s+'_Calf'),H=TM[2].copy(body);H.elements[13]+=o.up.position.y*.6;
-  triSet(th,H,J[TB[s+'_Thigh']],rot(a*.85-k*.2,0,0));triSet(ca,th,TV[0].copy(J[TB[s+'_Calf']]).sub(J[TB[s+'_Thigh']]),rot(k,0,0));triSet(W(s+'_Foot'),ca,TV[0].copy(J[TB[s+'_Foot']]).sub(J[TB[s+'_Calf']]),rot(-(a*.85+k*.8)*.55,0,0))});
+ o.legs.forEach((L,i)=>{const s=i?'R':'L',th=W(s+'_Thigh'),ca=W(s+'_Calf'),ft=W(s+'_Foot'),t=(i?.355:-.3);L.hip.updateMatrix();L.knee.updateMatrix();L.foot.updateMatrix();th.multiplyMatrices(body,L.hip.matrix);ca.multiplyMatrices(th,L.knee.matrix);ft.multiplyMatrices(ca,L.foot.matrix).multiply(TM[4].makeRotationY(t));ca.multiply(TM[4].makeRotationY(t*.5))});
  // arms: shoulder, elbow and glove reach for the grips, wherever the gun is right now
  const sp=W('Spine02'),chest=TM[3].multiplyMatrices(up,o.chest.matrix);[['L',1,o.aL,2,.05],['R',-1,o.aR,0,.045]].forEach(([s,sg,a,hi,out])=>{const iu=TB[s+'_Upperarm'],iF=TB[s+'_Forearm'],ih=TB[s+'_Hand'],U=W(s+'_Upperarm'),F=W(s+'_Forearm');
   triSet(W(s+'_Clavicle'),sp,TV[0].copy(J[TB[s+'_Clavicle']]).sub(J[TB.Spine02]),rot(0,0,0));
@@ -1937,7 +1936,7 @@ function buildTri(op,ringC,sh){const d=MODEL[op.kit],g=new THREE.Group(),H=.44;g
  const ring=new THREE.Mesh(RING,basic(ringC,{transparent:true,opacity:.85,depthWrite:false}));ring.scale.setScalar(.48);ring.position.y=.03;g.add(ring);
  const shield=new THREE.Mesh(SPH,basic(0x7fe0ff,{transparent:true,opacity:.25,depthWrite:false}));shield.scale.setScalar(1.35);shield.position.y=.65;shield.visible=false;g.add(shield);
  const chest=addTwist(up,head,gun),m=triMat(d,sh),me=new TriMesh(d.g,m);me.name='Body';me.tri=d;me.bindMode='detached';me.bind(new THREE.Skeleton(d.j.map(()=>{const b=new THREE.Bone();b.matrixAutoUpdate=false;return b}),d.inv),new THREE.Matrix4());g.add(me);
- const o=gun.userData.op={g,body,up,chest,hip:H,gz:.18,lL,lR,aL,aR,gun,head,jets,mats:[m],ring,shield,aRx:-.7,tri:me};me.op=o;triPose(o,me);return o}
+ const o=gun.userData.op={g,body,up,chest,hip:H,gz:.18,lL,lR,aL,aR,gun,head,jets,mats:[m],ring,shield,aRx:-.7,tri:me};me.op=o;o.legs=legJoints(o,['L','R'].map(s=>['_Thigh','_Calf','_Foot'].map(n=>d.j[TB[s+n]].toArray())),{toe:.17,heel:.12,inw:.03});opRest(o);triPose(o,me);return o}
 function buildOperator(op,ringC,sh){if(MODEL[op.kit]&&MODEL[op.kit].ok)return buildTri(op,ringC,sh);if(SCULPT[op.kit])return buildSculpt(op,ringC,sh);
  const g=new THREE.Group(),mats=[];g.userData.ns=1;const M=(c,r,k)=>{const m=shMat(c,sh,r,k);mats.push(m);return m}; // ns: in rooms every device builds bodies itself, so they're never sent as objects
  const q=(p,geo,mat,x,y,z,sx,sy,sz,t)=>part(p,geo,mat,x,y,z,sx,sy,sz,t===0?0:.026);
@@ -1946,7 +1945,7 @@ function buildOperator(op,ringC,sh){if(MODEL[op.kit]&&MODEL[op.kit].ok)return bu
  // legs: suit colour, chunky boots, knee pads with orange insert, thigh pouch
  const HIP=.44;
  const leg=x=>{const l=new THREE.Group();l.position.set(x,HIP,0);body.add(l);
-  q(l,BOX,c1,0,-.17,0,.16,.32,.18);q(l,BOX,dk,0,-.37,.03,.2,.13,.28);
+  q(l,BOX,c1,0,-.065,0,.16,.17,.18);q(l,BOX,c1,0,-.225,0,.155,.19,.175);q(l,BOX,dk,0,-.37,.03,.2,.13,.28);
   q(l,BOX,c2,0,-.2,.095,.14,.11,.04);q(l,BOX,acc,0,-.2,.118,.08,.05,.01,0);
   q(l,BOX,c2,x>0?.1:-.1,-.08,0,.05,.11,.12,0);return l};
  const lL=leg(-.11),lR=leg(.11);
@@ -2092,15 +2091,15 @@ function buildOperator(op,ringC,sh){if(MODEL[op.kit]&&MODEL[op.kit].ok)return bu
  const blob=new THREE.Mesh(DISC,basic(0x000000,{transparent:true,opacity:.28,depthWrite:false}));blob.scale.setScalar(.45);blob.position.y=.015;g.add(blob);
  const ring=new THREE.Mesh(RING,basic(ringC,{transparent:true,opacity:.85,depthWrite:false}));ring.scale.setScalar(.48);ring.position.y=.03;g.add(ring);
  const shield=new THREE.Mesh(SPH,basic(0x7fe0ff,{transparent:true,opacity:.25,depthWrite:false}));shield.scale.setScalar(1.35);shield.position.y=.65;shield.visible=false;g.add(shield);
- const chest=addTwist(up,head,gun);return gun.userData.op={g,body,up,chest,hip:.44,gz:.18,lL,lR,aL,aR,gun,head,jets,mats,ring,shield,aRx:-.7}}
+ const chest=addTwist(up,head,gun),o=gun.userData.op={g,body,up,chest,hip:.44,gz:.18,lL,lR,aL,aR,gun,head,jets,mats,ring,shield,aRx:-.7};blockLegs(o,HIP);return o}
 /* ---- Modelled Rigs: painted, cut into moving parts, from op/<file>. The code-built Rig is used until the files arrive, or if they can't.
    tall = height in tiles; mz = barrel tip [right of centre, height, ahead]; tube = missile launcher mouth from its pivot; vent = where a boss's weak spot sits [height, back];
    ref = brightness of the two paint colours a boss swaps for its own ---- */
-const RIGM={pioneer:{file:'rig_pioneer',tall:2.75,mz:[.78,1.57,.86],tube:[0,.27,.36],vent:[1.95,-.56],ref:[.4,.82]},warhound:{file:'rig_warhound',tall:2.6,mz:[.96,1.32,.82],vent:[1.95,-.83],ref:[.45,.58]}};
+const RIGM={pioneer:{file:'rig_pioneer2',tall:2.75,swing:.3,toe:.165,ft:[-.377,.29],mz:[.77,1.47,.87],tube:[0,.27,.36],vent:[1.95,-.56],ref:[.4,.82]},warhound:{file:'rig_warhound2',tall:2.6,swing:.07,guard:[.3,.16],toe:.21,ft:[-.459,.272],mz:[.945,1.235,.83],vent:[1.95,-.83],ref:[.45,.58]}};
 async function loadRig(k){const d=RIGM[k],tex=f=>new Promise((ok,no)=>new THREE.TextureLoader().load('op/'+f,t=>{t.flipY=false;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());ok(t)},0,no)),get=x=>fetch('op/'+d.file+x).then(r=>{if(!r.ok)throw 0;return x==='.bin'?r.arrayBuffer():r.json()});
  const [m,b,map,nor]=await Promise.all([get('.json'),get('.bin'),tex(d.file+'.jpg'),tex(d.file+'_n.jpg')]),n=m.n,K=d.tall,P=new Float32Array(n*3),pi=new Int16Array(b,0,n*3);for(let i=0;i<n*3;i++)P[i]=pi[i]/32767*K;
  const pa=new THREE.BufferAttribute(P,3),ua=new THREE.BufferAttribute(new Uint16Array(b,n*6,n*2),2,true),na=new THREE.BufferAttribute(new Int8Array(b,n*10+m.i*2,n*3),3,true);
- // parts: left leg, right leg, hips, body, launcher, left arm, right arm
+ // parts: thighs, hips, body, launcher, left arm, right arm, shins, feet
  d.parts=m.parts.map(([s,c,x,y,z])=>{let g=null;if(c){g=new THREE.BufferGeometry();g.setAttribute('position',pa);g.setAttribute('uv',ua);g.setAttribute('normal',na);const ix=new Uint16Array(b,n*10+s*2,c);g.setIndex(new THREE.BufferAttribute(ix,1));let r=0;const bx=new THREE.Box3(),v=new THREE.Vector3();for(const i of ix)bx.expandByPoint(v.fromBufferAttribute(pa,i));const ct=bx.getCenter(new THREE.Vector3());for(const i of ix)r=Math.max(r,v.fromBufferAttribute(pa,i).distanceTo(ct));g.boundingBox=bx;g.boundingSphere=new THREE.Sphere(ct,r)}return {g,at:[x*K,y*K,z*K]}});
  d.map=map;d.nor=nor;d.ok=true;const i=RIG_TYPES.findIndex(t=>t.id===k);delete PORT.c['rig'+i];if(!mode){if(LOB.view&&LOB.view.k==='rig')lobbyModel();if(CX.on||CX.v)try{renderCx()}catch(e){}}}
 // lights glow; an enemy's orange trim and lights turn red; a boss swaps the two paint colours for its own and keeps the painted shading
@@ -2111,10 +2110,74 @@ function rigMat(d,red,col){const m=new THREE.MeshStandardMaterial({map:d.map,nor
   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*rgG*.75;')};return m}
 function buildRigM(d,ringC,T){const g=new THREE.Group(),own=RIG_TYPES.find(r=>r.id===T.id),m=rigMat(d,ringC===TEAMC[1],T.col!==own.col?T.col:null);g.userData.ns=1;
  const q=d.parts.map(p=>{const o=new THREE.Group();o.position.set(...p.at);if(p.g)o.add(new THREE.Mesh(p.g,m));g.add(o);return o}),podL=new THREE.Group();podL.position.set(.5,2.38,-.2);g.add(podL);
+ // the upper body hangs from the waist; each leg is thigh > shin > foot
+ const up=new THREE.Group();up.position.set(d.parts[3].at[0],d.parts[2].at[1],d.parts[3].at[2]);g.add(up);[q[3],q[4],q[5],q[6],podL].forEach(o=>{o.position.sub(up.position);up.add(o)});
+ const legs=[0,1].map(i=>{const A=d.parts[i].at,B=d.parts[7+i].at,C=d.parts[9+i].at,hip=q[i],knee=q[7+i],foot=q[9+i];knee.position.set(B[0]-A[0],B[1]-A[1],B[2]-A[2]);foot.position.set(C[0]-B[0],C[1]-B[1],C[2]-B[2]);hip.add(knee);knee.add(foot);foot.children[0].rotation.y=d.ft[i];knee.children[0].rotation.y=d.ft[i]*.5;
+  return {hip,knee,foot,k:{hx:A[0],hy:A[1],hz:A[2],a:Math.hypot(B[1]-A[1],B[2]-A[2]),b:Math.hypot(C[1]-B[1],C[2]-B[2]),ra:Math.atan2(B[2]-A[2],A[1]-B[1]),rb:Math.atan2(C[2]-B[2],B[1]-C[1]),ty:C[1]-A[1],tz:C[2]-A[2],ox:C[0]-A[0],toe:d.toe*d.tall,heel:.07*d.tall}}});
  const blob=new THREE.Mesh(DISC,basic(0x000000,{transparent:true,opacity:.3,depthWrite:false}));blob.scale.setScalar(1.05);blob.position.y=.015;g.add(blob);
  const ring=new THREE.Mesh(RING,basic(ringC,{transparent:true,opacity:.85,depthWrite:false}));ring.scale.setScalar(1.05);ring.position.y=.03;g.add(ring);g.scale.setScalar(T.scale||1);
- const [legR,legL,hips,torso,podR,armL,armR]=[q[0],q[1],q[2],q[3],q[4],q[5],q[6]],parts=[legL,legR,hips,torso,podL,podR,armL,armR].map((p,i)=>({p,home:p.position.clone(),off:new THREE.Vector3(rand(-1.6,1.6),rand(2.5,4),rand(-1.2,1.6)),rot:rand(-2,2),d:i*.035}));
- return {g,legL,legR,torso,armR,armL,podL,podR,parts,mats:[m],ty:torso.position.y,az:armR.position.z,tube:d.tube,vent:d.vent}}
+ const [legR,legL,hips,torso,podR,armL,armR]=[q[0],q[1],q[2],q[3],q[4],q[5],q[6]],hp=d.parts[2].at,Q={g,legs,hips,up,armL,armR,podR,torso,hx:hp[0],hy:hp[1],hz:hp[2],ux:up.position.x,uy:up.position.y,uz:up.position.z,stride:2*(legs[0].k.a+legs[0].k.b),crouch:.075,swing:d.swing,guard:d.guard||[0,0]};
+ rigWalk(Q,0,0,0,0,0);Q.w=null;const parts=[legL,legR,hips,torso,podL,podR,armL,armR].map((p,i)=>({p,home:p.position.clone(),off:new THREE.Vector3(rand(-1.6,1.6),rand(2.5,4),rand(-1.2,1.6)),rot:rand(-2,2),d:i*.035}));
+ return {...Q,legL,legR,podL,parts,mats:[m],ty:torso.position.y,az:armR.position.z,tube:d.tube,vent:d.vent}}
+
+/* ---- How Rigs walk. Feet plant, push off, lift and swing forward at the pace the Rig is really moving, so they don't slide. The legs turn towards
+   where it is going while the body keeps aiming; hips sway, the body leans and settles, and the legs re-step when it turns on the spot. Looks only ---- */
+function walkTo(a,b,k,dt){return a+(b-a)*(1-Math.exp(-k*dt))}
+// one leg: hip > knee > foot reaches a point (sx sideways, fz ahead, fy up, seen along the leg's own heading); pitch: heel up is +
+const LQ1=new THREE.Quaternion(),LE1=new THREE.Euler();
+function rigLeg(L,yaw,drop,sx,fz,fy,pitch){const K=L.k,s=Math.sin(yaw),c=Math.cos(yaw);L.hip.position.set(K.hx*c+K.hz*s,K.hy-drop,K.hz*c-K.hx*s);
+ const X=K.ox+sx,Y=K.ty+drop+fy,H=Math.sqrt(Math.max(.01,X*X+Y*Y-K.ox*K.ox)),ro=Math.atan2(Y,X)-Math.atan2(-H,K.ox);let ty=-H,tz=K.tz+fz,D=Math.hypot(ty,tz);const m=(K.a+K.b)*.998;if(D>m){ty*=m/D;tz*=m/D;D=m}
+ const th=Math.atan2(tz,-ty)+Math.acos(clamp((K.a*K.a+D*D-K.b*K.b)/(2*K.a*D),-1,1)),sh=Math.atan2(tz-K.a*Math.sin(th),-(ty+K.a*Math.cos(th))),r1=K.ra-th,r2=K.rb-sh-r1;
+ L.hip.rotation.order='YZX';L.hip.rotation.set(r1,yaw,ro);L.knee.rotation.x=r2;L.foot.quaternion.setFromEuler(LE1.set(-r1-r2,0,0)).multiply(LQ1.setFromEuler(LE1.set(0,0,-ro))).multiply(LQ1.setFromEuler(LE1.set(pitch,0,0)))}
+// where the body is going, and how far the legs turn that way (never more than mx: sideways moves are side steps, not turned-out feet)
+function gaitDir(W,x,z,face,dt,mx){let dx=x-W.x,dz=z-W.z;W.x=x;W.z=z;if(dt<=0||Math.hypot(dx,dz)>.8)dx=dz=0;const e=dt>0?1/dt:0;W.vx=walkTo(W.vx,dx*e,12,dt);W.vz=walkTo(W.vz,dz*e,12,dt);
+ const sp=Math.hypot(W.vx,W.vz),mv=sp>.3;let want=W.ly;
+ if(mv){const rel=angDiff(Math.atan2(W.vx,W.vz),face);W.back=Math.abs(rel)>(W.back?1.45:1.8);want=face+clamp((W.back?angDiff(rel+Math.PI,0):rel)*.6,-mx,mx);W.tn=0}
+ else{const o=Math.abs(angDiff(W.ly,face));if(o>.4)W.tn=1;else if(o<.06)W.tn=0;if(W.tn)want=face}
+ W.ly+=angDiff(want,W.ly)*(1-Math.exp(-dt*(mv?10:7)));const ov=angDiff(W.ly,face);if(Math.abs(ov)>.9)W.ly=face+Math.sign(ov)*.9;
+ if(mv){const a=Math.atan2(W.vx,W.vz)-W.ly;W.sx=Math.sin(a);W.sz=Math.cos(a)}W.sp=sp;W.mv=mv;return angDiff(W.ly,face)}
+const gaitNew=(x,z,face)=>({x,z,ly:face,ph:0,amp:0,lf:0,vx:0,vz:0,sx:0,sz:1,sp:0,mv:false,t:Math.random()*9,tn:0,back:false,px:0,pv:0,rx:0,rv:0,air:0});
+function gaitLean(W,face,dt,f,s){const lx=(W.vx*Math.sin(face)+W.vz*Math.cos(face)),ls=(W.vx*Math.cos(face)-W.vz*Math.sin(face));let n=Math.max(1,Math.ceil(dt/.02)),h=dt/n;for(;n--;){W.pv+=((lx*f-W.px)*95-W.pv*11)*h;W.px+=W.pv*h;W.rv+=((-ls*s-W.rx)*95-W.rv*11)*h;W.rx+=W.rv*h}}
+/* ---- How Operators move: knees soft, rifle steady, quick planted steps. A foot lands ahead, rolls over the toe and pushes off without sliding ---- */
+function opWalk(o,x,z,face,dt,kick,ln,air){const W=o.w||(o.w=gaitNew(x,z,face)),S=o.g.scale.x||1;dt=Math.min(dt,.05);W.t+=dt;const yaw=gaitDir(W,x,z,face,dt,.42),V=W.sp/S,g=Math.min(1,V/3),ax=Math.abs(W.sx);
+ W.amp=walkTo(W.amp,W.mv?Math.min(1,V/.8):0,W.mv?14:11,dt);W.lf=walkTo(W.lf,W.mv?1:W.tn?.5:0,W.mv?15:10,dt);W.air=walkTo(W.air,Math.max(ln,air),14,dt);
+ const du=lerp(.56,.34,g),tr=lerp(.3,.47,g)*(1-.38*ax),cy=tr/du;if(W.mv)W.ph+=V*dt/cy;else if(W.tn)W.ph+=dt*1.9;else if(W.lf>.03)W.ph+=dt*.9;W.ph%=1;
+ const A=W.amp,p2=(W.ph-du*.4)*12.566,bob=-Math.cos(p2)*.017*A,br=Math.sin(W.t*2.1)*.005,sway=Math.sin((W.ph-du*.4+.25)*6.283)*.014*W.lf,drop=.022+.022*A-bob;gaitLean(W,face,dt,.016,.012);
+ o.legs.forEach((L,i)=>{const K=L.k,sd=i?-1:1;let p=W.ph+(i?.5:0);p-=Math.floor(p);let f,y=0,t;if(p<du){const s=p/du;f=.34-s;t=s<.2?-.22*(1-s/.2):s>.5?.8*Math.pow((s-.5)/.5,1.4):0}else{const q=(p-du)/(1-du),k=q*q*(3-2*q);f=-.66+k;y=Math.sin(Math.PI*Math.pow(q,.8))*lerp(.07,.12,g)*(1-.35*ax);t=q<.6?.8*(1-q/.6)*(1-q/.6*.2):-.22*(q-.6)/.4}
+  t*=A*(W.sz>=0?W.sz:W.sz*.45);let sx=f*tr*A*W.sx+sd*(.045*ax*A-(K.inw||0)),sz=f*tr*A*W.sz+(i?-.05:.05)*(1-A*(1-.7*ax));
+  const c=Math.cos(t),s=Math.sin(t);y=y*W.lf+K.h*(c-1)+(t>0?K.toe*s:-K.heel*s);sz+=K.h*s+(t>0?K.toe*(1-c):-K.heel*(1-c));
+  if(W.air>.01){const a=W.air;sx=lerp(sx,0,a);sz=lerp(sz,i?.07:-.17,a);y=lerp(y,i?.1:.09,a);t=lerp(t,i?.05:.6,a)}
+  rigLeg(L,yaw,drop,sx,sz,y,t)});
+ const rx=.03+.03*A+clamp(W.px,-.07,.07)-kick*.02,rz=clamp(W.rx,-.05,.05)-sway*.6,c=Math.cos(yaw),s=Math.sin(yaw);
+ o.up.rotation.set(rx,Math.sin(W.ph*6.283)*.014*A,rz);o.up.position.set(sway*c+o.hip*rz,br-drop,-sway*s-o.hip*rx);o.head.rotation.x=-rx*.9}
+// joints for the sculpted Operators' legs: each paint role becomes one bending mesh for both legs, so there are fewer pieces to draw than before
+function legJoints(o,J,x){return [o.lL,o.lR].map((hip,i)=>{const knee=new THREE.Group(),foot=new THREE.Group(),[A,B,C]=J[i];hip.position.set(...A);knee.position.set(B[0]-A[0],B[1]-A[1],B[2]-A[2]);foot.position.set(C[0]-B[0],C[1]-B[1],C[2]-B[2]);hip.add(knee);knee.add(foot);
+ return {hip,knee,foot,k:{hx:A[0],hy:A[1],hz:A[2],a:Math.hypot(B[1]-A[1],B[2]-A[2]),b:Math.hypot(C[1]-B[1],C[2]-B[2]),ra:Math.atan2(B[2]-A[2],A[1]-B[1]),rb:Math.atan2(C[2]-B[2],B[1]-C[1]),ty:C[1]-A[1],tz:C[2]-A[2],ox:C[0]-A[0],h:C[1],...x}}})}
+const sstep=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+function legGeo(S,H,X){if(S.lg)return S.lg;const GG=S.geo(),R={};['lL','lR'].forEach((b,i)=>{for(const r in GG[b]){const g=GG[b][r],p=g.attributes.position,n=g.attributes.normal,c=g.attributes.color,q=R[r]=R[r]||{p:[],n:[],c:[],i:[],si:[],sw:[]},k0=q.p.length/3,ox=i?-X:X;
+  for(let v=0;v<p.count;v++){const y=p.getY(v),z=p.getZ(v),kn=sstep(-.055,-.175,y),an=z>.1&&y<-.3?1:sstep(-.285,-.345,y),cap=r!=='suit'&&z>(r==='out'?.118:.075)&&Math.abs(p.getX(v))<.09&&y>-.215&&y<0,w=cap?[.5,.5,0]:[1-kn,kn*(1-an),kn*an];q.p.push(p.getX(v)+ox,y+H,z);q.n.push(n.getX(v),n.getY(v),n.getZ(v));if(c)q.c.push(c.getX(v),c.getY(v),c.getZ(v));q.si.push(i*3,i*3+1,i*3+2,0);q.sw.push(...w,0)}
+  for(const v of g.index.array)q.i.push(v+k0)}});
+ S.lg={};for(const r in R){const q=R[r],g=new THREE.BufferGeometry(),A=(k,a,s)=>g.setAttribute(k,new THREE.Float32BufferAttribute(a,s));A('position',q.p,3);A('normal',q.n,3);if(q.c.length)A('color',q.c,3);g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(q.si,4));A('skinWeight',q.sw,4);g.setIndex(q.i);g.computeBoundingSphere();g.boundingSphere.radius*=1.5;S.lg[r]=g}return S.lg}
+const OUTSK=OUT.clone();OUTSK.skinning=true;
+function sculptLegs(o,S,T){const C=S.C,H=C.hip,X=C.legX,J=[X,-X].map(x=>[[x,H,0],[x,H-.125,.012],[x,H-.33,0]]);o.legs=legJoints(o,J,{toe:.17*C.boot,heel:.11});const G=legGeo(S,H,X),B=o.legs.flatMap(l=>[l.hip,l.knee,l.foot]),inv=J.flat().map(j=>new THREE.Matrix4().makeTranslation(-j[0],-j[1],-j[2])),sk=new THREE.Skeleton(B,inv);
+ for(const r in G){if(r!=='out')T[r].skinning=true;const m=new THREE.SkinnedMesh(G[r],r==='out'?OUTSK:T[r]);m.name='Legs_'+r;if(r==='out')m.userData.out=1;m.bind(sk,new THREE.Matrix4());o.g.add(m)}opRest(o)}
+// Tess and the raid grunts: the same boxes, hung from thigh, shin and foot
+function blockLegs(o,H){const kids=[o.lR,o.lL].map(l=>l.children.slice()),X=.11,J=[X,-X].map(x=>[[x,H,0],[x,H-.135,.012],[x,H-.32,0]]);o.legs=legJoints({lL:o.lR,lR:o.lL},J,{toe:.13,heel:.09});
+ kids.forEach((K,i)=>{const L=o.legs[i],A=J[i][0];K.forEach(c=>{const y=c.position.y,k=y>-.13?0:y>-.28?1:2;if(!k)return;[L.knee,L.foot][k-1].add(c);c.position.x+=A[0]-J[i][k][0];c.position.y+=A[1]-J[i][k][1];c.position.z+=A[2]-J[i][k][2]})});opRest(o)}
+function opRest(o){opWalk(o,0,0,0,0,0,0,0);o.w=null;o.dy=o.up.position.y}
+function rigWalk(R,x,z,face,dt,kick){const W=R.w||(R.w=gaitNew(x,z,face)),S=R.g.scale.x||1;dt=Math.min(dt,.05);W.t+=dt;const yaw=gaitDir(W,x,z,face,dt,R.legs?.42:1.2),sp=W.sp,mv=W.mv;
+ W.amp=walkTo(W.amp,mv?Math.min(1,sp/1.3):0,mv?12:9,dt);W.lf=walkTo(W.lf,mv?Math.min(1,.45+sp/3):W.tn?.55:0,mv?14:9,dt);
+ const st=(R.stride||2)*(.6+.4*Math.min(1,sp/2.4))*(1-.44*Math.abs(W.sx)),V=sp/S;if(mv)W.ph+=V*dt/st*6.2832;else if(W.tn)W.ph+=dt*8.5;else if(W.lf>.03)W.ph+=dt*3;
+ const ph=W.ph,cs=Math.cos(ph),sn=Math.sin(ph),A=W.amp,U=R.unit||1;
+ // body: dips as a foot lands, rises over the standing leg, leans into speeding up and settles after stopping
+ gaitLean(W,face,dt,.04,.026);
+ const bob=-Math.cos(2*ph-.9)*.032*A*U,br=Math.sin(W.t*1.9)*.007*U,sway=sn*.045*W.lf*U,drop=(R.crouch||0)+.035*A*U-bob*.8;
+ if(R.legs){const sw=st*.5;R.legs.forEach((L,i)=>{let p=ph/6.2832+(i?.5:0);p-=Math.floor(p);let z,y=0,t=0;if(p<.5){const s=p*2;z=.4-s;t=s<.18?-.2*(1-s/.18):s>.6?.42*(s-.6)/.4:0}else{const q=(p-.5)*2,k=q*q*(3-2*q);z=-.6+k;y=Math.sin(Math.PI*q)*.17;t=q<.55?.42*(1-q/.55):-.2*(q-.55)/.45}
+   const f=W.lf;t*=A*(W.sz>=0?W.sz:W.sz*.45);rigLeg(L,yaw,drop,z*sw*A*W.sx+(i?-1:1)*.05*Math.abs(W.sx)*A,z*sw*A*W.sz,y*U*f+(t>0?Math.sin(t)*L.k.toe:Math.sin(-t)*L.k.heel),t)});
+  const c=Math.cos(yaw),s=Math.sin(yaw);R.hips.position.set(R.hx*c+R.hz*s+sway*c*.6,R.hy-drop,R.hz*c-R.hx*s-sway*s*.6);R.hips.rotation.set(0,yaw-cs*.09*A,-sn*.03*W.lf);
+  R.up.position.set(R.ux+sway*c,R.uy-drop+br,R.uz-sway*s);R.up.rotation.set(W.px+Math.abs(W.px)*.1-kick*.035,cs*.055*A+yaw*.1,W.rx-sn*.028*W.lf);
+  R.armL.rotation.x=cs*R.swing*A-W.px*.6+br*2-R.guard[0]*W.lf;R.armL.rotation.z=.02+Math.abs(yaw)*.03+R.guard[1]*W.lf;R.armR.rotation.x=-cs*.05*A-W.px*.7+br;R.podR.rotation.x=-Math.cos(2*ph-1.7)*.022*A-W.px*.3}
+ else{const s=Math.sin(yaw),c=Math.cos(yaw);[R.legL,R.legR].forEach((l,i)=>{const o=i?-.42:.42;l.position.set(o*c,l.position.y,-o*s);l.rotation.order='YXZ';l.rotation.y=yaw;l.rotation.x=(i?-1:1)*-cs*.42*A});R.torso.rotation.z=-sn*.03*W.lf;R.torso.rotation.x=W.px*.8}}
 function buildRig(ringC,T){T=T||RIG_TYPES[0];const ty=T.id;if(RIGM[ty]&&RIGM[ty].ok)return buildRigM(RIGM[ty],ringC,T);
  const g=new THREE.Group(),mats=[];g.userData.ns=1;const M=c=>{const m=toon(c);mats.push(m);return m};
  const ol=M(T.col[0]),tan=M(T.col[1]),dk=M(0x2e302b),or=M(ringC===TEAMC[1]?0xd23a30:0xe8862a),red=M(0xc8402a),eye=basic(ringC===TEAMC[1]?0xff5a4a:0x4ff4ff);
@@ -2999,8 +3062,8 @@ function updRig(u,dt){const r=u.rig;if(!r)return;const R=r.R;r.t+=dt;
   if(u.team===0)for(const t of T)if(t.alive&&Math.hypot(t.x-u.x,t.z-u.z)<2.4+t.r)hurtTarget(t,RIGS.burst,u,'rig','#4ff4ff');
   ring(u.x,u.z,0x4ff4ff,2.4,.4);ring(u.x,u.z,0xffffff,1.6,.3);puff(u.x,.3,u.z,0xd8ccb0,22,6,.3,.55);shake=Math.max(shake,.4*volAt(u.x,u.z));sfx('boom',volAt(u.x,u.z));tell(u,'Rig online')}
  R.g.position.set(u.x,0,u.z);R.g.rotation.y=u.face;R.g.visible=true;
- const sw=u.speed>.05?Math.sin(u.phase):0;R.legL.rotation.x=sw*.45;R.legR.rotation.x=-sw*.45;
- if(r.t>.75){R.torso.position.y=(R.ty||1.66)+Math.abs(Math.cos(u.phase))*.06*Math.min(1,u.speed);if(RT(u).id==='ronin'){R.armR.rotation.y=u.kick>0?(-1.1+(1-u.kick)*2.2)*(u.swingDir||1):0;R.armR.rotation.x=-.25}else R.armR.position.z=(R.az||0)-u.kick*.15;R.armL.rotation.x=sw*-.2}
+ const sw=u.speed>.05?Math.sin(u.phase):0;if(r.t>.75)rigWalk(R,u.x,u.z,u.face,dt,Math.max(0,u.kick||0));else if(!R.legs){R.legL.rotation.x=sw*.45;R.legR.rotation.x=-sw*.45}
+ if(r.t>.75){if(!R.legs)R.torso.position.y=1.66+Math.abs(Math.cos(u.phase))*.06*Math.min(1,u.speed);if(RT(u).id==='ronin'){R.armR.rotation.y=u.kick>0?(-1.1+(1-u.kick)*2.2)*(u.swingDir||1):0;R.armR.rotation.x=-.25}else R.armR.position.z=(R.az||0)-u.kick*.15;if(!R.legs)R.armL.rotation.x=sw*-.2}
  R.mats.forEach(m=>m.emissive&&m.emissive.setHex(u.flashT>0?0x661010:0))}
 function updOldRigs(dt){for(let i=oldRigs.length-1;i>=0;i--){const o=oldRigs[i];o.out-=dt;o.R.parts.forEach(q=>{q.v.y-=18*dt;q.p.position.addScaledVector(q.v,dt);q.p.rotation.x+=dt*5;q.p.scale.multiplyScalar(Math.max(0,1-dt*2.4))});if(o.out<=0){world.remove(o.R.g);oldRigs.splice(i,1)}}}
 
@@ -3497,13 +3560,13 @@ const MOVES={
  blink(B,t){const dx=t.x-B.x,dz=t.z-B.z,d=Math.hypot(dx,dz)||1,p=openAt(clamp(t.x+dx/d*2.2,-8.5,8.5),clamp(t.z+dz/d*2.2,-9.5,9.5));if(blocked(p[0],p[1],B.bld.r*.75))return MOVES.charge(B,t);
   tel('c',p[0],p[1],2.3,0,0,.8,T=>{puff(B.x,1.5,B.z,0x8fe8ff,14,3,.25,.5);B.x=T.x;B.z=T.z;B.face=angTo(B,t);raidHit(T,45,{knock:1.6});ring(T.x,T.z,0x8fe8ff,T.r,.4);puff(T.x,1,T.z,0x8fe8ff,14,4,.2,.4);sfx('boom',volAt(T.x,T.z))});return 1.2}};
 function makeBoss(D){const T=Object.assign({},RIG_TYPES.find(r=>r.id===D.frame)||RIG_TYPES[0],{col:D.col}),m=buildRig(TEAMC[1],T),g=new THREE.Group();m.g.scale.setScalar(D.scale);g.add(m.g);
- const vm=basic(0xff8a2a);[-1,1].forEach(s=>{const v=new THREE.Mesh(m.vent?SPH:BOX,vm);v.scale.set(.3,.36,m.vent?.16:.08);v.position.set(s*.3,m.vent?m.vent[0]:1.7,m.vent?m.vent[1]:-.53);m.g.add(v)}); // weak spot: the glowing vents on its back
+ const vm=basic(0xff8a2a);[-1,1].forEach(s=>{const v=new THREE.Mesh(m.vent?SPH:BOX,vm);v.scale.set(.3,.36,m.vent?.16:.08);v.position.set(s*.3,m.vent?m.vent[0]:1.7,m.vent?m.vent[1]:-.53);if(m.up)v.position.sub(m.up.position);(m.up||m.g).add(v)}); // weak spot: the glowing vents on its back
  const sh=new THREE.Mesh(SPH,basic(0x7fe0ff,{transparent:true,opacity:.16,depthWrite:false}));sh.scale.setScalar(D.r*2.3);sh.position.y=1.8;sh.visible=false;g.add(sh);
  const au=new THREE.Mesh(RING,basic(0xff7a2a,{transparent:true,opacity:.8,depthWrite:false}));au.position.y=.06;au.visible=false;g.add(au);
  g.position.set(0,0,-8);world.add(g);
  const hp=Math.round(D.hp*RD.k.hp*(RD.trait.id==='armored'?1.3:1)),lab=mkLabel('en bd bossl','<div class="h o"></div><div class="bar"><i></i></div>');
  const u={team:1,x:0,z:-8,face:0,aimA:0,hp,max:hp,bld:{kind:'boss',core:false,r:D.r,lh:4,raid:true},boss:true,bossW:RAIDW,name:D.name,dead:false,rig:null,calling:0,hidden:false,reveal:0,shield:0,
-  vx:0,vz:0,lastShot:-9,lastDmg:-99,lastAim:-9,kills:0,deaths:0,dmg:0,meter:0,salvo:[],mag:9999,fireCd:0,bloom:0,moveF:0,rel:0,visible:true,flashT:0,M:{g,body:m.g,mats:m.mats,vm,sh,au,fc:-1},lab,ai:null,tT:0,tgt:null};
+  vx:0,vz:0,lastShot:-9,lastDmg:-99,lastAim:-9,kills:0,deaths:0,dmg:0,meter:0,salvo:[],mag:9999,fireCd:0,bloom:0,moveF:0,rel:0,visible:true,flashT:0,M:{g,body:m.g,R:m,mats:m.mats,vm,sh,au,fc:-1},lab,ai:null,tT:0,tgt:null};
  u.lH=lab.querySelector('.h');u.lB=lab.querySelector('.bar i');U.push(u);ring(0,-8,0xff4a3a,2.5,.6);return u}
 function mkDrone(x,z){const g=new THREE.Group(),mats=[];const M=c=>{const m=toon(c);mats.push(m);return m};const h=new THREE.Group();h.position.y=1.5;g.add(h);
  part(h,BOX,M(0x2e3038),0,0,0,.62,.3,.62);part(h,BOX,M(0xd23a30),0,.2,0,.42,.1,.42);const mt=M(0x8a919c);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(q=>part(h,CYL,mt,q[0]*.42,.12,q[1]*.42,.34,.04,.34));part(h,BOX,basic(0x7fe0ff),0,-.02,.32,.3,.1,.03,0);
@@ -3557,7 +3620,7 @@ function bossUpdate(B,dt){if(B.dead)return;RD.tried=false;B.flashT-=dt;const D=R
  B.vx=(B.x-px)/dt;B.vz=(B.z-pz)/dt;B.moving=Math.hypot(B.vx,B.vz)>.2;if(!RD.tried)RD.stuckT=0}
 function animBoss(B,dt){const o=B.M;B.visible=true;o.g.position.set(B.x,0,B.z);o.g.rotation.y=B.face;
  if(B.dead){RD.dieT+=dt;const k=Math.min(1,RD.dieT/1.2);o.body.rotation.x=-k*1.3;o.g.position.y=-k*1.4;o.sh.visible=o.au.visible=false;return}
- const ph=RD.boss.ph[RD.ph];o.body.position.y=B.moving?Math.abs(Math.sin(now*6))*.14:0;o.body.rotation.x=RD.st&&RD.st.k==='charge'?.22:0;
+ const ph=RD.boss.ph[RD.ph];if(o.R.legs)rigWalk(o.R,B.x,B.z,B.face,dt,0);else o.body.position.y=B.moving?Math.abs(Math.sin(now*6))*.14:0;o.body.rotation.x=RD.st&&RD.st.k==='charge'?.22:0;
  o.sh.visible=B.shield>0;if(o.sh.visible)o.sh.material.opacity=.13+.06*Math.sin(now*5);o.au.visible=!!ph.aura;if(ph.aura)o.au.scale.setScalar(ph.aura+Math.sin(now*6)*.08);
  const fc=B.flashT>0?0x553322:B.enr?(Math.sin(now*8)>0?0x4a0a00:0x1a0000):0;if(fc!==o.fc){o.fc=fc;o.mats.forEach(m=>m.emissive&&m.emissive.setHex(fc))}o.vm.color.setHex(Math.sin(now*7)>0?0xffc060:0xff6a2a);
  for(const d of RD.drones){const tb=d.M.teth;if(d.dead){tb.visible=false;continue}d.M.head.position.y=1.5+Math.sin(now*3+d.x)*.12;const dx=B.x-d.x,dz=B.z-d.z,l=Math.hypot(dx,dz);tb.visible=true;tb.scale.set(.06,.06,l);tb.position.set(d.x+dx/2,1.6,d.z+dz/2);tb.rotation.y=Math.atan2(dx,dz)}}
@@ -3684,10 +3747,10 @@ function aimingNow(u){return u.aiming||now-u.lastAim<.35||now-u.lastShot<.35}
 function seenBy(u,team,by){if(u.team===team||!u.hidden||u.reveal>0||u.rig||by&&MK.length&&marked(by,u))return true;for(const e of U)if(e.team===team&&!e.dead&&Math.hypot(e.x-u.x,e.z-u.z)<(u.cloak>0?2:2.4))return true;return false}
 function animUnit(u,dt){if(u.bld){animBld(u,dt);return}{const s=u.M.gun&&u.M.gun.userData.spin,k=s?(u.spin||(now-u.lastShot<.25?1:0)):0;if(k)s.rotation.z+=dt*k*26}if(u.isP&&mLevel(WEAPONS[u.w].id)===5)CAMOM[4].color.setHSL((now*.25)%1,.75,.6);const o=u.M;u.visible=!u.dead&&seenBy(u,0,P);
  o.g.position.set(u.x,u.airY>0?u.airY:u.hop>0?Math.sin(u.hop/.45*Math.PI)*.8:0,u.z);o.g.rotation.y=u.face;
- const sw=u.speed>.05?Math.sin(u.phase):0;o.lL.rotation.x=sw*.7;o.lR.rotation.x=-sw*.7;o.up.position.y=Math.abs(Math.cos(u.phase))*.035*Math.min(1,u.speed)+Math.sin(now*2.5)*.008;
+ const sw=u.speed>.05?Math.sin(u.phase):0;if(o.legs)opWalk(o,u.x,u.z,u.face,dt,u.kick||0,u.lean||0,u.hop>0||u.airY>.05||u.jump?1:0);else{o.lL.rotation.x=sw*.7;o.lR.rotation.x=-sw*.7;o.up.position.y=Math.abs(Math.cos(u.phase))*.035*Math.min(1,u.speed)+Math.sin(now*2.5)*.008}
  // thrust lean: tip into the direction of travel, then settle back up
  {const on=u.dashT>0||u.charge>0||!!u.jump;u.lean=(u.lean||0)+((on?1:0)-(u.lean||0))*Math.min(1,dt*(on?16:8))}const ln=u.lean<.01?0:u.lean,la=(u.charge>0?Math.atan2(u.chX,u.chZ):Math.atan2(u.ddx,u.ddz))-u.face,lx=Math.cos(la)*ln,lz=-Math.sin(la)*ln;
- o.body.rotation.x=lx*.38;o.body.rotation.z=lz*.34;if(ln){o.g.position.y+=ln*.07;o.lL.rotation.x=lerp(o.lL.rotation.x,.55,ln);o.lR.rotation.x=lerp(o.lR.rotation.x,-.35,ln)}
+ o.body.rotation.x=lx*.38;o.body.rotation.z=lz*.34;if(ln)o.g.position.y+=ln*.07;if(ln&&!o.legs){o.lL.rotation.x=lerp(o.lL.rotation.x,.55,ln);o.lR.rotation.x=lerp(o.lR.rotation.x,-.35,ln)}
  if(u.rig){const rg=u.rig.R.g;rg.position.set(u.x,0,u.z);rg.rotation.order='YXZ';rg.rotation.x=lx*.17;rg.rotation.z=lz*.15}
  o.gun.position.z=o.gz-u.kick*.07;o.gun.rotation.x=-u.kick*.05;o.gun.rotation.y=0;o.aR.rotation.x=o.aRx+u.kick*.1;o.aL.rotation.x=o.aLx||0;o.gun.visible=!(u.maul||u.bldOut);
  if(!u.rig&&!grt(u)&&WEAPONS[u.w].blade)bladePose(u,o);if(u.maul){const q=u.maul.ph>1?.25:-1.35;o.aR.rotation.x+=q;o.aL.rotation.x+=q}
@@ -4041,7 +4104,7 @@ function lobbyModel(){if(LOB.g)LOB.scene.remove(LOB.g);const v=LOB.view; // v: w
  if(v&&v.k==='w'){const q=gunGroup(v.i);q.h.rotation.y=Math.PI/2-.95;q.g.position.y=1.05;q.g.scale.setScalar(1.9);LOB.scene.add(q.g);LOB.g=q.g;LOB.m={up:new THREE.Object3D()};return}
  if(v&&v.k==='rig'){const r=buildRig(MEC,RIG_TYPES[v.i]);noRing(r.g);const w=new THREE.Group();w.add(r.g);w.scale.setScalar(.5);LOB.scene.add(w);LOB.g=w;LOB.m={up:new THREE.Object3D()};return}
  const oi=v&&v.k==='op'?v.i:LO.op,o=buildOperator(OPS[oi],MEC,SHD[v&&v.sh!=null?v.sh:eqSh(oi)]);gunMesh(o.gun,WEAPONS[LO.w],camoMat({isP:true,w:LO.w}));o.g.scale.setScalar(1.25);o.ring.visible=false;LOB.scene.add(o.g);LOB.g=o.g;LOB.m=o}
-function lobbyTick(dt){LOB.t+=dt;if(toastT>0){toastT-=dt;if(toastT<=0)$('#toast').classList.remove('on')}if(LOB.g){LOB.g.rotation.y=.45+Math.sin(LOB.t*.5)*.35;LOB.m.up.position.y=Math.sin(LOB.t*2.2)*.012;if(mLevel(WEAPONS[LO.w].id)===5)CAMOM[4].color.setHSL((LOB.t*.25)%1,.75,.6)}LOB.glow.material.opacity=.35+.2*Math.sin(LOB.t*3);
+function lobbyTick(dt){LOB.t+=dt;if(toastT>0){toastT-=dt;if(toastT<=0)$('#toast').classList.remove('on')}if(LOB.g){LOB.g.rotation.y=.45+Math.sin(LOB.t*.5)*.35;LOB.m.up.position.y=(LOB.m.dy||0)+Math.sin(LOB.t*2.2)*.008;if(mLevel(WEAPONS[LO.w].id)===5)CAMOM[4].color.setHSL((LOB.t*.25)%1,.75,.6)}LOB.glow.material.opacity=.35+.2*Math.sin(LOB.t*3);
  LOB.cam.aspect=innerWidth/innerHeight;LOB.cam.updateProjectionMatrix();renderer.render(LOB.scene,LOB.cam)}
 
 
