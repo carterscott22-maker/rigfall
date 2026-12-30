@@ -2093,7 +2093,29 @@ function buildOperator(op,ringC,sh){if(MODEL[op.kit]&&MODEL[op.kit].ok)return bu
  const ring=new THREE.Mesh(RING,basic(ringC,{transparent:true,opacity:.85,depthWrite:false}));ring.scale.setScalar(.48);ring.position.y=.03;g.add(ring);
  const shield=new THREE.Mesh(SPH,basic(0x7fe0ff,{transparent:true,opacity:.25,depthWrite:false}));shield.scale.setScalar(1.35);shield.position.y=.65;shield.visible=false;g.add(shield);
  const chest=addTwist(up,head,gun);return gun.userData.op={g,body,up,chest,hip:.44,gz:.18,lL,lR,aL,aR,gun,head,jets,mats,ring,shield,aRx:-.7}}
-function buildRig(ringC,T){T=T||RIG_TYPES[0];const ty=T.id;
+/* ---- Modelled Rigs: painted, cut into moving parts, from op/<file>. The code-built Rig is used until the files arrive, or if they can't.
+   tall = height in tiles; mz = barrel tip [right of centre, height, ahead]; tube = missile launcher mouth from its pivot; vent = where a boss's weak spot sits [height, back];
+   ref = brightness of the two paint colours a boss swaps for its own ---- */
+const RIGM={pioneer:{file:'rig_pioneer',tall:2.75,mz:[.78,1.57,.86],tube:[0,.27,.36],vent:[1.95,-.56],ref:[.4,.82]},warhound:{file:'rig_warhound',tall:2.6,mz:[.96,1.32,.82],vent:[1.95,-.83],ref:[.45,.58]}};
+async function loadRig(k){const d=RIGM[k],tex=f=>new Promise((ok,no)=>new THREE.TextureLoader().load('op/'+f,t=>{t.flipY=false;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());ok(t)},0,no)),get=x=>fetch('op/'+d.file+x).then(r=>{if(!r.ok)throw 0;return x==='.bin'?r.arrayBuffer():r.json()});
+ const [m,b,map,nor]=await Promise.all([get('.json'),get('.bin'),tex(d.file+'.jpg'),tex(d.file+'_n.jpg')]),n=m.n,K=d.tall,P=new Float32Array(n*3),pi=new Int16Array(b,0,n*3);for(let i=0;i<n*3;i++)P[i]=pi[i]/32767*K;
+ const pa=new THREE.BufferAttribute(P,3),ua=new THREE.BufferAttribute(new Uint16Array(b,n*6,n*2),2,true),na=new THREE.BufferAttribute(new Int8Array(b,n*10+m.i*2,n*3),3,true);
+ // parts: left leg, right leg, hips, body, launcher, left arm, right arm
+ d.parts=m.parts.map(([s,c,x,y,z])=>{let g=null;if(c){g=new THREE.BufferGeometry();g.setAttribute('position',pa);g.setAttribute('uv',ua);g.setAttribute('normal',na);const ix=new Uint16Array(b,n*10+s*2,c);g.setIndex(new THREE.BufferAttribute(ix,1));let r=0;const bx=new THREE.Box3(),v=new THREE.Vector3();for(const i of ix)bx.expandByPoint(v.fromBufferAttribute(pa,i));const ct=bx.getCenter(new THREE.Vector3());for(const i of ix)r=Math.max(r,v.fromBufferAttribute(pa,i).distanceTo(ct));g.boundingBox=bx;g.boundingSphere=new THREE.Sphere(ct,r)}return {g,at:[x*K,y*K,z*K]}});
+ d.map=map;d.nor=nor;d.ok=true;const i=RIG_TYPES.findIndex(t=>t.id===k);delete PORT.c['rig'+i];if(!mode){if(LOB.view&&LOB.view.k==='rig')lobbyModel();if(CX.on||CX.v)try{renderCx()}catch(e){}}}
+// lights glow; an enemy's orange trim and lights turn red; a boss swaps the two paint colours for its own and keeps the painted shading
+function rigMat(d,red,col){const m=new THREE.MeshStandardMaterial({map:d.map,normalMap:d.nor,roughness:.7,metalness:0,side:THREE.DoubleSide});m.normalScale.set(1,-1);const C=h=>({value:new THREE.Color(h)}),u={uA:C(col?col[0]:0),uB:C(col?col[1]:0),uRf:{value:new THREE.Vector2(d.ref[0],d.ref[1])}},wh=d===RIGM.warhound;
+ m.customProgramCacheKey=()=>'rig'+(red?1:0)+(col?(wh?'w':'p'):'');m.onBeforeCompile=p=>{Object.assign(p.uniforms,u);p.fragmentShader=(col?'uniform vec3 uA,uB;uniform vec2 uRf;\n':'')+p.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat rgG=smoothstep(.2,.45,min(diffuseColor.g,diffuseColor.b)-diffuseColor.r);{vec3 q=diffuseColor.rgb;float mx=max(q.r,.001),gr=q.g/mx,br=q.b/mx,org=smoothstep(.32,.5,q.r)*(1.-smoothstep(.56,.63,gr))*(1.-smoothstep(.26,.38,br));'
+  +(col?'float l=dot(q,vec3(.33));'+(wh?'float ye=smoothstep(.32,.5,q.r)*smoothstep(.56,.63,gr)*(1.-smoothstep(.35,.55,br)),ma=smoothstep(.27,.35,l)*(1.-ye)*(1.-org)*(1.-rgG);':'float ye=smoothstep(.5,.68,q.r)*smoothstep(.5,.65,br)*(1.-rgG),ma=smoothstep(.8,.9,gr)*(1.-smoothstep(.62,.74,br))*smoothstep(.1,.2,l)*(1.-ye)*(1.-rgG);')+'diffuseColor.rgb=mix(mix(q,uA*clamp(l/uRf.x,.3,1.7),ma),uB*clamp(l/uRf.y,.3,1.4),ye);':'')
+  +(red?'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.045,.03)*clamp(q.r/.9,.3,1.2),org);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.1,.07),rgG);':'')+'}')
+  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*rgG*.75;')};return m}
+function buildRigM(d,ringC,T){const g=new THREE.Group(),own=RIG_TYPES.find(r=>r.id===T.id),m=rigMat(d,ringC===TEAMC[1],T.col!==own.col?T.col:null);g.userData.ns=1;
+ const q=d.parts.map(p=>{const o=new THREE.Group();o.position.set(...p.at);if(p.g)o.add(new THREE.Mesh(p.g,m));g.add(o);return o}),podL=new THREE.Group();podL.position.set(.5,2.38,-.2);g.add(podL);
+ const blob=new THREE.Mesh(DISC,basic(0x000000,{transparent:true,opacity:.3,depthWrite:false}));blob.scale.setScalar(1.05);blob.position.y=.015;g.add(blob);
+ const ring=new THREE.Mesh(RING,basic(ringC,{transparent:true,opacity:.85,depthWrite:false}));ring.scale.setScalar(1.05);ring.position.y=.03;g.add(ring);g.scale.setScalar(T.scale||1);
+ const [legR,legL,hips,torso,podR,armL,armR]=[q[0],q[1],q[2],q[3],q[4],q[5],q[6]],parts=[legL,legR,hips,torso,podL,podR,armL,armR].map((p,i)=>({p,home:p.position.clone(),off:new THREE.Vector3(rand(-1.6,1.6),rand(2.5,4),rand(-1.2,1.6)),rot:rand(-2,2),d:i*.035}));
+ return {g,legL,legR,torso,armR,armL,podL,podR,parts,mats:[m],ty:torso.position.y,az:armR.position.z,tube:d.tube,vent:d.vent}}
+function buildRig(ringC,T){T=T||RIG_TYPES[0];const ty=T.id;if(RIGM[ty]&&RIGM[ty].ok)return buildRigM(RIGM[ty],ringC,T);
  const g=new THREE.Group(),mats=[];g.userData.ns=1;const M=c=>{const m=toon(c);mats.push(m);return m};
  const ol=M(T.col[0]),tan=M(T.col[1]),dk=M(0x2e302b),or=M(ringC===TEAMC[1]?0xd23a30:0xe8862a),red=M(0xc8402a),eye=basic(ringC===TEAMC[1]?0xff5a4a:0x4ff4ff);
  const grp=(x,y,z)=>{const q=new THREE.Group();q.position.set(x,y,z);g.add(q);return q};
@@ -2527,12 +2549,12 @@ function focusing(u,w){return !!w.ft&&!(u.fest>0&&w.slug)&&(u.isP||u.net?u.hold|
 // Where the barrel is when aiming along a. Shots and the aim cone both start here, so the cone shows exactly where shots go.
 //   x,z = barrel tip; f = how far the tip is ahead of the body; y = barrel height; len = cone length (the weapon's reach past the tip)
 // s = how far right of centre the barrel is; it slides in when you hug a wall on that side, so the wall doesn't eat your shots
-const RIGMUZ={pioneer:1.12,warhound:.96,kestrel:1.3,bruiser:1.4};
-function gunSide(u,w){return w.melee||w.lob||w.disc||u.bld?0:u.rig?.88*(RT(u).scale||1):holdOf(w.id).x*(grt(u)?.82:1.08)}
+const RIGMUZ={pioneer:RIGM.pioneer.mz[2],warhound:RIGM.warhound.mz[2],kestrel:1.3,bruiser:1.4},rigMz=(u,i,e)=>{const d=RIGM[RT(u).id];return d?d.mz[i]:e};
+function gunSide(u,w){return w.melee||w.lob||w.disc||u.bld?0:u.rig?rigMz(u,0,.88)*(RT(u).scale||1):holdOf(w.id).x*(grt(u)?.82:1.08)}
 function sideAt(u,a,w){const dx=Math.sin(a),dz=Math.cos(a);let s=gunSide(u,w);while(s>0&&solidAt(u.x-dz*(s+.1)+dx*.35,u.z+dx*(s+.1)+dz*.35))s=Math.max(0,s-.05);return s}
 function muzzle(u,a,w){const R=!!u.rig,k=R?RT(u).scale||1:grt(u)?.82:1.08,f=R?(RIGMUZ[RT(u).id]||1.1)*k:u.bld?(u.boss?u.bld.r+.35:.6):(holdOf(w.id).z+(w.len||.5)*1.15+(w.id==='longshot'?.26:0))*k,dx=Math.sin(a),dz=Math.cos(a);
  const s=sideAt(u,a,w);
- return {x:u.x-dz*s+dx*f,z:u.z+dx*s+dz*f,f,y:R?1.24*k:u.boss?1.7:u.bld?.6:(.44+holdOf(w.id).y+.02)*k,len:w.range+reachOf(u,w)+(R?0:.45)-f}}
+ return {x:u.x-dz*s+dx*f,z:u.z+dx*s+dz*f,f,y:R?rigMz(u,1,1.24)*k:u.boss?1.7:u.bld?.6:(.44+holdOf(w.id).y+.02)*k,len:w.range+reachOf(u,w)+(R?0:.45)-f}}
 // the aim angle that puts a shot from the barrel (not the body) through a point
 function aimAt(u,w,x,z){const dx=x-u.x,dz=z-u.z,a=Math.atan2(dx,dz),d=Math.hypot(dx,dz)||.01,via=s=>a+Math.asin(Math.min(.8,s/d));return via(sideAt(u,via(gunSide(u,w)),w))}
 function shoot(u){if(NET.h)NET.ev.push(['k',u.id,u.snap?1:0]);const w=curW(u),fu=followUp(u,w),sp=spread(u,w)*(u.snap&&!fu?SNAP:1),jit=()=>u.snap?Math.random()*2-1:Math.random()+Math.random()-1,a0=u.aimA,R=!!u.rig,crit=!!w.crit&&!w.melee&&!(u.snap&&!(u.fest>0||fu))&&focused(u,w);u.foc=0;u.snapS=!!u.snap&&!fu;if(fu)u.fup=false;
@@ -2964,9 +2986,9 @@ function updFires(dt){for(let i=FIRES.length-1;i>=0;i--){const f=FIRES[i];f.t-=d
   if(f.team===0)for(const t of T)if(t.alive&&on(t)&&Math.hypot(t.x-f.x,t.z-f.z)<f.r+t.r){t.fireT=now+.5;noCharge(f.u,()=>hurtTarget(t,NAP.tick,f.u,'burn','#ff9a3a'));burnOn(t,f.u,true)}}}
 function updSalvo(u,dt){if(!u.salvo.length)return;for(const s of u.salvo)s.t-=dt;
  while(u.salvo.length&&u.salvo[0].t<=0){const s=u.salvo.shift();if(!u.rig)continue;
-  if(s.seek){const pod=s.side?u.rig.R.podR:u.rig.R.podL;const v=new THREE.Vector3(0,.1,.3);pod.localToWorld(v);const mm=gad('rocket');mm.scale.setScalar(.95);world.add(mm);
+  if(s.seek){const R=u.rig.R,pod=s.side||R.tube?R.podR:R.podL;const v=R.tube?new THREE.Vector3(...R.tube):new THREE.Vector3(0,.1,.3);pod.localToWorld(v);const mm=gad('rocket');mm.scale.setScalar(.95);world.add(mm);
    TH.push({k:'seek',m:mm,u,x:v.x,z:v.z,y:v.y,a:u.face+(s.side?.9:-.9)+rand(-.2,.2),tgt:s.tgt,lock:!!s.tgt||!!s.lost,tx:s.x,tz:s.z,life:3,spd:8});puff(v.x,v.y,v.z,0xffb347,3,2,.12,.2);sfx('throw',volAt(u.x,u.z));continue}
-  if(s.sky){const mm=gad('mortar');mm.scale.setScalar(1.15);world.add(mm);TH.push({k:'rocket',m:mm,u,x0:s.x,z0:s.z-1.2,y0:9,x1:s.x,z1:s.z,t:0,dur:.45,h:0,dmg:22,r:1});continue}const pod=s.side?u.rig.R.podR:u.rig.R.podL;const v=new THREE.Vector3(0,0,.3);pod.localToWorld(v);
+  if(s.sky){const mm=gad('mortar');mm.scale.setScalar(1.15);world.add(mm);TH.push({k:'rocket',m:mm,u,x0:s.x,z0:s.z-1.2,y0:9,x1:s.x,z1:s.z,t:0,dur:.45,h:0,dmg:22,r:1});continue}const R=u.rig.R,pod=s.side||R.tube?R.podR:R.podL;const v=R.tube?new THREE.Vector3(...R.tube):new THREE.Vector3(0,0,.3);pod.localToWorld(v);
   const mm=gad('rocket');mm.scale.setScalar(.9);world.add(mm);
   TH.push({k:'rocket',m:mm,u,x0:v.x,z0:v.z,y0:v.y,x1:s.x,z1:s.z,t:0,dur:.5+Math.hypot(s.x-v.x,s.z-v.z)*.03,h:1.6});puff(v.x,v.y,v.z,0xffb347,3,2,.12,.2);sfx('throw',volAt(u.x,u.z))}}
 function updRig(u,dt){const r=u.rig;if(!r)return;const R=r.R;r.t+=dt;
@@ -2978,7 +3000,7 @@ function updRig(u,dt){const r=u.rig;if(!r)return;const R=r.R;r.t+=dt;
   ring(u.x,u.z,0x4ff4ff,2.4,.4);ring(u.x,u.z,0xffffff,1.6,.3);puff(u.x,.3,u.z,0xd8ccb0,22,6,.3,.55);shake=Math.max(shake,.4*volAt(u.x,u.z));sfx('boom',volAt(u.x,u.z));tell(u,'Rig online')}
  R.g.position.set(u.x,0,u.z);R.g.rotation.y=u.face;R.g.visible=true;
  const sw=u.speed>.05?Math.sin(u.phase):0;R.legL.rotation.x=sw*.45;R.legR.rotation.x=-sw*.45;
- if(r.t>.75){R.torso.position.y=1.66+Math.abs(Math.cos(u.phase))*.06*Math.min(1,u.speed);if(RT(u).id==='ronin'){R.armR.rotation.y=u.kick>0?(-1.1+(1-u.kick)*2.2)*(u.swingDir||1):0;R.armR.rotation.x=-.25}else R.armR.position.z=-u.kick*.15;R.armL.rotation.x=sw*-.2}
+ if(r.t>.75){R.torso.position.y=(R.ty||1.66)+Math.abs(Math.cos(u.phase))*.06*Math.min(1,u.speed);if(RT(u).id==='ronin'){R.armR.rotation.y=u.kick>0?(-1.1+(1-u.kick)*2.2)*(u.swingDir||1):0;R.armR.rotation.x=-.25}else R.armR.position.z=(R.az||0)-u.kick*.15;R.armL.rotation.x=sw*-.2}
  R.mats.forEach(m=>m.emissive&&m.emissive.setHex(u.flashT>0?0x661010:0))}
 function updOldRigs(dt){for(let i=oldRigs.length-1;i>=0;i--){const o=oldRigs[i];o.out-=dt;o.R.parts.forEach(q=>{q.v.y-=18*dt;q.p.position.addScaledVector(q.v,dt);q.p.rotation.x+=dt*5;q.p.scale.multiplyScalar(Math.max(0,1-dt*2.4))});if(o.out<=0){world.remove(o.R.g);oldRigs.splice(i,1)}}}
 
@@ -3475,7 +3497,7 @@ const MOVES={
  blink(B,t){const dx=t.x-B.x,dz=t.z-B.z,d=Math.hypot(dx,dz)||1,p=openAt(clamp(t.x+dx/d*2.2,-8.5,8.5),clamp(t.z+dz/d*2.2,-9.5,9.5));if(blocked(p[0],p[1],B.bld.r*.75))return MOVES.charge(B,t);
   tel('c',p[0],p[1],2.3,0,0,.8,T=>{puff(B.x,1.5,B.z,0x8fe8ff,14,3,.25,.5);B.x=T.x;B.z=T.z;B.face=angTo(B,t);raidHit(T,45,{knock:1.6});ring(T.x,T.z,0x8fe8ff,T.r,.4);puff(T.x,1,T.z,0x8fe8ff,14,4,.2,.4);sfx('boom',volAt(T.x,T.z))});return 1.2}};
 function makeBoss(D){const T=Object.assign({},RIG_TYPES.find(r=>r.id===D.frame)||RIG_TYPES[0],{col:D.col}),m=buildRig(TEAMC[1],T),g=new THREE.Group();m.g.scale.setScalar(D.scale);g.add(m.g);
- const vm=basic(0xff8a2a);[-1,1].forEach(s=>{const v=new THREE.Mesh(BOX,vm);v.scale.set(.3,.36,.08);v.position.set(s*.3,1.7,-.53);m.g.add(v)}); // weak spot: the glowing vents on its back
+ const vm=basic(0xff8a2a);[-1,1].forEach(s=>{const v=new THREE.Mesh(m.vent?SPH:BOX,vm);v.scale.set(.3,.36,m.vent?.16:.08);v.position.set(s*.3,m.vent?m.vent[0]:1.7,m.vent?m.vent[1]:-.53);m.g.add(v)}); // weak spot: the glowing vents on its back
  const sh=new THREE.Mesh(SPH,basic(0x7fe0ff,{transparent:true,opacity:.16,depthWrite:false}));sh.scale.setScalar(D.r*2.3);sh.position.y=1.8;sh.visible=false;g.add(sh);
  const au=new THREE.Mesh(RING,basic(0xff7a2a,{transparent:true,opacity:.8,depthWrite:false}));au.position.y=.06;au.visible=false;g.add(au);
  g.position.set(0,0,-8);world.add(g);
@@ -4530,6 +4552,7 @@ function backdrop(){return;scene.remove(world);world=new THREE.Group();scene.add
 requestAnimationFrame(frame);if(FX.stats)$('#fps').style.display='block';
 if(!/[?&]oldmap/.test(location.search))loadEnv();
 if(!/[?&]oldjax/.test(location.search))for(const k in MODEL)loadTri(k).catch(e=>console.warn('Operator model not loaded: '+k,e));
+if(!/[?&]oldrig/.test(location.search))for(const k in RIGM)loadRig(k).catch(e=>console.warn('Rig model not loaded: '+k,e));
 }
 </script>
 <script>/* home-screen app: offline cache when hosted (ignored anywhere it can't run) */
