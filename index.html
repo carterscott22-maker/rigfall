@@ -1588,7 +1588,7 @@ function vestKit(put,H,K,collar){const LR=[-1,1];
  put('up','plate',gStud(.2,.052,.024,.01),0,H+.283,.152)}
 function sleeve(put,b,s,K,cuff){put(b,'suit',gLoft([[-.165,.068,.07],[-.13,.08,.082],[-.095,.071,.073],[-.045,.082,.085],[.01,.076,.08],[.045,.045,.05]],10,1,2),0,0,0,0,0,0,K);
  if(cuff)put(b,typeof cuff==='string'?cuff:'suit',gLoft([[-.196,.07,.074],[-.186,.084,.088],[-.146,.087,.091],[-.136,.076,.08]],10,1,1),0,0,0,0,0,0,K);
- put(b,'plate',gBox(.03,.115,.115,.012),s*.084,-.046,0,0,0,s*.16,K);put(b,'white',gBadge(.066),s*.1035,-.042,0,0,s*Math.PI/2,0);mitt(put,b,s,K)}
+ put(b,'plate',gBox(.03,.115,.115,.012),s*.084,-.046,0,0,0,s*.16,K);put(b,'white',gBadge(.066,1),s*.1035,-.042,0,0,s*Math.PI/2,0);mitt(put,b,s,K)}
 function trousers(put,b,s,K,L,toe){put(b,'suit',gLoft([[-.262,.09,.097],[-.242,.116,.124],[-.2,.117,.125],[-.145,.096,.102],[-.105,.097,.104],[-.06,.097,.105],[.0,.096,.105],[.04,.07,.085]],12,.9,0),0,0,0,0,0,0,K);
  put(b,'dark',gLoft([[-.142,.094,.1],[-.112,.107,.113],[-.082,.094,.1]],12,.9,0),0,0,0);
  put(b,'dark',gStud(.166,.19,.05,.022),0,-.112,.092,0,0,0,K);put(b,'knee',gBox(.136,.138,.04,.018),0,-.108,.122);[-1,1].forEach(i=>[-1,1].forEach(j=>put(b,'plate',gDot(.0125,6),i*.044,-.108+j*.044,.1425,0,0,0)));boot(put,b,s,K,L,toe)}
@@ -1949,7 +1949,7 @@ function buildSculpt(op,ringC,sh){const S=SCULPT[op.kit],g=new THREE.Group(),mat
  const chest=addTwist(up,head,gun),o=gun.userData.op={g,body,up,chest,hip:.44,gz:.18,lL,lR,aL,aR,gun,head,jets,mats,ring,shield,aRx:-.7},TL=Object.assign(S.mats(M,C,sh),{vis:basic(vis.color.getHex())});if(TL.cyan)mats.push(TL.cyan);sculptLegs(o,S,TL);return o}
 /* ---- Modelled Operators: one skinned, painted mesh from op/<file>. Until the files arrive (or if they can't), the sculpted version is used.
    The game keeps moving the same simple groups (body, up, chest, head, legs, gun); triPose reads them and bends the real skeleton to match ---- */
-const MODEL={jax:{file:'op_jax',tall:1.36,jet:[.119,.125,-.25]},juno:{file:'op_juno',tall:1.36,jet:[.065,.235,-.165],H:.48,ft:[-.26,.25],look:'juno'}},TRIB=['Hip','Waist','Spine01','Spine02','Head','L_Clavicle','L_Upperarm','L_Forearm','L_Hand','R_Clavicle','R_Upperarm','R_Forearm','R_Hand','L_Thigh','L_Calf','L_Foot','R_Thigh','R_Calf','R_Foot'],TB={};TRIB.forEach((n,i)=>TB[n]=i);
+const MODEL={jax:{file:'op_jax2',tall:1.36,jet:[.119,.125,-.25]},juno:{file:'op_juno2',tall:1.36,jet:[.065,.235,-.165],H:.48,ft:[-.26,.25],look:'juno'}},TRIB=['Hip','Waist','Spine01','Spine02','Head','L_Clavicle','L_Upperarm','L_Forearm','L_Hand','R_Clavicle','R_Upperarm','R_Forearm','R_Hand','L_Thigh','L_Calf','L_Foot','R_Thigh','R_Calf','R_Foot'],TB={};TRIB.forEach((n,i)=>TB[n]=i);
 async function loadTri(kit){const d=MODEL[kit],K=d.tall/.981,[m,b]=await Promise.all([fetch('op/'+d.file+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('op/'+d.file+'.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})]),n=m.n,o=n*10+m.i*2;
  const tex=f=>new Promise((ok,no)=>new THREE.TextureLoader().load('op/'+f,t=>{t.flipY=false;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());ok(t)},0,no));const [map,nor]=await Promise.all([tex(d.file+'.jpg'),tex(d.file+'_n.jpg')]);
  const P=new Float32Array(n*3),pi=new Int16Array(b,0,n*3);for(let i=0;i<n*3;i++)P[i]=pi[i]/32767*K;const g=new THREE.BufferGeometry(),A=(k,a,s,z)=>g.setAttribute(k,new THREE.BufferAttribute(a,s,z));
