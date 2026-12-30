@@ -2093,9 +2093,10 @@ function buildOperator(op,ringC,sh){if(MODEL[op.kit]&&MODEL[op.kit].ok)return bu
  const shield=new THREE.Mesh(SPH,basic(0x7fe0ff,{transparent:true,opacity:.25,depthWrite:false}));shield.scale.setScalar(1.35);shield.position.y=.65;shield.visible=false;g.add(shield);
  const chest=addTwist(up,head,gun),o=gun.userData.op={g,body,up,chest,hip:.44,gz:.18,lL,lR,aL,aR,gun,head,jets,mats,ring,shield,aRx:-.7};blockLegs(o,HIP);return o}
 /* ---- Modelled Rigs: painted, cut into moving parts, from op/<file>. The code-built Rig is used until the files arrive, or if they can't.
-   tall = height in tiles; mz = barrel tip [right of centre, height, ahead]; tube = missile launcher mouth from its pivot; vent = where a boss's weak spot sits [height, back];
+   tall = height in tiles; mz = barrel tip [right of centre, height, ahead]; tube = missile launcher or mortar mouth from its pivot; wide = its orange trim is yellower, so more shades count as trim; mort = how steep the mortar points, it slides back as it fires; vent = where a boss's weak spot sits [height, back];
    ref = brightness of the two paint colours a boss swaps for its own ---- */
-const RIGM={pioneer:{file:'rig_pioneer2',tall:2.75,swing:.3,toe:.165,ft:[-.377,.29],mz:[.77,1.47,.87],tube:[0,.27,.36],vent:[1.95,-.56],ref:[.4,.82]},warhound:{file:'rig_warhound2',tall:2.6,swing:.07,guard:[.3,.16],toe:.21,ft:[-.459,.272],mz:[.945,1.235,.83],vent:[1.95,-.83],ref:[.45,.58]}};
+const RIGM={pioneer:{file:'rig_pioneer2',tall:2.75,swing:.3,toe:.165,ft:[-.377,.29],mz:[.77,1.47,.87],tube:[0,.27,.36],vent:[1.95,-.56],ref:[.4,.82]},warhound:{file:'rig_warhound2',tall:2.6,swing:.07,guard:[.3,.16],toe:.21,ft:[-.459,.272],mz:[.945,1.235,.83],vent:[1.95,-.83],ref:[.45,.58]},
+ longbow:{file:'rig_shellshock',tall:2.85,swing:.2,toe:.181,ft:[-.175,.15],mz:[0,1.24,1.1],wide:1,tube:[-.01,.75,.74],mort:.79,vent:[1.6,-.78],ref:[.45,.62]}};
 async function loadRig(k){const d=RIGM[k],tex=f=>new Promise((ok,no)=>new THREE.TextureLoader().load('op/'+f,t=>{t.flipY=false;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());ok(t)},0,no)),get=x=>fetch('op/'+d.file+x).then(r=>{if(!r.ok)throw 0;return x==='.bin'?r.arrayBuffer():r.json()});
  const [m,b,map,nor]=await Promise.all([get('.json'),get('.bin'),tex(d.file+'.jpg'),tex(d.file+'_n.jpg')]),n=m.n,K=d.tall,P=new Float32Array(n*3),pi=new Int16Array(b,0,n*3);for(let i=0;i<n*3;i++)P[i]=pi[i]/32767*K;
  const pa=new THREE.BufferAttribute(P,3),ua=new THREE.BufferAttribute(new Uint16Array(b,n*6,n*2),2,true),na=new THREE.BufferAttribute(new Int8Array(b,n*10+m.i*2,n*3),3,true);
@@ -2104,7 +2105,7 @@ async function loadRig(k){const d=RIGM[k],tex=f=>new Promise((ok,no)=>new THREE.
  d.map=map;d.nor=nor;d.ok=true;const i=RIG_TYPES.findIndex(t=>t.id===k);delete PORT.c['rig'+i];if(!mode){if(LOB.view&&LOB.view.k==='rig')lobbyModel();if(CX.on||CX.v)try{renderCx()}catch(e){}}}
 // lights glow; an enemy's orange trim and lights turn red; a boss swaps the two paint colours for its own and keeps the painted shading
 function rigMat(d,red,col){const m=new THREE.MeshStandardMaterial({map:d.map,normalMap:d.nor,roughness:.7,metalness:0,side:THREE.DoubleSide});m.normalScale.set(1,-1);const C=h=>({value:new THREE.Color(h)}),u={uA:C(col?col[0]:0),uB:C(col?col[1]:0),uRf:{value:new THREE.Vector2(d.ref[0],d.ref[1])}},wh=d===RIGM.warhound;
- m.customProgramCacheKey=()=>'rig'+(red?1:0)+(col?(wh?'w':'p'):'');m.onBeforeCompile=p=>{Object.assign(p.uniforms,u);p.fragmentShader=(col?'uniform vec3 uA,uB;uniform vec2 uRf;\n':'')+p.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat rgG=smoothstep(.2,.45,min(diffuseColor.g,diffuseColor.b)-diffuseColor.r);{vec3 q=diffuseColor.rgb;float mx=max(q.r,.001),gr=q.g/mx,br=q.b/mx,org=smoothstep(.32,.5,q.r)*(1.-smoothstep(.56,.63,gr))*(1.-smoothstep(.26,.38,br));'
+ m.customProgramCacheKey=()=>'rig'+(red?1:0)+(d.wide?'o':'')+(col?(wh?'w':'p'):'');m.onBeforeCompile=p=>{Object.assign(p.uniforms,u);p.fragmentShader=(col?'uniform vec3 uA,uB;uniform vec2 uRf;\n':'')+p.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat rgG=smoothstep(.2,.45,min(diffuseColor.g,diffuseColor.b)-diffuseColor.r);{vec3 q=diffuseColor.rgb;float mx=max(q.r,.001),gr=q.g/mx,br=q.b/mx,org=smoothstep(.32,.5,q.r)*'+(d.wide?'(1.-smoothstep(.67,.76,gr))*(1.-smoothstep(.4,.52,br));':'(1.-smoothstep(.56,.63,gr))*(1.-smoothstep(.26,.38,br));')
   +(col?'float l=dot(q,vec3(.33));'+(wh?'float ye=smoothstep(.32,.5,q.r)*smoothstep(.56,.63,gr)*(1.-smoothstep(.35,.55,br)),ma=smoothstep(.27,.35,l)*(1.-ye)*(1.-org)*(1.-rgG);':'float ye=smoothstep(.5,.68,q.r)*smoothstep(.5,.65,br)*(1.-rgG),ma=smoothstep(.8,.9,gr)*(1.-smoothstep(.62,.74,br))*smoothstep(.1,.2,l)*(1.-ye)*(1.-rgG);')+'diffuseColor.rgb=mix(mix(q,uA*clamp(l/uRf.x,.3,1.7),ma),uB*clamp(l/uRf.y,.3,1.4),ye);':'')
   +(red?'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.045,.03)*clamp(q.r/.9,.3,1.2),org);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.1,.07),rgG);':'')+'}')
   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*rgG*.75;')};return m}
@@ -2118,7 +2119,7 @@ function buildRigM(d,ringC,T){const g=new THREE.Group(),own=RIG_TYPES.find(r=>r.
  const ring=new THREE.Mesh(RING,basic(ringC,{transparent:true,opacity:.85,depthWrite:false}));ring.scale.setScalar(1.05);ring.position.y=.03;g.add(ring);g.scale.setScalar(T.scale||1);
  const [legR,legL,hips,torso,podR,armL,armR]=[q[0],q[1],q[2],q[3],q[4],q[5],q[6]],hp=d.parts[2].at,Q={g,legs,hips,up,armL,armR,podR,torso,hx:hp[0],hy:hp[1],hz:hp[2],ux:up.position.x,uy:up.position.y,uz:up.position.z,stride:2*(legs[0].k.a+legs[0].k.b),crouch:.075,swing:d.swing,guard:d.guard||[0,0]};
  rigWalk(Q,0,0,0,0,0);Q.w=null;const parts=[legL,legR,hips,torso,podL,podR,armL,armR].map((p,i)=>({p,home:p.position.clone(),off:new THREE.Vector3(rand(-1.6,1.6),rand(2.5,4),rand(-1.2,1.6)),rot:rand(-2,2),d:i*.035}));
- return {...Q,legL,legR,podL,parts,mats:[m],ty:torso.position.y,az:armR.position.z,tube:d.tube,vent:d.vent}}
+ return {...Q,legL,legR,podL,parts,mats:[m],ty:torso.position.y,az:armR.position.z,tube:d.tube,vent:d.vent,mort:d.mort,ph:podR.position.clone()}}
 
 /* ---- How Rigs walk. Feet plant, push off, lift and swing forward at the pace the Rig is really moving, so they don't slide. The legs turn towards
    where it is going while the body keeps aiming; hips sway, the body leans and settles, and the legs re-step when it turns on the spot. Looks only ---- */
@@ -2627,7 +2628,7 @@ function shoot(u){if(NET.h)NET.ev.push(['k',u.id,u.snap?1:0]);const w=curW(u),fu
  let arc=w.arc||null;if(arc&&w.perk==='static'&&u.stat>0){u.stat--;arc={n:arc.n+1,r:arc.r+1.5,k:arc.k}}
  if(w.melee){(w.blade?slash:sweep)(u,w,a0);u.fireCd=Math.max(u.fireCd,0)+60/w.rpm;u.lastShot=now;u.face=a0;u.kick=1;u.swingDir=-(u.swingDir||1);return}
  if(w.lob){const d=clamp(u.aimD||w.range,2,w.range),a=a0+jit()*sp*D2R,dd=d*(1+(Math.random()-.5)*sp*.03),tx=u.x+Math.sin(a)*dd,tz=u.z+Math.cos(a)*dd;
-  const mm=gad('mortar');mm.scale.setScalar(1.1);world.add(mm);const v=new THREE.Vector3(0,.8,.3);u.rig.R.podR.localToWorld(v);
+  const mm=gad('mortar');mm.scale.setScalar(1.1);world.add(mm);const v=u.rig.R.tube?new THREE.Vector3(...u.rig.R.tube):new THREE.Vector3(0,.8,.3);u.rig.R.podR.localToWorld(v);
   TH.push({k:'rocket',m:mm,u,x0:v.x,z0:v.z,y0:v.y,x1:tx,z1:tz,t:0,dur:(.5+d*.06)*(hasRig(u,'longbow','k')?.65:1),h:hasRig(u,'longbow','k')?1.8:2.4,dmg:w.dmg,r:w.splash});puff(v.x,v.y,v.z,0xaaaaaa,5,1.5,.25,.4,1)}
  else if(w.disc)throwDisc(u,w,a0+jit()*sp*D2R);
  const mz0=muzzle(u,a0,w),back=mz0.f-(R?.35:.3);if(w.perk==='reach')u.ext=false; // shots start inside the barrel, so enemies right in front still get hit
@@ -3063,7 +3064,7 @@ function updRig(u,dt){const r=u.rig;if(!r)return;const R=r.R;r.t+=dt;
   ring(u.x,u.z,0x4ff4ff,2.4,.4);ring(u.x,u.z,0xffffff,1.6,.3);puff(u.x,.3,u.z,0xd8ccb0,22,6,.3,.55);shake=Math.max(shake,.4*volAt(u.x,u.z));sfx('boom',volAt(u.x,u.z));tell(u,'Rig online')}
  R.g.position.set(u.x,0,u.z);R.g.rotation.y=u.face;R.g.visible=true;
  const sw=u.speed>.05?Math.sin(u.phase):0;if(r.t>.75)rigWalk(R,u.x,u.z,u.face,dt,Math.max(0,u.kick||0));else if(!R.legs){R.legL.rotation.x=sw*.45;R.legR.rotation.x=-sw*.45}
- if(r.t>.75){if(!R.legs)R.torso.position.y=1.66+Math.abs(Math.cos(u.phase))*.06*Math.min(1,u.speed);if(RT(u).id==='ronin'){R.armR.rotation.y=u.kick>0?(-1.1+(1-u.kick)*2.2)*(u.swingDir||1):0;R.armR.rotation.x=-.25}else R.armR.position.z=(R.az||0)-u.kick*.15;if(!R.legs)R.armL.rotation.x=sw*-.2}
+ if(r.t>.75){if(!R.legs)R.torso.position.y=1.66+Math.abs(Math.cos(u.phase))*.06*Math.min(1,u.speed);if(RT(u).id==='ronin'){R.armR.rotation.y=u.kick>0?(-1.1+(1-u.kick)*2.2)*(u.swingDir||1):0;R.armR.rotation.x=-.25}else R.armR.position.z=(R.az||0)-(R.mort?0:u.kick*.15);if(R.mort){const k=Math.max(0,u.kick||0)*.24;R.podR.position.set(R.ph.x,R.ph.y-k*Math.sin(R.mort),R.ph.z-k*Math.cos(R.mort))};if(!R.legs)R.armL.rotation.x=sw*-.2}
  R.mats.forEach(m=>m.emissive&&m.emissive.setHex(u.flashT>0?0x661010:0))}
 function updOldRigs(dt){for(let i=oldRigs.length-1;i>=0;i--){const o=oldRigs[i];o.out-=dt;o.R.parts.forEach(q=>{q.v.y-=18*dt;q.p.position.addScaledVector(q.v,dt);q.p.rotation.x+=dt*5;q.p.scale.multiplyScalar(Math.max(0,1-dt*2.4))});if(o.out<=0){world.remove(o.R.g);oldRigs.splice(i,1)}}}
 
