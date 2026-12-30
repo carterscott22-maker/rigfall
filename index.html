@@ -649,7 +649,7 @@ vec3 lkC=gl_FragColor.rgb*mix(vec3(.81,.80,.88),vec3(1.08,1.05,.98),lkU);lkC+=(l
 #endif`;
 // thin dark line around characters only; scenery has none, so people and Rigs stand out from it
 function inkMat(w,skin){const m=new THREE.MeshBasicMaterial({color:0x17131f,side:THREE.BackSide,skinning:!!skin});m.customProgramCacheKey=()=>'ink'+w;m.onBeforeCompile=p=>{p.vertexShader=p.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normalize(normal)*'+w.toFixed(4)+';')};return m}
-const INKOP=inkMat(.0115,true),INKRIG=inkMat(.02,false);
+const INKBK=(()=>{const m=inkMat(.0115,true),f=m.onBeforeCompile;m.customProgramCacheKey=()=>'inkbk';m.onBeforeCompile=p=>{f(p);p.vertexShader=p.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q=projectionMatrix*vec4(mvPosition.xy,mvPosition.z-.11,1.);gl_Position.z=q.z/q.w*gl_Position.w;}')};return m})(),INKOP=inkMat(.0115,true),INKRIG=inkMat(.02,false);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x4f7a35);
 const camera=new THREE.PerspectiveCamera(32,1,.1,200);
 scene.add(new THREE.HemisphereLight(0xfff6ea,0x6a5a70,.78));
@@ -1949,7 +1949,7 @@ function buildSculpt(op,ringC,sh){const S=SCULPT[op.kit],g=new THREE.Group(),mat
  const chest=addTwist(up,head,gun),o=gun.userData.op={g,body,up,chest,hip:.44,gz:.18,lL,lR,aL,aR,gun,head,jets,mats,ring,shield,aRx:-.7},TL=Object.assign(S.mats(M,C,sh),{vis:basic(vis.color.getHex())});if(TL.cyan)mats.push(TL.cyan);sculptLegs(o,S,TL);return o}
 /* ---- Modelled Operators: one skinned, painted mesh from op/<file>. Until the files arrive (or if they can't), the sculpted version is used.
    The game keeps moving the same simple groups (body, up, chest, head, legs, gun); triPose reads them and bends the real skeleton to match ---- */
-const MODEL={jax:{file:'op_jax',tall:1.36,jet:[.119,.125,-.25]}},TRIB=['Hip','Waist','Spine01','Spine02','Head','L_Clavicle','L_Upperarm','L_Forearm','L_Hand','R_Clavicle','R_Upperarm','R_Forearm','R_Hand','L_Thigh','L_Calf','L_Foot','R_Thigh','R_Calf','R_Foot'],TB={};TRIB.forEach((n,i)=>TB[n]=i);
+const MODEL={jax:{file:'op_jax',tall:1.36,jet:[.119,.125,-.25]},juno:{file:'op_juno',tall:1.36,jet:[.065,.235,-.165],H:.48,ft:[-.26,.25],look:'juno'}},TRIB=['Hip','Waist','Spine01','Spine02','Head','L_Clavicle','L_Upperarm','L_Forearm','L_Hand','R_Clavicle','R_Upperarm','R_Forearm','R_Hand','L_Thigh','L_Calf','L_Foot','R_Thigh','R_Calf','R_Foot'],TB={};TRIB.forEach((n,i)=>TB[n]=i);
 async function loadTri(kit){const d=MODEL[kit],K=d.tall/.981,[m,b]=await Promise.all([fetch('op/'+d.file+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('op/'+d.file+'.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})]),n=m.n,o=n*10+m.i*2;
  const tex=f=>new Promise((ok,no)=>new THREE.TextureLoader().load('op/'+f,t=>{t.flipY=false;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());ok(t)},0,no));const [map,nor]=await Promise.all([tex(d.file+'.jpg'),tex(d.file+'_n.jpg')]);
  const P=new Float32Array(n*3),pi=new Int16Array(b,0,n*3);for(let i=0;i<n*3;i++)P[i]=pi[i]/32767*K;const g=new THREE.BufferGeometry(),A=(k,a,s,z)=>g.setAttribute(k,new THREE.BufferAttribute(a,s,z));
@@ -1957,11 +1957,15 @@ async function loadTri(kit){const d=MODEL[kit],K=d.tall/.981,[m,b]=await Promise
  d.j=m.joints.map(v=>new THREE.Vector3(v[0]*K,v[1]*K,v[2]*K));d.inv=d.j.map(v=>new THREE.Matrix4().makeTranslation(-v.x,-v.y,-v.z));d.g=g;d.map=map;d.nor=nor;d.K=K;d.ok=true;
  for(const k in PORT.c)if(k.startsWith('op')&&OPS[parseInt(k.slice(2))]&&OPS[parseInt(k.slice(2))].kit===kit)delete PORT.c[k];if(!mode){lobbyModel();if(CX.on||CX.v)try{renderCx()}catch(e){}}}
 // glowing parts are read from the paint; a worn shader recolours suit, armour, helmet and accents but keeps the painted shading
-function triMat(d,sh){const m=new THREE.MeshStandardMaterial({map:d.map,normalMap:d.nor,roughness:.62,metalness:0,skinning:true});m.normalScale.set(1,-1);const C=k=>({value:new THREE.Color(sh?sh[k]:0)}),u={uM:C('m'),uS:C('s'),uH:C('h'),uA:C('a'),uV:C('v'),uHY:{value:d.j[TB.Head].y+.03}};
+function triMat(d,sh){if(d.look==='juno')return junoMat(d,sh);const m=new THREE.MeshStandardMaterial({map:d.map,normalMap:d.nor,roughness:.62,metalness:0,skinning:true});m.normalScale.set(1,-1);const C=k=>({value:new THREE.Color(sh?sh[k]:0)}),u={uM:C('m'),uS:C('s'),uH:C('h'),uA:C('a'),uV:C('v'),uHY:{value:d.j[TB.Head].y+.03}};
  m.customProgramCacheKey=()=>'tri'+(sh?1:0);m.onBeforeCompile=p=>{Object.assign(p.uniforms,u);
   if(sh)p.vertexShader='varying float vBY;\n'+p.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBY=position.y;');
   p.fragmentShader=(sh?'varying float vBY;uniform vec3 uM,uS,uH,uA,uV;uniform float uHY;\n':'')+p.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat triG=smoothstep(.2,.45,min(diffuseColor.g,diffuseColor.b)-diffuseColor.r);'+(sh?'{vec3 q=diffuseColor.rgb;float l=dot(q,vec3(.33)),rd=smoothstep(.1,.22,q.r-max(q.g,q.b)),hd=smoothstep(uHY-.02,uHY+.02,vBY);vec3 cl=mix(mix(uS*clamp(l/.3,.35,2.4),uH*clamp(l/.27,.35,1.6),hd),mix(uM*clamp(l/.3,.35,1.6),uA*clamp(l/.42,.4,1.4),hd),rd);diffuseColor.rgb=mix(cl,uV,triG);}':''))
    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*triG*.75;')};return m}
+function junoMat(d,sh){const m=new THREE.MeshStandardMaterial({map:d.map,normalMap:d.nor,roughness:.72,metalness:0,skinning:true});m.normalScale.set(1,-1);const C=k=>({value:new THREE.Color(sh?sh[k]:0)}),u={uM:C('m'),uS:C('s'),uH:C('h'),uA:C('a'),uV:C('v'),uHY:{value:d.j[TB.Head].y+.03}};
+ m.customProgramCacheKey=()=>'juno'+(sh?1:0);m.onBeforeCompile=p=>{Object.assign(p.uniforms,u);p.vertexShader='varying float vBY;\n'+p.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBY=position.y;');
+  p.fragmentShader='varying float vBY;uniform vec3 uM,uS,uH,uA,uV;uniform float uHY;\n'+p.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat jG;{vec3 q=diffuseColor.rgb;float hd=step(uHY,vBY),cy=min(q.g,q.b)-q.r,cg=smoothstep(.42,.6,cy),te=smoothstep(.06,.14,cy)*(1.-cg),og=smoothstep(.1,.28,q.r-q.b-.3*q.g)*(1.-step(0.,cy)),la=og*(1.-hd)*smoothstep(.35,.7,q.r);jG=max(cg,la);'+(sh?'float l=dot(q,vec3(.33)),wh=smoothstep(.2,.42,min(q.r,min(q.g,q.b)));vec3 c=mix(mix(uS,uH,hd)*clamp(l/.045,.45,1.8),uM*clamp(l/.68,.4,1.25),wh);c=mix(c,uA*clamp(l/.24,.45,1.4),te);c=mix(c,uA*clamp(l/.26,.4,1.7),og*hd);diffuseColor.rgb=mix(c,uV,jG);':'')+'}')
+   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*jG*.6;')};return m}
 const TV=[...Array(12)].map(()=>new THREE.Vector3()),TM=[...Array(6)].map(()=>new THREE.Matrix4()),TQ=[...Array(4)].map(()=>new THREE.Quaternion()),TE=new THREE.Euler(),T1=new THREE.Vector3(1,1,1);
 class TriMesh extends THREE.SkinnedMesh{updateMatrixWorld(f){super.updateMatrixWorld(f);if(this.op)triPose(this.op,this)}}
 // bone = parent frame x move to the joint x turn (x size)
@@ -1972,7 +1976,7 @@ function triPose(o,me){const d=me.tri,J=d.j,B=me.skeleton.bones,W=n=>B[TB[n]].ma
  triSet(W('Hip'),up,J[TB.Hip],rot(0,tw*.12,0));triSet(W('Waist'),up,J[TB.Waist],rot(0,tw*.35,0));triSet(W('Spine01'),up,J[TB.Spine01],rot(0,tw*.7,0));triSet(W('Spine02'),up,J[TB.Spine02],rot(br,tw,0));
  triSet(W('Head'),up,J[TB.Head],rot(o.head.rotation.x,o.head.rotation.y+tw*.12,o.head.rotation.z));
  // legs: the knee gives as the leg swings back, and the boot stays level
- o.legs.forEach((L,i)=>{const s=i?'R':'L',th=W(s+'_Thigh'),ca=W(s+'_Calf'),ft=W(s+'_Foot'),t=(i?.355:-.3);L.hip.updateMatrix();L.knee.updateMatrix();L.foot.updateMatrix();th.multiplyMatrices(body,L.hip.matrix);ca.multiplyMatrices(th,L.knee.matrix);ft.multiplyMatrices(ca,L.foot.matrix).multiply(TM[4].makeRotationY(t));ca.multiply(TM[4].makeRotationY(t*.5))});
+ o.legs.forEach((L,i)=>{const s=i?'R':'L',th=W(s+'_Thigh'),ca=W(s+'_Calf'),ft=W(s+'_Foot'),t=d.ft?d.ft[i]:i?.355:-.3;L.hip.updateMatrix();L.knee.updateMatrix();L.foot.updateMatrix();th.multiplyMatrices(body,L.hip.matrix);ca.multiplyMatrices(th,L.knee.matrix);ft.multiplyMatrices(ca,L.foot.matrix).multiply(TM[4].makeRotationY(t));ca.multiply(TM[4].makeRotationY(t*.5))});
  // arms: shoulder, elbow and glove reach for the grips, wherever the gun is right now
  const sp=W('Spine02'),chest=TM[3].multiplyMatrices(up,o.chest.matrix);[['L',1,o.aL,2,.05],['R',-1,o.aR,0,.045]].forEach(([s,sg,a,hi,out])=>{const iu=TB[s+'_Upperarm'],iF=TB[s+'_Forearm'],ih=TB[s+'_Hand'],U=W(s+'_Upperarm'),F=W(s+'_Forearm');
   triSet(W(s+'_Clavicle'),sp,TV[0].copy(J[TB[s+'_Clavicle']]).sub(J[TB.Spine02]),rot(0,0,0));
@@ -1982,14 +1986,14 @@ function triPose(o,me){const d=me.tri,J=d.j,B=me.skeleton.bones,W=n=>B[TB[n]].ma
   // each piece turns the shortest way from its rest direction, seen from the chest, so the gloves never twist
   const cq=TQ[1].setFromRotationMatrix(chest),ci=TQ[2].copy(cq).invert(),turn=(M,at,to,rest)=>{const v=TV[8].copy(to).sub(at).normalize().applyQuaternion(ci);Q.setFromUnitVectors(TV[9].copy(rest).normalize(),v).premultiply(cq);M.compose(at,Q,TV[10].setScalar(st))};
   turn(U,S,E,u0);turn(F,E,T,f0);W(s+'_Hand').copy(F).multiply(TM[4].makeTranslation(f0.x,f0.y,f0.z))})}
-function buildTri(op,ringC,sh){const d=MODEL[op.kit],g=new THREE.Group(),H=.44;g.userData.ns=1;g.name=op.name;const G3=(n,p,x,y)=>{const b=new THREE.Group();b.name=n;b.position.set(x,y,0);p.add(b);return b};
+function buildTri(op,ringC,sh){const d=MODEL[op.kit],g=new THREE.Group(),H=d.H||.44;g.userData.ns=1;g.name=op.name;const G3=(n,p,x,y)=>{const b=new THREE.Group();b.name=n;b.position.set(x,y,0);p.add(b);return b};
  const body=G3('Root',g,0,0),lL=G3('Leg_L',body,.1,H),lR=G3('Leg_R',body,-.1,H),up=G3('Torso',body,0,0),aL=G3('Arm_L',up,.262,H+.29),aR=G3('Arm_R',up,-.262,H+.29),head=G3('Head',up,0,H+.63),gun=G3('Weapon',up,-GUNX,H+.12);gun.position.z=.18;aL.rotation.set(-.95,0,.5);aR.rotation.set(-.7,0,-.08);
  const jets=[-1,1].map(s=>{const j=new THREE.Mesh(SPH,basic(0x6ff8ff,{transparent:true,opacity:.9}));j.position.set(s*d.jet[0],H+d.jet[1],d.jet[2]);j.scale.setScalar(.01);up.add(j);return j});
  const blob=new THREE.Mesh(DISC,basic(0x000000,{transparent:true,opacity:.28,depthWrite:false}));blob.scale.setScalar(.45);blob.position.y=.015;g.add(blob);
  const ring=new THREE.Mesh(DISC,basic(ringC,{map:TDISC,transparent:true,opacity:.85,depthWrite:false}));ring.scale.setScalar(.48);ring.position.y=.03;g.add(ring);
  const shield=new THREE.Mesh(SPH,basic(0x7fe0ff,{transparent:true,opacity:.25,depthWrite:false}));shield.scale.setScalar(1.35);shield.position.y=.65;shield.visible=false;g.add(shield);
  const chest=addTwist(up,head,gun),m=triMat(d,sh),me=new TriMesh(d.g,m);me.name='Body';me.tri=d;me.bindMode='detached';me.bind(new THREE.Skeleton(d.j.map(()=>{const b=new THREE.Bone();b.matrixAutoUpdate=false;return b}),d.inv),new THREE.Matrix4());g.add(me);
- const o=gun.userData.op={g,body,up,chest,hip:H,gz:.18,lL,lR,aL,aR,gun,head,jets,mats:[m],ring,shield,aRx:-.7,tri:me};me.op=o;{const k=new THREE.SkinnedMesh(d.g,INKOP);k.name='Ink';k.userData.out=1;k.bindMode='detached';k.bind(me.skeleton,me.bindMatrix);g.add(k)}o.legs=legJoints(o,['L','R'].map(s=>['_Thigh','_Calf','_Foot'].map(n=>d.j[TB[s+n]].toArray())),{toe:.17,heel:.12,inw:.03});opRest(o);triPose(o,me);return o}
+ const o=gun.userData.op={g,body,up,chest,hip:H,gz:.18,lL,lR,aL,aR,gun,head,jets,mats:[m],ring,shield,aRx:-.7,tri:me};me.op=o;{const k=new THREE.SkinnedMesh(d.g,d.look?INKBK:INKOP);k.name='Ink';k.userData.out=1;k.bindMode='detached';k.bind(me.skeleton,me.bindMatrix);g.add(k)}o.legs=legJoints(o,['L','R'].map(s=>['_Thigh','_Calf','_Foot'].map(n=>d.j[TB[s+n]].toArray())),{toe:.17,heel:.12,inw:.03});opRest(o);triPose(o,me);return o}
 function buildOperator(op,ringC,sh){if(MODEL[op.kit]&&MODEL[op.kit].ok)return buildTri(op,ringC,sh);if(SCULPT[op.kit])return buildSculpt(op,ringC,sh);
  const g=new THREE.Group(),mats=[];g.userData.ns=1;const M=(c,r,k)=>{const m=shMat(c,sh,r,k);mats.push(m);return m}; // ns: in rooms every device builds bodies itself, so they're never sent as objects
  const q=(p,geo,mat,x,y,z,sx,sy,sz,t)=>part(p,geo,mat,x,y,z,sx,sy,sz,t===0?0:.026);
@@ -2747,9 +2751,10 @@ function focusing(u,w){return !!w.ft&&!(u.fest>0&&w.slug)&&(u.isP||u.net?u.hold|
 const RIGMUZ={pioneer:RIGM.pioneer.mz[2],warhound:RIGM.warhound.mz[2],kestrel:RIGM.kestrel.mz[2],bruiser:RIGM.bruiser.mz[2]},rigMz=(u,i,e)=>{const d=RIGM[RT(u).id];return d?d.mz[i]:e};
 function gunSide(u,w){return w.melee||w.lob||w.disc||u.bld?0:u.rig?rigMz(u,0,.88)*(RT(u).scale||1):holdOf(w.id).x*(grt(u)?.82:1.08)}
 function sideAt(u,a,w){const dx=Math.sin(a),dz=Math.cos(a);let s=gunSide(u,w);while(s>0&&solidAt(u.x-dz*(s+.1)+dx*.35,u.z+dx*(s+.1)+dz*.35))s=Math.max(0,s-.05);return s}
+function gunUp(u){const d=!u.rig&&!u.bld&&OPS[u.op]&&MODEL[OPS[u.op].kit];return d&&d.ok&&d.H&&!grt(u)?d.H-.44:0}
 function muzzle(u,a,w){const R=!!u.rig,k=R?RT(u).scale||1:grt(u)?.82:1.08,f=R?(RIGMUZ[RT(u).id]||1.1)*k:u.bld?(u.boss?u.bld.r+.35:.6):(holdOf(w.id).z+(w.len||.5)*1.15+(w.id==='longshot'?.26:0))*k,dx=Math.sin(a),dz=Math.cos(a);
  const s=sideAt(u,a,w);
- return {x:u.x-dz*s+dx*f,z:u.z+dx*s+dz*f,f,y:R?rigMz(u,1,1.24)*k:u.boss?1.7:u.bld?.6:(.44+holdOf(w.id).y+.02)*k,len:w.range+reachOf(u,w)+(R?0:.45)-f}}
+ return {x:u.x-dz*s+dx*f,z:u.z+dx*s+dz*f,f,y:R?rigMz(u,1,1.24)*k:u.boss?1.7:u.bld?.6:(.44+gunUp(u)+holdOf(w.id).y+.02)*k,len:w.range+reachOf(u,w)+(R?0:.45)-f}}
 // the aim angle that puts a shot from the barrel (not the body) through a point
 function aimAt(u,w,x,z){const dx=x-u.x,dz=z-u.z,a=Math.atan2(dx,dz),d=Math.hypot(dx,dz)||.01,via=s=>a+Math.asin(Math.min(.8,s/d));return via(sideAt(u,via(gunSide(u,w)),w))}
 function shoot(u){if(NET.h)NET.ev.push(['k',u.id,u.snap?1:0]);const w=curW(u),fu=followUp(u,w),sp=spread(u,w)*(u.snap&&!fu?SNAP:1),jit=()=>u.snap?Math.random()*2-1:Math.random()+Math.random()-1,a0=u.aimA,R=!!u.rig,crit=!!w.crit&&!w.melee&&!(u.snap&&!(u.fest>0||fu))&&focused(u,w);u.foc=0;u.snapS=!!u.snap&&!fu;if(fu)u.fup=false;
