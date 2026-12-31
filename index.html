@@ -42,6 +42,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#4f7a35;touch-action:n
 .lb.boss .bar{width:calc(110px*var(--s))}
 .lb .am{width:calc(66px*var(--s));height:calc(6px*var(--s));margin:2px auto 0;background:#3a2a22;border:1.5px solid #111;border-radius:3px;overflow:hidden;position:relative}
 .lb .am i{display:block;height:100%;background:#f39a24}
+.lb .sk{display:none;width:calc(66px*var(--s));height:calc(5px*var(--s));margin:2px auto 0;background:#2a1418;border:1.5px solid #111;overflow:hidden}.lb .sk i{display:block;height:100%;width:0;background:#ffe45a}
 .lb .am b{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--seg) - 1.5px),#111 0 var(--seg))}
 .dn{position:absolute;left:0;top:0;font-size:calc(22px*var(--s));will-change:transform,opacity;pointer-events:none}
 #top{position:fixed;top:8px;left:10px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
@@ -508,8 +509,8 @@ const WEAPONS=[
   desc:'One heavy slug. Hold to focus, then release on gold for 75 damage instead of 50. Very wide cone until you focus.'},
  {id:'dynamo',name:'Dynamo R-6',cls:'Arc burst rifle',dmg:17,rigDmg:25,rpm:273,brst:3,bgap:.07,bcd:.5,mag:24,rel:1.8,range:7,base:2.4,move:5,bloom:.35,bloomMax:4,rec:12,spd:32,pel:1,auto:true,one:true,mob:1,col:0x7ff6ff,len:.56,arc:{n:0,r:0,k:0},
   desc:'Hold your aim to keep firing 3-round bursts. Arc rounds hit Rigs about 50% harder, but they don\'t jump to other enemies.'},
- {id:'stormcoil',name:'Stormcoil T-3',cls:'Arc sidearm',dmg:12,rigDmg:18,rpm:420,mag:18,rel:1.4,range:5.5,base:3,move:3,bloom:.5,bloomMax:5,rec:14,spd:28,pel:1,auto:true,mob:1.05,col:0x7ff6ff,len:.34,arc:{n:2,r:3,k:.5},
-  desc:'Light automatic sidearm. Arc rounds hit Rigs about 50% harder and jump through up to 2 more enemies, 3 tiles at a time, for half damage.'},
+ {id:'stormcoil',name:'Stormcoil T-3',cls:'Arc sidearm',dmg:12,rigDmg:18,rpm:420,mag:18,rel:1.4,range:5.5,base:3,move:3,bloom:.5,bloomMax:5,rec:14,spd:28,pel:1,auto:true,mob:1.05,col:0x7ff6ff,len:.34,arc:{n:0,r:0,k:0},
+  desc:'Light automatic sidearm. Arc rounds hit Rigs about 50% harder. They only jump to other enemies with its Ascended Perk.'},
  {id:'cyclone',name:'Cyclone M-6',cls:'Minigun',dmg:6,rpm:1200,mag:100,rel:3.4,range:6.5,base:5,move:5,bloom:.1,bloomMax:3,rec:8,spd:30,pel:1,auto:true,mob:.7,col:0xffc060,len:.66,spin:.8,
   desc:'Hold to spin up for 0.8 s, then it pours out rounds faster than anything else. Heavy: you move about 30% slower with it.'},
  {id:'thunderhead',name:'Thunderhead S-5',cls:'Arc double-barrel',dmg:10,rigDmg:15,rpm:150,mag:2,rel:1.9,range:3.2,base:13,move:3,bloom:0,bloomMax:0,rec:10,spd:23,pel:8,auto:false,mob:1,col:0x7ff6ff,len:.46,arc:{n:0,r:0,k:0},
@@ -604,9 +605,9 @@ const CAMOC=[null,0xb8743a,0xc9d1d9,0xffc42e,0xff4ad0];
 // weapon upgrades: 4 per weapon, small and specific, bought with coins; the 5th and last is the weapon's Ascended Perk (added below from PERKS)
 const UPCOST=[1000,1500,2000,2500,4000],UPN=5;
 // what each perk does is in perkHit / shoot / spread; the numbers are here
-const PK={bolt:60,boltR:1.6,storm:35,stormN:4,stDur:3,stRate:.6,rip:3,lock:.08,lockMax:6,rhythm:.1,rhythmMax:5,sup:.85,fly:2,reach:1,succ:.7,third:65};
+const PK={hunt:150,huntD:[30,45],chN:3,chR:4.5,chK:.5,bolt:60,boltR:1.6,storm:35,stormN:4,stDur:3,stRate:.6,rip:3,lock:.08,lockMax:6,rhythm:.1,rhythmMax:5,sup:.85,fly:2,reach:1,succ:.7,third:65};
 const PERKS={
- warden:['Locked In','Each hit in a row tightens your spread by 8%, up to 48%. A miss resets it','lock'],
+ warden:['Seeker','Dealing 150 damage charges a seeker missile. It fires by itself at the enemy you are hitting: 30 damage, 45 to Rigs','hunt'],
  wasp:['Feeding Frenzy','A kill instantly reloads half the magazine','feed'],
  bulldog:['Long Reach','After a kill, your next shot reaches 1 tile further','reach'],
  bonfire:['Suppression','Keep hitting an enemy and they move 15% slower','suppress'],
@@ -614,11 +615,11 @@ const PERKS={
  magpie:['Third Strike','Land 2 focused shots in a row and your next focused shot does 65 damage','third'],
  boxer:['Follow Up','After a focused kill, your next shot is instantly focused','follow'],
  dynamo:['Arc Nanos','Hit with all 3 rounds of a burst to release 3 arc nanos. They float up, then latch on to enemies within 2 tiles for 3 s, each dealing 1 damage a second. Enemies take 20% more damage from Dynamo while nanos are on them','nano'],
- stormcoil:['Static','After a kill, your next 5 shots jump to 1 more enemy and reach 1.5 tiles further','static'],
+ stormcoil:['Static','Reload after a kill and every shot in that magazine jumps through up to 3 more enemies for half damage, 4.5 tiles at a time','static'],
  cyclone:['Flywheel','Stays spun up for 2 s after you let go of the trigger','fly'],
  thunderhead:['Short Circuit','Hit the same enemy with both barrels and their Thrust pack shorts out and has to recharge. Works on Rigs too','short'],
  marshal:['Rhythm','Each hit in a row makes you fire 10% faster, up to 50%. A miss resets it','rhythm'],
- tempest:['Focused Strike','A focused kill calls lightning down on that spot for 60 damage. Land 3 focused shots in a row and a storm of 4 bolts hits the target','storm'],
+ tempest:['Focused Strike','A focused kill sets off an arc burst on that spot for 60 damage. Land 3 focused shots in a row and 4 arc bursts go off around the target for 35 each','storm'],
  adder:['Stampede','After a kill, you fire 50% faster for 3 s','stamp'],
  volt:['Riposte','Knock back 3 shots and your next hit does double damage','riposte']};
 const WUP={
@@ -629,7 +630,7 @@ const WUP={
  longshot:[['Steady Scope','focuses 15% faster',w=>{w.ft*=.85}],['Extra Mag','+1 round',w=>{w.mag+=1}],['Smooth Bolt','8% faster fire rate',w=>{w.rpm=+(w.rpm*1.08).toFixed(1)}],['Featherweight Stock','25% faster movement while focusing',w=>{w.fs*=1.25}]],
  boxer:[['Quick Sight','focuses 10% faster',w=>{w.ft*=.9}],['Extended Tube','+1 slug',w=>{w.mag+=1}],['Speed Loader','12% faster reload',w=>{w.rel*=.88}],['Steady Grip','15% less movement spread',w=>{w.move*=.85}]],
  dynamo:[['Coil Damper','15% less bloom',w=>{w.bloom*=.85}],['Extra Cell','+3 rounds (one more burst)',w=>{w.mag+=3}],['Fast Charger','10% faster reload',w=>{w.rel*=.9}],['Long Barrel','+0.5 tiles range',w=>{w.range+=.5}]],
- stormcoil:[['Focus Ring','20% less bloom',w=>{w.bloom*=.8}],['Extra Cell','+3 rounds',w=>{w.mag+=3}],['Fast Charger','12% faster reload',w=>{w.rel*=.88}],['Long Arc','chains reach 0.5 tiles further',w=>{w.arc=Object.assign({},w.arc,{r:w.arc.r+.5})}]],
+ stormcoil:[['Focus Ring','20% less bloom',w=>{w.bloom*=.8}],['Extra Cell','+3 rounds',w=>{w.mag+=3}],['Fast Charger','12% faster reload',w=>{w.rel*=.88}],['Long Coil','+0.5 tiles range',w=>{w.range+=.5}]],
  magpie:[['Quick Focus','focuses 20% faster',w=>{w.ft*=.8}],['Speed Loader','20% faster reload',w=>{w.rel*=.8}],['Long Barrel','+0.5 tiles range',w=>{w.range+=.5}],['Light Frame','20% faster movement while focusing',w=>{w.fs*=1.2}]],
  cyclone:[['Lighter Barrels','spins up 20% faster',w=>{w.spin*=.8}],['Belt Box','+20 rounds',w=>{w.mag+=20}],['Counterweight','20% less movement spread',w=>{w.move*=.8}],['Carry Harness','+4% move speed',w=>{w.mob*=1.04}]],
  thunderhead:[['Choke','+0.4 tiles range, 1.5° tighter spread',w=>{w.range+=.4;w.base-=1.5}],['Spring Ejector','12% faster reload',w=>{w.rel*=.88}],['Hair Trigger','the second barrel fires 15% sooner',w=>{w.rpm=Math.round(w.rpm/.85)}],['Light Frame','+3% move speed',w=>{w.mob*=1.03}]],
@@ -642,7 +643,7 @@ for(const k in PERKS){const [n,d,p]=PERKS[k];WUP[k].push([n,d,w=>{w.perk=p}])}
 const OPCOST={g:2500,p:3000};
 const OPUP={hex:{g:['Cluster Frag','The frag bursts into 5 bomblets that scatter and explode for 15 damage each'],p:['Powerful Thrusters','Your Thrust goes half a tile further. Over walls too: you land half a tile further and can clear walls half a tile thicker']},
  juno:{g:['Overclock','Overdrive lasts 5 s instead of 4 and instantly reloads your weapon'],p:['Dexterity','Weapon reloads are 15% faster']},
- brask:{g:['Shift','When your Arc Knife explodes, press the button again within 1 s to teleport to it with an arc blast for 15 more damage'],p:['Ghost Exit','Cloaks you for 3 s after ejecting from your Rig']},
+ brask:{g:['Shift','When your Arc Knife explodes, press the button again within 1 s to teleport to it and deal 15 more damage to one enemy'],p:['Ghost Exit','Cloaks you for 3 s after ejecting from your Rig']},
  kade:{g:['Barbed Hook','Hooking an enemy deals 20 damage and slows them for 1.5 s'],p:['Freerunner','Thrust pack recharges 20% faster']},
  moss:{g:['Adrenaline','Anyone you heal gets +25% move speed for 2 s'],p:['Quick Recovery','You recover health 20% faster']},
  tess:{g:['Shock Mines','Mines stun Operators for 1 s. After that, they can\'t be mine-stunned again for 3 s'],p:['Bushwhacker','All your damage to enemies in bushes is 10% higher']},
@@ -2592,8 +2593,8 @@ function makeUnit(o){
  if(u.sh==null)u.sh=u.isP&&!NET.cl?eqSh(u.op):0;
  u.M=buildOperator(grt(u)?GRUNT_OP[u.team]:OPS[u.op],u.isP?MEC:TEAMC[u.team],grt(u)?null:SHD[u.sh]);world.add(u.M.g);gunMesh(u.M.gun,grt(u)?GRUNTW:WEAPONS[u.w],camoMat(u));
  if(u.bw===undefined)u.bw=Math.random()*BRK.length|0;
- u.lab=mkLabel((u.isP?'me':u.team===0?'al':'en')+(grt(u)?' gr':''),'<div class="n o"></div><div class="h o"></div><div class="bar"><i></i></div>'+(u.isP?'<div class="am"><i></i><b></b></div>':''));
- u.lN=u.lab.querySelector('.n');u.lH=u.lab.querySelector('.h');u.lB=u.lab.querySelector('.bar i');u.lA=u.lab.querySelector('.am i');u.lS=u.lab.querySelector('.am b');u.lN.textContent=u.name;
+ u.lab=mkLabel((u.isP?'me':u.team===0?'al':'en')+(grt(u)?' gr':''),'<div class="n o"></div><div class="h o"></div><div class="bar"><i></i></div>'+(u.isP?'<div class="am"><i></i><b></b></div><div class="sk"><i></i></div>':''));
+ u.lN=u.lab.querySelector('.n');u.lH=u.lab.querySelector('.h');u.lB=u.lab.querySelector('.bar i');u.lA=u.lab.querySelector('.am i');u.lS=u.lab.querySelector('.am b');u.lK=u.lab.querySelector('.sk');u.lN.textContent=u.name;
  u.mag=curW(u).mag;U.push(u);return u}
 const CAMOM=CAMOC.map(c=>c?toon(c):null);
 function camoMat(u){return u.isP&&CAMOM[mLevel(WEAPONS[u.w].id)-1]||null}
@@ -2829,19 +2830,27 @@ function tint(b,kd){kd=BUL[+kd]?+kd:0;const arc=kd===1||kd>5,o=b.k.children[0];b
 const streakOf=u=>now-(u.stT||-9)<1.5?u.stk||0:0;
 const stampOn=(u,w)=>w.perk==='stamp'&&u.stpT>now;
 const reachOf=(u,w)=>w.perk==='reach'&&u.ext?PK.reach:0; // Long Reach: extra tiles on the next shot
-function perkOff(u){u.ext=u.suc=false;u.tri=0;u.stpT=0;u.stm=0;u.rip=0}
-// Focused Strike: lightning from the sky, a moment after a ring shows where
-function skyBolt(u,x,z,dmg,t){const m=new THREE.Mesh(RING,basic(0x7ff6ff,{transparent:true,opacity:.9,depthWrite:false}));m.scale.setScalar(PK.boltR);m.position.set(x,.07,z);world.add(m);TH.push({k:'sky',m,u,x,z,dmg,t})}
-function skyHit(g){const {u,x,z,dmg}=g,r=PK.boltR,c='#7ff6ff';
+function perkOff(u){u.hunt=0;u.statK=false;u.ext=u.suc=false;u.tri=0;u.stpT=0;u.stm=0;u.rip=0}
+// Focused Strike: an arc burst on the ground, a moment after a ring shows where
+function arcBurst(u,x,z,dmg,t){const m=new THREE.Mesh(RING,basic(0x7ff6ff,{transparent:true,opacity:.9,depthWrite:false}));m.scale.setScalar(PK.boltR);m.position.set(x,.07,z);world.add(m);TH.push({k:'aburst',m,u,x,z,dmg,t})}
+function burstHit(g){const {u,x,z,dmg}=g,r=PK.boltR,c='#7ff6ff';
  for(const v of U)if(!v.dead&&v.team!==u.team&&!(v.calling>0)&&Math.hypot(v.x-x,v.z-z)<r+bodyR(v))hurtUnit(v,dmg,u,'tempest',c);
  if(u.team===0)for(const t of T)if(t.alive&&Math.hypot(t.x-x,t.z-z)<r+t.r)hurtTarget(t,dmg,u,'tempest',c);
  for(const k in CRATES){const q=CRATES[k];if(Math.hypot(q.x-x,q.z-z)<r+.5)hurtCrate(q,dmg,u)}hurtDeps(u.team,x,z,r,dmg,u);
- const b=new THREE.Group();b.material=basic(0xd8fcff,{transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending});let px=x+rand(-1.2,1.2),pz=z+rand(-.6,.6),py=11;
- for(let i=1;i<=6;i++){const nx=i===6?x:x+rand(-.6,.6),nz=i===6?z:z+rand(-.4,.4),ny=11-i*11/6,L=Math.hypot(nx-px,ny-py,nz-pz),s=new THREE.Mesh(BOX,b.material);s.position.set((px+nx)/2,(py+ny)/2,(pz+nz)/2);s.scale.set(.2,.2,L);b.add(s);s.lookAt(nx,ny,nz);px=nx;py=ny;pz=nz}
- world.add(b);TH.push({k:'fx',m:b,t:.32,max:.32});flash(x,.5,z,0xd8fcff,1.5,.2);ring(x,z,0x7ff6ff,r,.35);puff(x,.4,z,0x9ffaff,14,5,.1,.35);shake=Math.max(shake,.16*volAt(x,z));sfx('zap',volAt(x,z));sfx('boom',volAt(x,z)*.6)}
+ // a ball of charge that pops, with short arcs running out along the ground
+ const b=new THREE.Mesh(SPH,basic(0x6fe8ff,{transparent:true,opacity:.75,depthWrite:false}));b.position.set(x,.55,z);b.scale.set(1.5,1.1,1.5);world.add(b);TH.push({k:'fx',m:b,t:.2,max:.2});
+ const a0=rand(0,6.28);for(let i=0;i<4;i++){const a=a0+i*1.571+rand(-.3,.3);bolt(x,z,x+Math.sin(a)*r,z+Math.cos(a)*r)}
+ flash(x,.6,z,0xd8fcff,1.3,.2);ring(x,z,0x7ff6ff,r,.35);puff(x,.5,z,0x9ffaff,14,5,.1,.35);shake=Math.max(shake,.12*volAt(x,z));sfx('zap',volAt(x,z));sfx('boom',volAt(x,z)*.6)}
+// Seeker (Warden): damage dealt fills the charge; when it is full, the hit that filled it (or the next one) launches the missile
+const hpOf=v=>v.rig&&v.alive===undefined?v.rig.hp:v.hp+(v.ov||0);
+function huntAdd(o,v,d){if(o.dead||o.rig||!(d>0)||priW(o).perk!=='hunt')return;o.hunt=Math.min(PK.hunt,(o.hunt||0)+d);if(o.hunt<PK.hunt)return;
+ const tg=tDead(v)?nearestFoe(o,8,true):v;if(!tg)return;o.hunt=0;const w=priW(o),an=aimAt(o,w,tg.x,tg.z),p=muzzle(o,an,w),m=gad('rocket');m.scale.setScalar(.6);m.position.set(p.x,p.y,p.z);world.add(m);
+ TH.push({k:'seek',m,u:o,x:p.x,z:p.z,y:p.y,a:an+rand(-.1,.1),tgt:tg,lock:false,tx:tg.x,tz:tg.z,life:3,spd:9,pd:PK.huntD});
+ num(o,o.x,2.1,o.z,'SEEKER','#ffd24a');puff(p.x,p.y,p.z,0xffb347,4,2,.12,.2);sfx('throw',volAt(o.x,o.z))}
 // all bullet and arc damage goes through here, so a perk can see hits and kills. jump = an arc that jumped: it can earn kills but isn't a "hit"
-function hitBy(b,v,a,col,jump){const dum=v.alive!==undefined,was=dum?v.alive:!v.dead,rig=v.rig;if(b.src==='dynamo'&&v.nanT>now&&v.nanTm===b.team)a*=NAN.x;
+function hitBy(b,v,a,col,jump){const dum=v.alive!==undefined,was=dum?v.alive:!v.dead,rig=v.rig,h0=b.perk==='hunt'?hpOf(v):0;if(b.src==='dynamo'&&v.nanT>now&&v.nanTm===b.team)a*=NAN.x;
  if(dum)hurtTarget(v,a,b.owner,b.src,col);else hurtUnit(v,a,b.owner,b.src,col);
+ if(b.perk==='hunt'&&was)huntAdd(b.owner,v,(rig&&!v.rig)||(dum?!v.alive:v.dead)?Math.min(a,h0):Math.max(0,h0-hpOf(v)));
  if(b.perk)perkHit(b,v,was&&!v.holo&&(dum?!v.alive:v.dead||(!!rig&&!v.rig)),jump)}
 function perkHit(b,v,kill,jump){const o=b.owner,p=b.perk,unit=v.alive===undefined;if(o.dead)return;
  if(!jump){
@@ -2849,7 +2858,7 @@ function perkHit(b,v,kill,jump){const o=b.owner,p=b.perk,unit=v.alive===undefine
   else if(p==='suppress'&&unit&&!v.bld){v.supN=now-(v.supL||-9)<.7?(v.supN||0)+1:1;v.supL=now;if(v.supN>=4){if(!(v.supT>now))num(o,v.x,v.rig?3.2:2,v.z,'SLOWED','#ffb27a');v.supT=now+.6}}
   else if(p==='succ'&&b.crit&&!o.rig&&priW(o).perk===p){o.suc=true;num(o,o.x,2.1,o.z,'SUCCESSION','#ffd24a')}
    else if(p==='third'&&b.crit&&!b.third&&!o.rig&&priW(o).perk===p&&(o.tri||0)<2){o.tri=(o.tri||0)+1;if(o.tri===2){num(o,o.x,2.1,o.z,'THIRD STRIKE READY','#ffd24a');snd(o,'throw')}}
-  else if(p==='storm'){if(!b.crit)o.stm=0;else{o.stm=(now-(o.stmT||-9)<6?o.stm||0:0)+1;o.stmT=now;if(o.stm>=3){o.stm=0;num(o,o.x,2.1,o.z,'FOCUSED STRIKE','#7ff6ff',true);for(let i=0;i<PK.stormN;i++){const a=rand(0,6.28),q=i?rand(.3,1.1):0;skyBolt(o,v.x+Math.sin(a)*q,v.z+Math.cos(a)*q,PK.storm,.3+i*.2)}}}}
+  else if(p==='storm'){if(!b.crit)o.stm=0;else{o.stm=(now-(o.stmT||-9)<6?o.stm||0:0)+1;o.stmT=now;if(o.stm>=3){o.stm=0;num(o,o.x,2.1,o.z,'FOCUSED STRIKE','#7ff6ff',true);for(let i=0;i<PK.stormN;i++){const a=rand(0,6.28),q=i?rand(.3,1.1):0;arcBurst(o,v.x+Math.sin(a)*q,v.z+Math.cos(a)*q,PK.storm,.3+i*.2)}}}}
   else if(p==='nano'){if(o.nbB!==b.bid){o.nbB=b.bid;o.nbN=0}if(++o.nbN===b.bn)nanoSwarm(o,v)} // every round of the burst has to hit an enemy
   // Short Circuit: 3 or more pellets from each of two shots in a row, on the same enemy
   else if(p==='short'&&!v.bld){if(v.scS!==b.sh){v.scP=v.scN>=3&&b.sh===v.scS+1&&now-v.scT<1.2;v.scS=b.sh;v.scN=0}v.scN++;v.scT=now;
@@ -2860,8 +2869,8 @@ function perkHit(b,v,kill,jump){const o=b.owner,p=b.perk,unit=v.alive===undefine
  else if(p==='reach'){o.ext=true;say('LONG REACH')}
  else if(p==='follow'&&b.crit){o.fup=true;say('FOLLOW UP')}
  else if(p==='stamp'){o.stpT=now+PK.stDur;say('STAMPEDE')}
- else if(p==='storm'&&b.crit)skyBolt(o,v.x,v.z,PK.bolt,.3)
- else if(p==='static'){o.stat=5;say('STATIC')}}
+ else if(p==='storm'&&b.crit)arcBurst(o,v.x,v.z,PK.bolt,.3)
+ else if(p==='static'){if(!o.statK)say('RELOAD TO CHAIN');o.statK=true}}
 function perkMiss(b){if(b.perk==='storm'&&b.owner)b.owner.stm=0;if((b.perk==='lock'||b.perk==='rhythm')&&b.owner)b.owner.stk=0;else if(b.perk==='third'&&b.crit&&!b.third&&b.owner&&b.owner.tri<2)b.owner.tri=0}
 /* ---- Dynamo's Arc Nanos: st up (floating, looking for someone), go (flying at them), on (latched). v.nanT: until when Dynamo hits them harder, v.nanTm: for which team ---- */
 const NAN={n:3,rise:.45,see:2,spd:9,life:2.5,dmg:1,tick:1,ticks:3,x:1.2,max:6};
@@ -2907,7 +2916,7 @@ function shoot(u){if(NET.h)NET.ev.push(['k',u.id,u.snap?1:0]);const w=curW(u),fu
  // Third Strike: an unfocused shot breaks the run, but once it's ready it waits for a focused one
  let third=false;if(w.perk==='third'){if(crit&&u.tri>=2){third=true;u.tri=0}else if(!crit&&!(u.tri>=2))u.tri=0}else if(w.perk==='succ')u.suc=false;
  u.shN=(u.shN||0)+1;if(w.brst&&!(u.bst>0)){u.bid=(u.bid||0)+1}
- let arc=w.arc||null;if(arc&&w.perk==='static'&&u.stat>0){u.stat--;arc={n:arc.n+1,r:arc.r+1.5,k:arc.k}}
+ let arc=w.arc||null;if(arc&&w.perk==='static'&&u.stat>0){u.stat--;arc={n:PK.chN,r:PK.chR,k:PK.chK}}
  if(w.melee){(w.blade?slash:sweep)(u,w,a0);u.fireCd=Math.max(u.fireCd,0)+60/w.rpm;u.lastShot=now;u.face=a0;u.kick=1;u.swingDir=-(u.swingDir||1);return}
  if(w.lob){const d=clamp(u.aimD||w.range,2,w.range),a=a0+jit()*sp*D2R,dd=d*(1+(Math.random()-.5)*sp*.03),tx=u.x+Math.sin(a)*dd,tz=u.z+Math.cos(a)*dd;
   const mm=gad('mortar');mm.scale.setScalar(1.1);world.add(mm);const v=u.rig.R.tube?new THREE.Vector3(...u.rig.R.tube):new THREE.Vector3(0,.8,.3);u.rig.R.podR.localToWorld(v);
@@ -3056,10 +3065,10 @@ function shiftTick(u,dt){const b=u.blk;if(!b)return;b.t-=dt;b.p-=dt;if(b.p<=0){b
 function shift(u){const b=u.blk;if(!b||u.dead||u.rig||u.calling>0||u.stunT>0||u.ejecting>0)return;if(u.flag){tell(u,"No equipment while carrying the flag");return}if(tied(u)){tell(u,"Anchored: equipment suppressed");return}if(u.empT>now){tell(u,"Equipment jammed by EMP");return}
  u.blk=null;const x0=u.x,z0=u.z,d=Math.hypot(x0-b.x,z0-b.z)||1,o=Math.min(d,b.off);puff(x0,.8,z0,0x99ffff,14,3,.12,.4);flash(x0,.8,z0,0x99ffff,.9,.2);
  u.x=b.x+(x0-b.x)/d*o;u.z=b.z+(z0-b.z)/d*o;unstick(u,.4);u.px=u.x;u.pz=u.z;u.jump=null;u.airY=0;u.dashT=0;if(u.hidden)u.reveal=1;if(o>.05)u.face=u.aimA=Math.atan2(b.x-x0,b.z-z0);u.lastAim=now;
- bolt(x0,z0,u.x,u.z);for(let i=0;i<5;i++){const a=i*1.257+.3;bolt(b.x,b.z,b.x+Math.sin(a)*ASHIFT.r,b.z+Math.cos(a)*ASHIFT.r)}
- for(const v of U)if(!v.dead&&v.team!==u.team&&Math.hypot(v.x-b.x,v.z-b.z)<ASHIFT.r+(v.bld?v.bld.r:v.rig?.9:.4))hurtUnit(v,ASHIFT.dmg,u,"gadget","#9ff");
- if(u.team===0)for(const t of T)if(t.alive&&Math.hypot(t.x-b.x,t.z-b.z)<ASHIFT.r+t.r)hurtTarget(t,ASHIFT.dmg,u,"gadget","#9ff");
- hurtDeps(u.team,b.x,b.z,ASHIFT.r,ASHIFT.dmg,u);flash(b.x,.7,b.z,0x99ffff,1.7,.25);ring(b.x,b.z,0x99ffff,ASHIFT.r,.4);puff(b.x,.6,b.z,0xbbffff,18,5,.1,.4);if(u.isP)shake=Math.max(shake,.2);sfx("zap",volAt(b.x,b.z))}
+ bolt(x0,z0,u.x,u.z);let q=null,qd=1e9;const near=(v,r)=>{const e=Math.hypot(v.x-b.x,v.z-b.z)-r;if(e<ASHIFT.r&&e<qd){qd=e;q=v}};
+ for(const v of U)if(!v.dead&&v.team!==u.team&&!(v.calling>0))near(v,v.bld?v.bld.r:v.rig?.9:.4);if(u.team===0)for(const t of T)if(t.alive)near(t,t.r);
+ if(q){if(q.alive!==undefined)hurtTarget(q,ASHIFT.dmg,u,"gadget","#9ff");else hurtUnit(q,ASHIFT.dmg,u,"gadget","#9ff")}
+ flash(b.x,.7,b.z,0x99ffff,1.2,.25);ring(b.x,b.z,0x99ffff,.9,.35);puff(b.x,.6,b.z,0xbbffff,18,5,.1,.4);if(u.isP)shake=Math.max(shake,.2);sfx("zap",volAt(b.x,b.z))}
 /* ---- things Operators leave on the map: Field Beacon (Moss) and hidden mines (Tess) ----
    DEP entries: {k,u,team,x,z,pts:[[x,z]..] (parts that can be shot),hp,t (time left),g (mesh)} */
 const BEACON={r:2.2,delay:1},MINE={n:3,gap:.9,arm:.8,life:20,trig:1.5,fuse:.5,r:1.3,dmg:30,stun:1};
@@ -3247,7 +3256,7 @@ function updThrows(dt){for(let i=TH.length-1;i>=0;i--){const g=TH[i];let done=fa
  else if(g.k==='disc'){done=updDisc(g,dt)}
  else if(g.k==='blade'){done=updBlade(g,dt)}
  else if(g.k==='nano'){done=updNano(g,dt)}
- else if(g.k==='sky'){g.t-=dt;if(g.t<=0){skyHit(g);done=true}}
+ else if(g.k==='aburst'){g.t-=dt;if(g.t<=0){burstHit(g);done=true}}
  else if(g.k==='anch'){done=flyAnchor(g,dt)}
  else if(g.k==='arc'){if(g.st||g.fuse>=0)g.m.rotation.y+=dt*2;
   if(g.fuse<0){const s=Math.min(g.left,17*dt),nx=g.x+g.vx/17*s,nz=g.z+g.vz/17*s;g.left-=s;
@@ -3255,18 +3264,18 @@ function updThrows(dt){for(let i=TH.length-1;i>=0;i--){const g=TH[i];let done=fa
    if(g.fuse<0&&g.u.team===0)for(const t of T)if(t.alive&&Math.hypot(t.x-nx,t.z-nz)<t.r+.2){g.st=t;g.ox=nx-t.x;g.oz=nz-t.z;g.fuse=.8;break}
    if(g.fuse<0&&(solidAt(nx,nz)||wallAt(g.u.team,nx,nz)))g.fuse=.8;else if(g.fuse<0){g.x=nx;g.z=nz}if(g.left<=0&&g.fuse<0)g.fuse=.8}
   else{if(g.st){g.x=g.st.x+g.ox;g.z=g.st.z+g.oz}g.fuse-=dt;if(Math.random()<.4)puff(g.x,.6,g.z,0x9ff,1,1.5,.06,.15);
-   if(g.fuse<=0){if(hasOp(g.u,'brask','g')&&!g.u.dead&&!g.u.rig){const s=g.st;g.u.blk={x:g.x,z:g.z,t:ASHIFT.t,p:0,off:s?s.alive!==undefined?s.r+.5:s.bld?s.bld.r+.6:s.rig?1.4:.85:0}}for(const u of U)if(!u.dead&&u.team!==g.u.team&&Math.hypot(u.x-g.x,u.z-g.z)<1.4+(u.bld?u.bld.r:u.rig?.9:.4)){hurtUnit(u,50,g.u,'gadget','#9ff');if(u.bld)continue;if(u.rig&&!u.dead){u.stunT=1.5;u.charge=0;u.dashT=0;dmgNum(u.x,3.6,u.z,'STUNNED','#9ff')}else u.slowT=2}
+   if(g.fuse<=0){if(hasOp(g.u,'brask','g')&&!g.u.dead&&!g.u.rig){const s=g.st;g.u.blk={x:g.x,z:g.z,t:ASHIFT.t,p:0,off:s?s.alive!==undefined?s.r+.5:s.bld?s.bld.r+.6:s.rig?1.4:.85:0}}for(const u of U)if(!u.dead&&u.team!==g.u.team&&Math.hypot(u.x-g.x,u.z-g.z)<1.4+(u.bld?u.bld.r:u.rig?.9:.4)){hurtUnit(u,50,g.u,'gadget','#9ff');if(u.bld)continue;if(u.rig&&!u.dead){u.stunT=1;u.charge=0;u.dashT=0;dmgNum(u.x,3.6,u.z,'STUNNED','#9ff')}else u.slowT=2}
     if(g.u.team===0)for(const t of T)if(t.alive&&Math.hypot(t.x-g.x,t.z-g.z)<1.4+t.r){hurtTarget(t,50,g.u,'gadget','#9ff');t.slow=2.5}
     hurtDeps(g.u.team,g.x,g.z,1.4,50,g.u);flash(g.x,.6,g.z,0x9ff,1.4,.25);ring(g.x,g.z,0x9ff,1.4,.35);puff(g.x,.6,g.z,0xbff,14,5,.08,.35);sfx('zap',volAt(g.x,g.z));done=true}}
   g.m.position.set(g.x,g.st?.9:.6,g.z)}
  else if(g.k==='bomb'){if(!g.land){g.t+=dt;const k=Math.min(1,g.t/g.dur);g.m.position.set(lerp(g.x0,g.x1,k),.2+g.h*4*k*(1-k),lerp(g.z0,g.z1,k));if(k>=1)g.land=true}else{g.fuse-=dt;g.m.visible=(g.fuse*14|0)%2===0;if(g.fuse<=0){explode(g.x1,g.z1,.9,15,g.u,0xffb347,'frag');done=true}}}
  else if(g.k==='seek'){g.life-=dt;if(g.tgt&&tDead(g.tgt)){const nt=(g.u.marks||[]).find(t=>!tDead(t));if(nt)g.tgt=nt}const tg=g.tgt&&!tDead(g.tgt)?g.tgt:null;if(tg){g.tx=tg.x;g.tz=tg.z}const gx=g.tx,gz=g.tz;g.spd=Math.min(13,g.spd+dt*10);
-  g.a+=clamp(angDiff(Math.atan2(gx-g.x,gz-g.z),g.a),-5*dt,5*dt);g.x+=Math.sin(g.a)*g.spd*dt;g.z+=Math.cos(g.a)*g.spd*dt;g.y=lerp(g.y,.8,dt*3);
+  const tr=g.pd?16:5;g.a+=clamp(angDiff(Math.atan2(gx-g.x,gz-g.z),g.a),-tr*dt,tr*dt);g.x+=Math.sin(g.a)*g.spd*dt;g.z+=Math.cos(g.a)*g.spd*dt;g.y=lerp(g.y,.8,dt*3);
   let hit=null;const lk=g.lock;// locked missiles only ever hit a marked target and fly over cover
   if(lk){if(tg&&!tg.calling&&Math.hypot(tg.x-g.x,tg.z-g.z)<(tg.alive!==undefined?tg.r:(tg.bld?tg.bld.r:tg.rig?.95:.45))+.1)hit=tg}
   else{for(const v of U)if(!v.dead&&v.team!==g.u.team&&!v.calling&&Math.hypot(v.x-g.x,v.z-g.z)<(v.bld?v.bld.r:v.rig?.95:.45)+.1){hit=v;break}
   if(!hit&&g.u.team===0)for(const t of T)if(t.alive&&Math.hypot(t.x-g.x,t.z-g.z)<t.r+.1){hit=t;break}}
-  if(hit||(!lk&&solidAt(g.x,g.z))||g.life<=0||(!tg&&Math.hypot(gx-g.x,gz-g.z)<(lk?.8:.4))){if(hit){if(hit.alive!==undefined)hurtTarget(hit,30,g.u,'rig','#ff6a5a');else hurtUnit(hit,hit.rig?30:20,g.u,'rig','#ff6a5a')}
+  if(hit||(!lk&&solidAt(g.x,g.z))||g.life<=0||(!tg&&Math.hypot(gx-g.x,gz-g.z)<(lk?.8:.4))){if(hit){const pd=g.pd||[20,30],sc=g.pd?'warden':'rig';if(hit.alive!==undefined)hurtTarget(hit,pd[g.pd?0:1],g.u,sc,'#ff6a5a');else hurtUnit(hit,pd[hit.rig?1:0],g.u,sc,'#ff6a5a')}
    flash(g.x,g.y,g.z,0xff8a3a,.6,.15);puff(g.x,g.y,g.z,0x8a8a8a,4,1.5,.18,.35,1);sfx('hit');done=true}
   else{g.m.position.set(g.x,g.y,g.z);g.m.rotation.y=g.a;if(Math.random()<.8)puff(g.x-Math.sin(g.a)*.42,g.y,g.z-Math.cos(g.a)*.42,Math.random()<.35?0xffb347:0xd8d2c8,1,.25,.19,.32,-.3)}}
  else if(g.k==='fx'){g.t-=dt;g.m.material.opacity=.75*Math.max(0,g.t/g.max);if(g.t<=0)done=true}
@@ -3996,7 +4005,7 @@ function updUnit(u,dt){if(u.bld){updBld(u,dt);return}
  if(!u.rig&&!u.holo&&u.hp<u.max&&now-u.lastDmg>(nearBeacon(u)?BEACON.delay:3))u.hp=Math.min(u.max,u.hp+u.max*.13*(hasOp(u,'moss','p')?1.2:1)*(inGas(u)?.5:1)*dt);
  
  const pw=u.brkAim?priW(u):w;
- if(u.rel>0){u.rel-=dt;if(u.rel<=0){u.rel=0;u.mag=pw.mag;if(u.isP&&mode==='trn')dmgNum(u.x,1.7,u.z,'RELOADED','#ffd24a')}}
+ if(u.rel>0){u.rel-=dt;if(u.rel<=0){u.rel=0;u.mag=pw.mag;if(pw.perk==='static'&&!u.rig&&!u.flag){u.stat=u.statK?pw.mag:0;if(u.statK){u.statK=false;num(u,u.x,2.1,u.z,'STATIC','#7ff6ff');snd(u,'zap',.6)}}if(u.isP&&mode==='trn')dmgNum(u.x,1.7,u.z,'RELOADED','#ffd24a')}}
  if(u.ejecting>0)u.ejecting=Math.max(0,u.ejecting-dt);
  // tactical reload: a partly used magazine refills on its own after 1.5 s without shooting or taking damage
  if(u.rel<=0&&!u.brkAim&&u.mag>0&&u.mag<pw.mag&&now-u.lastShot>1.5&&now-u.lastDmg>1.5&&!u.hold&&!u.pend&&!u.aiming&&!u.burst&&!u.calling&&!u.ejecting)startReload(u);
@@ -4356,7 +4365,7 @@ function updHUD(dt){
   if(t.shown!==t.hp){t.shown=t.hp;t.lh.textContent=t.hp;t.lb.style.width=(t.hp/t.max*100)+'%'}}
  for(const u of U){if(u.dead||!u.visible){u.lab.style.display='none';continue}u.lab.style.display='';place(u.lab,scr(u.x,u.bld?u.bld.lh:u.rig?3.2:grt(u)?1.25:1.6,u.z));
   const hp=u.rig?u.rig.hp:u.hp,mx=u.rig?u.rig.max:u.max;const ov=u.rig?0:Math.ceil(u.ov||0),hs=Math.ceil(hp)+(ov?' +'+ov:'');if(u.lH._v!==hs){u.lH._v=hs;u.lH.textContent=hs}u.lab.classList.toggle('osh',ov>0);u.lB.style.width=(hp/mx*100)+'%';u.lab.classList.toggle('rg',!!u.rig);
-  if(u.isP){const w=curW(u),seg=Math.max(4,Math.min(12,w.mag));u.lS.style.setProperty('--seg',(100/seg)+'%');u.lA.style.width=(u.rel>0?(1-u.rel/relTime(u,w)):u.mag/w.mag)*100+'%';u.lA.style.background=u.rel>0?'#8a7a6a':'#f39a24'}}
+  if(u.isP){const w=curW(u),seg=Math.max(4,Math.min(12,w.mag));u.lS.style.setProperty('--seg',(100/seg)+'%');u.lA.style.width=(u.rel>0?(1-u.rel/relTime(u,w)):u.mag/w.mag)*100+'%';u.lA.style.background=u.rel>0?'#8a7a6a':u.stat>0&&w.perk==='static'?'#4fdcff':'#f39a24';const hk=w.perk==='hunt';u.lK.style.display=hk?'block':'none';if(hk)u.lK.firstChild.style.width=(u.hunt||0)/PK.hunt*100+'%'}}
  for(const A of BOXES)if(A.lab&&A.g){const show=A.active&&A.drop===0;A.lab.style.display=show?'':'none';if(show){place(A.lab,scr(A.x,A.opener?2.7:1.3,A.z));A.lb.style.width=(A.prog/2*100)+'%';A.lab.firstChild.textContent=A.contested?'Contested!':A.opener?'Opening…':'Breaker Ammo'}}
  for(const n of DN){if(n.life<=0)continue;n.life-=dt;const k=1-n.life/n.max,p=scr(n.x,n.y,n.z),sc=k<.12?.6+k/.12*.7:1.3-Math.min(.3,(k-.12)*1.2);
   n.d.style.transform='translate('+(p[0]|0)+'px,'+((p[1]-k*50)|0)+'px) translate(-50%,-50%) scale('+sc.toFixed(2)+')';n.d.style.opacity=n.life<=0?0:Math.min(1,n.life/n.max*3)}
@@ -4566,7 +4575,7 @@ $('#cBox').onclick=crateTap;$('#cBtns').onclick=e=>{const b=e.target.closest('[d
    They run only their own movement themselves (clTick), nudged toward what the host says, and draw everyone else a moment in the past.
    Each player sees their own team as blue at the bottom: red-team players get the map turned half a circle (NET.f = -1).
    PeerJS only introduces the devices to each other by room code; it's downloaded when someone opens a room, never in normal play. */
-const NETV=13,ROOMID='battle-rigs-room-',RMODES=['tdm','hp','ctf'],RKEY='ABCDEFGHJKMNPQRSTUVWXYZ';
+const NETV=14,ROOMID='battle-rigs-room-',RMODES=['tdm','hp','ctf'],RKEY='ABCDEFGHJKMNPQRSTUVWXYZ';
 let ROOM=null,PEER=null,HC=null,PEERS=[],netMsg='',joinCode='',netTok=0,netOid=0;
 const secs=()=>performance.now()/1e3,fin=v=>typeof v==='number'&&isFinite(v),q3=v=>Math.round(v*1e3)/1e3;
 const myLo=()=>({op:LO.op,w:LO.w,rig:LO.rig,bw:LO.bw,sh:eqSh(LO.op)}),cleanLo=l=>{l=l||{};return {op:(o=>OPS[o].bench?0:o)(clamp(l.op|0,0,OPS.length-1)),w:(w=>WEAPONS[w].bench?0:w)(clamp(l.w|0,0,WEAPONS.length-1)),rig:clamp(l.rig|0,0,RIG_TYPES.length-1),bw:clamp(l.bw|0,0,BRK.length-1),sh:clamp(l.sh|0,0,SHD.length-1)}};
