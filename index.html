@@ -1408,17 +1408,17 @@ function townEdge(){const S=TOWN[G.theme],T=mkTown(),W=G.W,H=G.H,x0=G.ox,z0=G.oz
  // soft shade where the walls meet the ground
  const tx=canvasTex(4,32,g=>{const q=g.createLinearGradient(0,0,0,32);q.addColorStop(0,'rgba(30,24,40,.42)');q.addColorStop(1,'rgba(30,24,40,0)');g.fillStyle=q;g.fillRect(0,0,4,32)}),sm=basic(0xffffff,{map:tx,transparent:true,depthWrite:false});[[x0+cx,z0+.3,W,0],[x0+.3,z0+H/2,H,Math.PI/2],[x1-.3,z0+H/2,H,-Math.PI/2]].forEach(a=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(a[2],1).rotateX(-Math.PI/2),sm);m.position.set(a[0],.012,a[1]);m.rotation.y=a[3];world.add(m)});
  T.build();if(blk.length)putProps(ENVM.block,blk);if(bar.length&&ENVM.wall.ok){if(S.bt)bar.forEach(q=>{q[7]=S.bt});putProps(ENVM.wall,bar)}if(bgs.length)putProps(ENVM.bags,bgs);if(crt.length)putProps(ENVM.crate,crt)}
-/* ---- Painted floors: big soft slabs with quiet edges, darker and calmer than the characters and cover standing on them. Seamless, 8 tiles across ---- */
+/* ---- Painted floors: smooth and quiet, darker and calmer than the characters and cover standing on them. Seamless, 8 tiles across ---- */
 const FLOORS={outpost:{a:'#c79a66',b:'#b58858',e:'#86603f',h:'#dcb585',n:9,s:13},frost:{a:'#a4bcd2',b:'#91abc5',e:'#6581a3',h:'#c6d9e8',n:9,s:17},battle:{a:'#a77e5c',b:'#93694c',e:'#6d4a3c',h:'#c39a74',n:9,s:3},scrap:{a:'#a98a58',b:'#96774a',e:'#6f5638',h:'#c4a672',n:8,s:11},foundry:{a:'#6d6472',b:'#5d5563',e:'#3f3947',h:'#857b8c',n:9,s:7},
  jungle:{a:'#5c7256',b:'#506649',e:'#3a4f3c',h:'#73896a',n:10,s:5},trn:{a:'#7486a0',b:'#65778f',e:'#4a5a73',h:'#8ea1bb',n:8,s:9}},FLOORT={};
-function floorTex(th){const F=FLOORS[th];if(!F)return null;if(FLOORT[th])return FLOORT[th];const N=512;let sd=F.s*7919;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647},hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),A=hex(F.a),B=hex(F.b),E=hex(F.e),H=hex(F.h),P=[];
- for(let k=0;P.length<F.n&&k<4000;k++){const x=R()*N,y=R()*N;if(P.every(q=>{let a=Math.abs(q[0]-x),b=Math.abs(q[1]-y);a=Math.min(a,N-a);b=Math.min(b,N-b);return Math.hypot(a,b)>N/Math.sqrt(F.n)*.72}))P.push([x,y,R()])}
- const W=[...Array(6)].map(()=>[1+(R()*3|0),1+(R()*3|0),R()*6.28,R()*6.28]),T=6.283185307/N,wob=(x,y,o)=>Math.sin(x*T*W[o][0]+y*T*W[o][1]+W[o][2])+.6*Math.sin(x*T*2*W[o+1][1]-y*T*2*W[o+1][0]+W[o+1][3])+.35*Math.sin((x*W[o+2][0]+y*W[o+2][1])*T*3+W[o+2][2]);
- const t=canvasTex(N,N,g=>{const im=g.createImageData(N,N),D=im.data;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=x+wob(x,y,0)*7,Y=y+wob(x,y,3)*7;let d1=1e9,d2=1e9,c=0,ex=0,ey=0,fx=0,fy=0;
-  for(const q of P){let a=X-q[0],b=Y-q[1];a-=Math.round(a/N)*N;b-=Math.round(b/N)*N;const l=Math.sqrt(a*a+b*b);if(l<d1){d2=d1;fx=ex;fy=ey;d1=l;c=q[2];ex=a;ey=b}else if(l<d2){d2=l;fx=a;fy=b}}
-  const e=(d2-d1)*.5,gap=1-Math.min(1,Math.max(0,(e-2.2)/3.4)),bev=Math.max(0,1-Math.max(0,e-3)/11)*(1-gap),nx=fx-ex,ny=fy-ey,nl=Math.hypot(nx,ny)||1,lt=(-nx*.55+ny*.83)/nl,m=c*.75+.125*(1+wob(x,y,1)*.5),i=(y*N+x)*4;
-  for(let k=0;k<3;k++){let v=A[k]+(B[k]-A[k])*m;v+=(lt<0?(H[k]-v)*-lt:(E[k]-v)*lt)*bev*.3;v+=(E[k]-v)*gap*.4;D[i+k]=v}D[i+3]=255}g.putImageData(im,0,0)});
- t.wrapS=t.wrapT=THREE.RepeatWrapping;return FLOORT[th]=t}
+// the plain floor: one calm colour, wide faint patches and a few small flecks so movement still reads. Seamless, 8 tiles across
+function plainFloor(F){const N=512,T=6.283185307/N,hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),A=hex(F.a),B=hex(F.b),H=hex(F.h);let sd=F.s*7919;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+ const W=[[1,0],[0,1],[1,1],[2,-1],[1,2],[3,1]].map(w=>[w[0],w[1],R()*6.28]),sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+ const t=canvasTex(N,N,g=>{const im=g.createImageData(N,N),D=im.data;for(let y=0;y<N;y++)for(let x=0;x<N;x++){let n=0;W.forEach((w,i)=>n+=Math.sin((x*w[0]+y*w[1])*T+w[2])*(i<3?.5:.34));const d=sm(.1,.9,-n)*.34,l=sm(.35,1.1,n)*.15,i=(y*N+x)*4;
+   for(let k=0;k<3;k++){let v=A[k]+(B[k]-A[k])*(.32+d);v+=(H[k]-v)*l;D[i+k]=v}D[i+3]=255}g.putImageData(im,0,0);
+  for(let i=0;i<22;i++){const x=R()*N,y=R()*N,r=2.5+R()*3.5,a=R()*3.14,c=i%3?F.e:F.h;g.globalAlpha=i%3?.3:.45;g.fillStyle=c;for(const ox of [-N,0,N])for(const oy of [-N,0,N]){g.beginPath();g.ellipse(x+ox,y+oy,r*1.5,r,a,0,7);g.fill()}}g.globalAlpha=1});
+ t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+function floorTex(th){const F=FLOORS[th];return F?FLOORT[th]||(FLOORT[th]=plainFloor(F)):null}
 /* ---- Cover shadows, all falling the same way. The map's fixed pieces are flattened onto the floor once when it is built, softened, and laid down as one
    picture, so they cost almost nothing while playing ---- */
 const SHDIR=[-.66,.38],SHCAST=new THREE.ShaderMaterial({side:THREE.DoubleSide,vertexShader:'varying float vH;void main(){vec4 p=vec4(position,1.);\n#ifdef USE_INSTANCING\np=instanceMatrix*p;\n#endif\np=modelMatrix*p;vH=p.y;float h=clamp(p.y,0.,1.7);p.x+=h*('+SHDIR[0].toFixed(2)+');p.z+=h*('+SHDIR[1].toFixed(2)+');p.y=0.;gl_Position=projectionMatrix*viewMatrix*p;}',fragmentShader:'varying float vH;void main(){if(vH<.13)discard;gl_FragColor=vec4(1.);}'});
