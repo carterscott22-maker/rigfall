@@ -499,9 +499,9 @@ const BRK=[{id:'hammer',name:'Hammerhead',cls:'Guided rocket',shots:1,desc:'Guid
  {id:'deadeye',name:'K-4 Deadeye',cls:'Power sniper',shots:2,desc:'Power sniper: 100 damage, or 200 at full focus (150 against Rigs). Aiming slows you while the cone tightens; release when it turns gold. 13 tiles.'},
  {id:'anvil',name:'Anvil GL-3',cls:'Grenade launcher',shots:3,range:9,r:1.3,dop:50,drig:85,cd:.4,desc:'Lobs explosive shells over walls, up to 9 tiles. Drag to place the circle and release to fire. Each shell does 85 damage to Rigs and 50 to Operators caught in the 1.3-tile blast.'},
  {id:'maul',name:'Piledriver PX-1',cls:'Gravity maul',shots:1,wind:.4,lunge:3,lt:.2,r:1.9,drig:300,dop:110,srig:100,sop:45,knock:2,slam:40,desc:'Winds up for 0.4 s, lunges 3 tiles and slams the ground. The enemy it lands on takes 300 (Rigs) or 110 (Operators); others within 1.9 tiles take 100 or 45. Operators fly back 2 tiles, plus 40 damage if a wall stops them. A thrust dodges it.'},
- {id:'draco',name:'Draco S-9',cls:'Dragon\'s breath shotgun',shots:3,range:6.5,desc:'Three blasts of 8 burning pellets, up to 6.5 tiles. Each blast does up to 64 damage to Rigs or 56 to Operators and sets them on fire for 3 s: 25 damage a second to Rigs, 10 to Operators. Walls stop the pellets.'}];
+ {id:'draco',name:'Draco S-9',cls:'Dragon\'s breath shotgun',shots:3,range:6.5,desc:'Three blasts of 8 burning pellets, up to 6.5 tiles. Each blast does up to 88 damage to Rigs or 80 to Operators and sets them on fire for 3 s: 25 damage a second to Rigs, 10 to Operators. Walls stop the pellets.'}];
 const MAUL=BRK.find(b=>b.id==='maul'),brkLob=b=>b.id==='anvil';
-const DRCW={id:'draco',name:'Draco S-9',cls:'Dragon\'s breath shotgun',dmg:7,rigDmg:8,rpm:85,mag:3,rel:0,range:6.5,base:8,move:1.5,bloom:0,bloomMax:0,rec:10,spd:21,pel:8,auto:false,mob:1,col:0xff8a2a,len:.57,fire:25};
+const DRCW={id:'draco',name:'Draco S-9',cls:'Dragon\'s breath shotgun',dmg:10,rigDmg:11,rpm:85,mag:3,rel:0,range:6.5,base:8,move:1.5,bloom:0,bloomMax:0,rec:10,spd:21,pel:8,auto:false,mob:1,col:0xff8a2a,len:.68,fire:25};
 const BRKW={id:'deadeye',name:'K-4 Deadeye',cls:'Power sniper',dmg:100,crit:2,rpm:60,ft:1,fs:.55,mag:2,rel:0,range:13,base:.5,move:6,bloom:0,bloomMax:0,rec:10,spd:60,pel:1,auto:false,mob:.9,col:0xffd24a,len:.9};
 const BRKSRC=new Set(['buster','lance','deadeye','anvil','maul','draco']);
 const WEAPONS=[
@@ -550,7 +550,7 @@ RIG_TYPES.push({id:'ronin',name:'Ronin',role:'Duelist',desc:'Agile blade Rig tha
 RIG_TYPES.push({id:'bruiser',name:'Bruiser',role:'Heavy hitter',desc:'Fires one huge slug when you release. Aiming slows you while the cone tightens; release when it turns gold for 90 damage instead of 55. Focused slugs ignore half of Warhound\'s armour.',hp:590,speed:2.6,dash:2.4,dashCd:4,stomp:40,pref:4.8,scale:1.04,col:[0x2f6670,0xd8a24a],
   w:{id:'rig',name:'Slug Cannon',dmg:55,crit:1.64,ft:.6,fs:.55,pel:1,rpm:70,mag:6,rel:1.5,range:8,base:1.4,move:7,bloom:0,bloomMax:0,rec:10,spd:30,auto:false,mob:1,col:0xffc24a,slug:true},
   sup:{id:'fest',name:'Slug Fest',range:7,r:1,desc:'Reloads instantly, then for 4 s every slug is focused, even on the move, and knocks enemies back 1 tile. Operators knocked into a wall take 20 extra damage.'}});
-RIG_TYPES.push({id:'cyclops',name:'Cyclops',role:'Arc gunner',desc:'One-eyed arc Rig. Its orbs burst into a 4-point star at full range, and its eye laser cuts through cover.',hp:520,speed:2.7,dash:2.4,dashCd:4,stomp:35,pref:5,scale:1,col:[0xd9752a,0xe6dac0],
+RIG_TYPES.push({id:'cyclops',name:'Cyclops',role:'Arc gunner',desc:'One-eyed arc Rig. Its orbs burst into a 4-point star on every hit or at full range, and its eye laser cuts through cover.',hp:520,speed:2.7,dash:2.4,dashCd:4,stomp:35,pref:5,scale:1,col:[0xd9752a,0xe6dac0],
   w:{id:'rig',name:'Arc Orb',dmg:45,rigDmg:68,pel:1,rpm:95,mag:6,rel:1.5,range:7,base:1.5,move:3,bloom:0,bloomMax:0,rec:10,spd:11,auto:true,mob:1,col:0x7ff6ff,orb:true,split:4,sdmg:15,srig:22,srange:2.5},
   sup:{id:'eye',name:'Eye Laser',range:9,r:1,desc:'Charges for half a second, then fires a wide laser from the eye for 2 s: up to 160 damage to Operators and 320 to Rigs that stay in it. It goes through walls and cover; only an E-Barrier stops it. Aim to sweep it slowly. Cyclops moves at half speed and can\'t thrust while it fires.'}});
 const CYM={mz:[.86,1.36,1.5],eye:[1.96,.72]}; // where the orb leaves the cannon (side, height, forward); the eye (height, forward)
@@ -1542,7 +1542,7 @@ function groundText(txt,x,z,w,color){const t=canvasTex(256,64,(g)=>{g.font='700 
 /* ---- Sculpted weapons: same toy look as the Operators, built from the weapon art sheets. Barrel along +z, grip near 0, sizes in metres before the in-game scale ---- */
 const GUNC={ink:.009,body:0x5a5e6c,dark:0x3a3d47,mid:0x878a97,plate:0xd0d1d9,acc:0xf08c2c,wood:0x8f5531,glow:0x4ff4ff};
 // where each hand goes on a gun: [right z, right y, left z, left y]
-const GUNH={warden:[.13,-.09,.24,-.05],wasp:[.06,-.09,.2,-.06],bulldog:[.05,-.09,.25,-.05],bonfire:[.07,-.09,.24,-.04],longshot:[.1,-.09,.26,-.04],magpie:[.03,-.09,.05,-.1],boxer:[.05,-.09,.25,-.05],dynamo:[.08,-.09,.25,-.05],stormcoil:[.03,-.09,.05,-.1],cyclone:[.03,-.04,.2,.02],thunderhead:[.05,-.09,.22,-.05],draco:[.05,-.09,.25,-.05],marshal:[.06,-.08,.26,-.03],tempest:[.1,-.09,.27,-.05],adder:[.05,-.09,.25,-.06],volt:[.03,-.005,-.07,-.005],grunt:[.06,-.09,.22,-.05]};
+const GUNH={warden:[.13,-.09,.24,-.05],wasp:[.06,-.09,.2,-.06],bulldog:[.05,-.09,.25,-.05],bonfire:[.07,-.09,.24,-.04],longshot:[.1,-.09,.26,-.04],magpie:[.03,-.09,.05,-.1],boxer:[.05,-.09,.25,-.05],dynamo:[.08,-.09,.25,-.05],stormcoil:[.03,-.09,.05,-.1],cyclone:[.03,-.04,.2,.02],thunderhead:[.05,-.09,.22,-.05],draco:[.03,-.08,.34,-.06],marshal:[.06,-.08,.26,-.03],tempest:[.1,-.09,.27,-.05],adder:[.05,-.09,.25,-.06],volt:[.03,-.005,-.07,-.005],grunt:[.06,-.09,.22,-.05]};
 // a side outline of [z, y] points, w wide, with bevelled edges (b). The outline may have notches
 function gProf(P,w,b){let A=0;const m=P.length;P.forEach((a,i)=>{const c=P[(i+1)%m];A+=a[0]*c[1]-c[0]*a[1]});if(A<0)P=P.slice().reverse();
  const p=[],n=[],f=[],V=(x,q,v)=>{p.push([x,q[1],q[0]]);n.push(v);return p.length-1},E=P.map((a,i)=>{const c=P[(i+1)%m],l=Math.hypot(c[0]-a[0],c[1]-a[1]);return [(c[1]-a[1])/l,-(c[0]-a[0])/l]});
@@ -1635,13 +1635,15 @@ function gunGeo(id){if(GUNG[id])return GUNG[id];const {put,done}=sculpt(),K=GUNC
   B('body',.2,.155,.2,0,0,.13,0,.03);Pf('acc',[[.05,-.05],[.09,.082],[.13,.082],[.09,-.05]],.208,.004,0);side('glow',.05,.02,.02,.175,.101,.01);B('mid',.214,.165,.036,0,0,.225,0,.03);
   LR.forEach(s=>{tube('body',.064,.29,s*.068,.012,.375,12);tube('mid',.074,.045,s*.068,.012,.505,12);bore(.048,s*.068,.012,.5275);tube('glow',.05,.012,s*.068,.012,.524,10,0);bore(.036,s*.068,.012,.531);tube('acc',.067,.018,s*.068,.012,.455,12,0)});
   B('dark',.045,.05,.24,0,.06,.36,0,.012);[.28,.35,.42].forEach(z=>top('glow',.03,.045,.087,z,.012));B('dark',.13,.055,.15,0,-.068,.36,0,.016);[-.04,0,.04].forEach(z=>side('acc',.018,.03,-.068,.36+z,.065,.01));B('dark',.05,.03,.06,0,.086,.11,0,.01);grip(.04,-.045)}
- else if(id==='draco'){ // one fat barrel that ends in a dragon's jaws, orange pump, shells on the side
-  B('body',.08,.085,.1,0,-.004,-.01);butt(-.02,.145,-.062,.094);Pf('dark',[[-.045,-.085],[-.045,0],[0,0],[0,-.03]],.06);
-  Pf('body',[[.02,-.06],[.02,.055],[.045,.078],[.235,.078],[.25,.06],[.25,-.06]],.13,.02);Pf('plate',[[.1,-.01],[.085,.05],[.1,.088],[.2,.088],[.215,.03],[.2,-.01]],.14,.01);LR.forEach(s=>[.065,.105,.145].forEach(z=>B('acc',.022,.055,.028,s*.072,-.034,z,0,.008)));
-  tube('dark',.058,.34,0,.022,.4,12);tube('mid',.066,.03,0,.022,.27,12);B('acc',.112,.085,.16,0,-.052,.35,0,.024);[.3,.35,.4].forEach(z=>side('dark',.014,.05,-.052,z,.057,.006));
-  Pf('acc',[[.44,.07],[.47,.118],[.53,.122],[.655,.092],[.665,.066],[.6,.056],[.5,.05]],.13,.014);Pf('body',[[.44,-.03],[.47,-.07],[.56,-.072],[.645,-.045],[.64,-.022],[.5,-.012]],.118,.014);
-  LR.forEach(s=>{B('plate',.016,.032,.02,s*.045,.05,.635,.1,.005);B('plate',.016,.03,.02,s*.042,-.012,.615,-.1,.005);B('acc',.022,.03,.09,s*.045,.125,.455,-.45,.008)});side('glow',.03,.014,.088,.535,.066,.008);
-  tube('mid',.05,.03,0,.022,.585,12);bore(.036,0,.022,.601);B('dark',.05,.022,.1,0,.096,.16,0,.008);grip(.04,-.045)}
+ else if(id==='draco'){ // long slab-sided shotgun: olive over black, ribbed top rail, thumbhole stock, wide flat muzzle with the fire glowing inside. 'wood' is olive on this one
+  Pf('dark',[[-.135,-.08],[-.135,.062],[-.1,.066],[-.088,.04],[-.09,-.07],[-.1,-.085]],.088,.014);Pf('wood',[[-.1,-.005],[-.1,.058],[-.03,.056],[.06,.07],[.06,-.03],[.0,-.02]],.08,.014);
+  Pf('dark',[[.0,-.02],[.07,-.02],[.035,-.135],[-.03,-.155],[-.035,-.115],[-.012,-.1]],.064,.014);Pf('dark',[[-.1,-.03],[-.1,-.075],[-.045,-.155],[-.02,-.15],[-.03,-.115],[-.055,-.1]],.05,.01);side('acc',.03,.05,-.07,.02,.032,.01,.28);
+  B('dark',.02,.012,.085,0,-.088,.095,0,.004);B('dark',.02,.045,.014,0,-.068,.135,0,.004);
+  Pf('wood',[[.04,-.045],[.04,.056],[.07,.08],[.35,.08],[.35,-.01],[.3,-.05]],.124,.018);Pf('dark',[[.12,.0],[.135,.042],[.27,.042],[.285,.012],[.26,-.012],[.14,-.012]],.132,.006,0);side('acc',.06,.02,.018,.2,.066,.01);side('plate',.03,.03,.05,.315,.062,.01);
+  Pf('wood',[[.34,.008],[.34,.074],[.6,.074],[.63,.05],[.63,.008]],.116,.016);Pf('body',[[.29,-.06],[.31,.004],[.57,.004],[.605,-.012],[.58,-.07],[.35,-.088]],.126,.018);[.38,.44,.5].forEach(z=>side('wood',.042,.034,-.036,z,.063,.012));side('glow',.1,.012,.042,.47,.058,.008);
+  B('dark',.056,.018,.47,0,.088,.33,0,.005);for(let z=.12;z<.56;z+=.055)B('dark',.066,.02,.026,0,.104,z,0,.005);B('wood',.05,.03,.05,0,.112,.07,0,.008);
+  Pf('dark',[[.61,-.022],[.61,.088],[.635,.1],[.72,.092],[.72,-.01],[.7,-.026]],.15,.016);[.645,.68].forEach(z=>side('mid',.014,.06,.036,z,.075,.008));B('mid',.118,.05,.02,0,.036,.717,0,.008);B('acc',.1,.03,.01,0,.036,.727,0,.004);
+  Pf('dark',[[.635,.095],[.645,.148],[.685,.148],[.7,.095]],.04,.008);B('acc',.016,.016,.012,0,.134,.64,0,.003)}
  else if(id==='marshal'){ // frontier repeater: wooden furniture, long barrel over a loading tube, lever loop
   Pf('wood',[[-.055,-.105],[-.055,.018],[.05,.045],[.11,.04],[.11,-.035],[.05,-.04]],.076,.016);B('mid',.084,.135,.026,0,-.042,-.06,0,.01);Pf('body',[[.09,-.055],[.09,.05],[.12,.078],[.31,.078],[.33,.06],[.33,-.06]],.108,.014);Pf('plate',[[.14,-.03],[.14,.04],[.28,.04],[.28,-.03]],.116,.008,0);side('acc',.06,.018,.006,.21,.058,.012);
   tube('body',.036,.44,0,.048,.55,8);tube('mid',.03,.38,0,-.024,.51,10);muz(.04,.05,.048,.786);bore(.018,0,-.024,.7);B('wood',.102,.105,.2,0,-.006,.43,0,.024);[.335,.53].forEach(z=>B('mid',.11,.115,.022,0,-.004,z,0,.02));B('mid',.07,.13,.028,0,.012,.67,0,.012);
@@ -1674,7 +1676,7 @@ function gunGeo(id){if(GUNG[id])return GUNG[id];const {put,done}=sculpt(),K=GUNC
 // mat: the mastery camo, or null for the standard finish. The gun gets its own materials, so it flashes and fades with whoever holds it
 function gunMesh(grp,w,mat){while(grp.children.length)grp.remove(grp.children[0]);grp.userData.spin=null;const o=grp.userData.op,C=GUNC,old=grp.userData.mats;if(old){old.forEach(m=>m.dispose());if(o)o.mats=o.mats.filter(m=>!old.includes(m))}
  const body=vinyl(C.body,.45,.1);if(mat){body.color=mat.color;body.roughness=.34;body.metalness=.25} // shares the colour, so the prismatic camo keeps cycling
- const T={body,dark:vinyl(C.dark,.58),mid:vinyl(C.mid,.4,.15),plate:vinyl(C.plate,.4,.1),acc:vinyl(C.acc,.5),wood:vinyl(C.wood,.6),glow:basic(C.glow)},ms=grp.userData.mats=Object.values(T);T.out=OUT;
+ const T={body,dark:vinyl(C.dark,.58),mid:vinyl(C.mid,.4,.15),plate:vinyl(C.plate,.4,.1),acc:vinyl(C.acc,.5),wood:vinyl(w.id==='draco'?0x57683a:C.wood,.6),glow:basic(C.glow)},ms=grp.userData.mats=Object.values(T);T.out=OUT;
  const id=GUNH[w.id]?w.id:'grunt',G=gunGeo(id);for(const b in G){let p=grp;if(b==='spin'){p=new THREE.Group();p.position.z=.29;grp.add(p);grp.userData.spin=p}for(const r in G[b]){const m=new THREE.Mesh(G[b][r],T[r]);m.name='Weapon_'+r;if(r==='out')m.userData.out=1;p.add(m)}}
  if(o){o.mats.push(...ms);o.semi=null;holdGun(o,GUNH[id],id)}}
 // how a gun is carried: x (right of centre), y (above the hips), z, how far the chest turns, head tilt. Long guns are shouldered with the sights by the visor, pistols are held out in front, the minigun stays at the hip
@@ -2954,7 +2956,7 @@ let bpI=0;
 const GLOWA=basic(0x2ac8ff,{map:GLOWT,transparent:true,opacity:.8,depthWrite:false});
 function tint(b,kd){kd=BUL[+kd]?+kd:0;const arc=kd===1||kd===6||kd===7,o=b.k.children[0];b.kd=kd;b.k.geometry=BUL[kd].glow;o.geometry=BUL[kd].out;o.material=arc?KITEP:KITEO;b.m.children[1].material=arc?GLOWA:GLOWM;b.tr.material.color.setHex(arc?0x4fdcff:kd===8?0xff6a1a:0xffb52e);if(kd===8)b.fz=0}
 // Draco pellets: each one drags its own share of the blast, in the same 3D fire as Kestrel's flamethrower. It leaves at barrel size and swells as it flies
-function fireLook(b){if(b.fz===2||!flameSeen(b.x,b.z))return;const go=(o,l,s)=>{const a=Math.atan2(b.dx,b.dz)+rand(-s,s),L=b.range*l,dx=Math.sin(a),dz=Math.cos(a);flameAdd(Object.assign({x0:b.x-dx*.15,z0:b.z-dz*.15,y0:b.y0,y1:rand(.6,.95),x:b.x,y:b.y0,z:b.z,dx,dz,L,tm:b.team,life:L/b.spd*rand(1.15,1.5)},o))};
+function fireLook(b){b.m.scale.setScalar(.85+.35*clamp(b.trav/2,0,1));if(b.fz===2||!flameSeen(b.x,b.z))return;const go=(o,l,s)=>{const a=Math.atan2(b.dx,b.dz)+rand(-s,s),L=b.range*l,dx=Math.sin(a),dz=Math.cos(a);flameAdd(Object.assign({x0:b.x-dx*.15,z0:b.z-dz*.15,y0:b.y0,y1:rand(.6,.95),x:b.x,y:b.y0,z:b.z,dx,dz,L,tm:b.team,life:L/b.spd*rand(1.15,1.5)},o))};
  if(!b.fz){b.fz=1;for(let i=0;i<5;i++)go({s0:.07,s1:rand(.2,.42),st:rand(.8,1.7),q:rand(.04,.2),th:rand(0,6.3),om:rand(5,9)},rand(.45,1),.05);go({k:3,s0:.09,s1:rand(.45,.65),st:.35},rand(.5,.9),.04)}
  else if(b.trav>b.range*.9)b.fz=2;
  else if(Math.random()<.45)flameAdd({x:b.x,y:b.y,z:b.z,life:rand(.16,.3),s0:rand(.1,.18),s1:.05,st:rand(1,1.8),li:1.05,vx:b.dx*b.spd*.3,vy:rand(.2,1.4),vz:b.dz*b.spd*.3})}
@@ -3320,19 +3322,20 @@ function updDeps(dt){for(let i=DEP.length-1;i>=0;i--){const d=DEP[i];d.t-=dt;d.f
 /* ---- Cyclops: Arc Orb and Eye Laser ---- */
 function mkOrb(u,x,y,z,s){const c=tcol(u,0xff5a4a,0x4fe6ff),m=new THREE.Group(),b=gad('cyOrb',c);m.add(b);const h=new THREE.Mesh(SPH,basic(tcol(u,0xff3a2a,0x12b4ff),{transparent:true,opacity:.62,depthWrite:false}));h.scale.setScalar(.36);m.add(h);m.scale.setScalar(s);m.position.set(x,y,z);world.add(m);return m}
 function throwOrb(u,w,a){const q=muzzle(u,a,w),back=q.f-.35,dx=Math.sin(a),dz=Math.cos(a),x=q.x-dx*back,z=q.z-dz*back;
-  TH.push({k:'corb',m:mkOrb(u,x,q.y,z,1),u,x,z,y:q.y,y0:q.y,dx,dz,a,spd:w.spd,left:q.len+back,max:q.len+back,show:back*.8,dmg:w.dmg,rd:w.rigDmg,n:hasRig(u,'cyclops','k')?6:w.split,w,r:.26,pt:0});flash(q.x,q.y,q.z,tcol(u,0xff5a4a,0x7ff6ff),.6,.1)}
+  TH.push({k:'corb',m:mkOrb(u,x,q.y,z,1),u,x,z,y:q.y,y0:q.y,dx,dz,a,spd:w.spd,left:q.len+back,max:q.len+back,show:back*.8,dmg:w.dmg,rd:w.rigDmg,n:hasRig(u,'cyclops','k')?6:w.split,w,r:.34,pt:0});flash(q.x,q.y,q.z,tcol(u,0xff5a4a,0x7ff6ff),.6,.1)}
 function popOrb(g,big){const c=tcol(g.u,0xff5a4a,0x7ff6ff);flash(g.x,g.y,g.z,c,big?.9:.5,.14);puff(g.x,g.y,g.z,c,big?9:4,3,.1,.25)}
+// the star: one flies on, the rest spread evenly all round. Whatever the orb just hit (v) is not hit again by the pieces
+function starOrb(g,v){const u=g.u;popOrb(g,g.n);if(g.n){const w=g.w,n=g.n;ring(g.x,g.z,tcol(u,0xff5a4a,0x7ff6ff),.9,.25);sfx('arc',volAt(g.x,g.z));
+  for(let i=0;i<n;i++){const a=g.a+i*2*Math.PI/n;TH.push({k:'corb',m:mkOrb(u,g.x,g.y,g.z,.8),u,x:g.x,z:g.z,y:g.y,y0:g.y,dx:Math.sin(a),dz:Math.cos(a),a,spd:7,left:w.srange,max:w.srange,show:0,dmg:w.sdmg,rd:w.srig,n:0,w,r:.22,pt:0,sk:v||null})}}return true}
 function updOrb(g,dt){const u=g.u;let s=g.spd*dt;
   while(s>0){const st=Math.min(.15,s);s-=st;g.x+=g.dx*st;g.z+=g.dz*st;g.left-=st;
-   if(solidAt(g.x,g.z)){popOrb(g,g.n);return true}
-   const dp=depAt(u.team,g.x,g.z);if(dp){hurtDep(dp,g.dmg,u);popOrb(g,g.n);return true}
-   for(const v of U)if(!v.dead&&v.team!==u.team&&!(v.calling>0)&&Math.hypot(v.x-g.x,v.z-g.z)<bodyR(v)+g.r){hurtUnit(v,v.rig?g.rd:g.dmg,u,'rig','#7ff6ff');popOrb(g,g.n);return true}
-   if(u.team===0)for(const t of T)if(t.alive&&Math.hypot(t.x-g.x,t.z-g.z)<t.r+g.r){hurtTarget(t,g.dmg,u,'rig','#7ff6ff');popOrb(g,g.n);return true}
-   for(const k in CRATES){const q=CRATES[k];if(Math.hypot(q.x-g.x,q.z-g.z)<.5+g.r){hurtCrate(q,g.dmg,u);popOrb(g,g.n);return true}}
-   if(g.left<=0){popOrb(g,g.n);if(g.n){const w=g.w,n=g.n;ring(g.x,g.z,tcol(u,0xff5a4a,0x7ff6ff),.9,.25);sfx('arc',volAt(g.x,g.z));
-     for(let i=0;i<n;i++){const a=g.a+i*2*Math.PI/n; // a star: one flies on, the rest spread evenly all round
-      TH.push({k:'corb',m:mkOrb(u,g.x,g.y,g.z,.66),u,x:g.x,z:g.z,y:g.y,y0:g.y,dx:Math.sin(a),dz:Math.cos(a),a,spd:7,left:w.srange,max:w.srange,show:0,dmg:w.sdmg,rd:w.srig,n:0,w,r:.18,pt:0})}}return true}}
-  const go=1-g.left/g.max;g.y=g.n?lerp(g.y0,.75,go):g.y0;g.m.visible=g.max-g.left>=g.show;g.m.position.set(g.x,g.y,g.z);g.m.rotation.set(now*7,now*9,0);{const o=clamp((g.max-g.left-g.show)/1.4,0,1);g.m.scale.setScalar(g.n?1+1.1*o:.8+.5*o)} // leaves at barrel size, then swells
+   if(solidAt(g.x,g.z)){g.x-=g.dx*st;g.z-=g.dz*st;return starOrb(g)}
+   const dp=depAt(u.team,g.x,g.z);if(dp&&dp!==g.sk){hurtDep(dp,g.dmg,u);return starOrb(g,dp)}
+   for(const v of U)if(v!==g.sk&&!v.dead&&v.team!==u.team&&!(v.calling>0)&&Math.hypot(v.x-g.x,v.z-g.z)<bodyR(v)+g.r){hurtUnit(v,v.rig?g.rd:g.dmg,u,'rig','#7ff6ff');return starOrb(g,v)}
+   if(u.team===0)for(const t of T)if(t!==g.sk&&t.alive&&Math.hypot(t.x-g.x,t.z-g.z)<t.r+g.r){hurtTarget(t,g.dmg,u,'rig','#7ff6ff');return starOrb(g,t)}
+   for(const k in CRATES){const q=CRATES[k];if(q!==g.sk&&Math.hypot(q.x-g.x,q.z-g.z)<.5+g.r){hurtCrate(q,g.dmg,u);return starOrb(g,q)}}
+   if(g.left<=0)return starOrb(g)}
+  const go=1-g.left/g.max;g.y=g.n?lerp(g.y0,.75,go):g.y0;g.m.visible=g.max-g.left>=g.show;g.m.position.set(g.x,g.y,g.z);g.m.rotation.set(now*7,now*9,0);{const o=clamp((g.max-g.left-g.show)/1.4,0,1);g.m.scale.setScalar(g.n?1+1.8*o:1+.6*o)} // leaves at barrel size, then swells
   g.pt-=dt;if(g.pt<=0&&g.m.visible){g.pt=g.n?.05:.025;puff(g.x,g.y,g.z,tcol(u,0xff5a4a,0x7ff6ff),1,g.n?.5:.15,.11,g.n?.22:.4)}return false}
 function startEye(u){const c=tcol(u,0xff4a3a,0x4fe6ff),m=new THREE.Group(),bar=(col,o,add)=>{const q=new THREE.Mesh(CYL,basic(col,{transparent:true,opacity:o,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));q.rotation.x=Math.PI/2;q.renderOrder=3;m.add(q);return q},glow=bar(c,.3),mid=bar(c,.5,true),core=bar(0xffffff,.95),gh=bar(c,.4),end=new THREE.Mesh(SPH,basic(c,{transparent:true,opacity:.7,depthWrite:false}));m.add(end);gh.material.depthTest=false; // shows through the cover it cuts
   world.add(m);
