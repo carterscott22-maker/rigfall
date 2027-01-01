@@ -607,7 +607,7 @@ const UPCOST=[1000,1500,2000,2500,4000],UPN=5;
 // what each perk does is in perkHit / shoot / spread; the numbers are here
 const PK={hunt:150,huntD:[30,45],chN:3,chR:4.5,chK:.5,bolt:60,boltR:1.6,storm:35,stormN:4,stDur:3,stRate:.6,rip:3,lock:.08,lockMax:6,rhythm:.1,rhythmMax:5,sup:.85,fly:2,reach:1,succ:.7,third:65};
 const PERKS={
- warden:['Seeker','Dealing 150 damage charges a seeker missile. It fires by itself at the enemy you are hitting: 30 damage, 45 to Rigs','hunt'],
+ warden:['Seeker','Dealing 150 damage charges a seeker missile. It locks on to the enemy you are hitting, curves in over cover and deals 30 damage, 45 to Rigs. Thrusting shakes it off','hunt'],
  wasp:['Feeding Frenzy','A kill instantly reloads half the magazine','feed'],
  bulldog:['Long Reach','After a kill, your next shot reaches 1 tile further','reach'],
  bonfire:['Suppression','Keep hitting an enemy and they move 15% slower','suppress'],
@@ -2844,8 +2844,8 @@ function burstHit(g){const {u,x,z,dmg}=g,r=PK.boltR,c='#7ff6ff';
 // Seeker (Warden): damage dealt fills the charge; when it is full, the hit that filled it (or the next one) launches the missile
 const hpOf=v=>v.rig&&v.alive===undefined?v.rig.hp:v.hp+(v.ov||0);
 function huntAdd(o,v,d){if(o.dead||o.rig||!(d>0)||priW(o).perk!=='hunt')return;o.hunt=Math.min(PK.hunt,(o.hunt||0)+d);if(o.hunt<PK.hunt)return;
- const tg=tDead(v)?nearestFoe(o,8,true):v;if(!tg)return;o.hunt=0;const w=priW(o),an=aimAt(o,w,tg.x,tg.z),p=muzzle(o,an,w),m=gad('rocket');m.scale.setScalar(.6);m.position.set(p.x,p.y,p.z);world.add(m);
- TH.push({k:'seek',m,u:o,x:p.x,z:p.z,y:p.y,a:an+rand(-.1,.1),tgt:tg,lock:false,tx:tg.x,tz:tg.z,life:3,spd:9,pd:PK.huntD});
+ const tg=tDead(v)?nearestFoe(o,8,true):v;if(!tg)return;o.hunt=0;const w=priW(o),an=aimAt(o,w,tg.x,tg.z),p=muzzle(o,an,w),m=gad('rocket');m.scale.setScalar(.65);m.position.set(p.x,p.y,p.z);world.add(m);
+ TH.push({k:'seek',m,u:o,x:p.x,z:p.z,y:p.y,a:an+(o.huntS=-(o.huntS||1))*.9+rand(-.2,.2),tgt:tg,lock:true,tx:tg.x,tz:tg.z,life:3,spd:8,pd:PK.huntD});
  num(o,o.x,2.1,o.z,'SEEKER','#ffd24a');puff(p.x,p.y,p.z,0xffb347,4,2,.12,.2);sfx('throw',volAt(o.x,o.z))}
 // all bullet and arc damage goes through here, so a perk can see hits and kills. jump = an arc that jumped: it can earn kills but isn't a "hit"
 function hitBy(b,v,a,col,jump){const dum=v.alive!==undefined,was=dum?v.alive:!v.dead,rig=v.rig,h0=b.perk==='hunt'?hpOf(v):0;if(b.src==='dynamo'&&v.nanT>now&&v.nanTm===b.team)a*=NAN.x;
@@ -3270,7 +3270,7 @@ function updThrows(dt){for(let i=TH.length-1;i>=0;i--){const g=TH[i];let done=fa
   g.m.position.set(g.x,g.st?.9:.6,g.z)}
  else if(g.k==='bomb'){if(!g.land){g.t+=dt;const k=Math.min(1,g.t/g.dur);g.m.position.set(lerp(g.x0,g.x1,k),.2+g.h*4*k*(1-k),lerp(g.z0,g.z1,k));if(k>=1)g.land=true}else{g.fuse-=dt;g.m.visible=(g.fuse*14|0)%2===0;if(g.fuse<=0){explode(g.x1,g.z1,.9,15,g.u,0xffb347,'frag');done=true}}}
  else if(g.k==='seek'){g.life-=dt;if(g.tgt&&tDead(g.tgt)){const nt=(g.u.marks||[]).find(t=>!tDead(t));if(nt)g.tgt=nt}const tg=g.tgt&&!tDead(g.tgt)?g.tgt:null;if(tg){g.tx=tg.x;g.tz=tg.z}const gx=g.tx,gz=g.tz;g.spd=Math.min(13,g.spd+dt*10);
-  const tr=g.pd?16:5;g.a+=clamp(angDiff(Math.atan2(gx-g.x,gz-g.z),g.a),-tr*dt,tr*dt);g.x+=Math.sin(g.a)*g.spd*dt;g.z+=Math.cos(g.a)*g.spd*dt;g.y=lerp(g.y,.8,dt*3);
+  const tr=g.pd?5+Math.max(0,2.8-g.life)*30:5;g.a+=clamp(angDiff(Math.atan2(gx-g.x,gz-g.z),g.a),-tr*dt,tr*dt);g.x+=Math.sin(g.a)*g.spd*dt;g.z+=Math.cos(g.a)*g.spd*dt;g.y=lerp(g.y,.8,dt*3);
   let hit=null;const lk=g.lock;// locked missiles only ever hit a marked target and fly over cover
   if(lk){if(tg&&!tg.calling&&Math.hypot(tg.x-g.x,tg.z-g.z)<(tg.alive!==undefined?tg.r:(tg.bld?tg.bld.r:tg.rig?.95:.45))+.1)hit=tg}
   else{for(const v of U)if(!v.dead&&v.team!==g.u.team&&!v.calling&&Math.hypot(v.x-g.x,v.z-g.z)<(v.bld?v.bld.r:v.rig?.95:.45)+.1){hit=v;break}
@@ -4244,7 +4244,7 @@ const mkPool=[0,1,2,3,4,5].map(()=>{const g=new THREE.Group(),m=basic(0xffc21a,{
 function showMks(){let i=0;if(P&&running)for(const m of MK){if(i>=mkPool.length)break;const me=m.v===P;if(m.by!==P&&!me||tDead(m.v))continue;const g=mkPool[i++],v=m.v,k=v.boss?2.4:v.rig?1.7:1;g.visible=true;g.position.set(v.x,0,v.z);g.rotation.y=now*1.6;g.scale.setScalar(k);g.userData.m.color.setHex(me?0xff4a3a:0xffc21a);g.userData.s.position.y=(v.boss?4.6:v.rig?4:2.5)/k+Math.sin(now*6)*.08}for(;i<mkPool.length;i++)mkPool[i].visible=false}
 // where an E-Barrier would go
 const wallGh=new THREE.Mesh(BOX,basic(0xffffff,{transparent:true,opacity:.45,depthWrite:false}));wallGh.visible=false;wallGh.renderOrder=4;scene.add(wallGh);
-function updAimViz(){band.visible=false;wallGh.visible=false;showMks();showIncoming();satRings.forEach(m=>m.visible=false);const sg=running&&P&&!P.dead&&P.rig&&RT(P).sup.id==='salvo'&&inp.gAim&&inp.gAim.k==='rig'&&!P.calling?inp.gAim:null;if(P&&!sg)P.sweep=null;showOwn(P&&markLive(P)?liveMarks(P):[]);
+function updAimViz(){band.visible=false;wallGh.visible=false;showMks();showIncoming();satRings.forEach(m=>m.visible=false);const sg=running&&P&&!P.dead&&P.rig&&RT(P).sup.id==='salvo'&&inp.gAim&&inp.gAim.k==='rig'&&!P.calling?inp.gAim:null;if(P&&!sg)P.sweep=null;showOwn(P&&markLive(P)?liveMarks(P):TH.filter(g=>g.pd&&g.u===P&&g.tgt&&!tDead(g.tgt)).map(g=>g.tgt).slice(0,3));
  if(running&&P&&P.parry&&!P.dead){const a=inp.aim?Math.atan2(inp.ax,inp.az):P.aimA;setCone(P.x,P.z,a,PAR.half,PAR.range,0x7ff6ff,.22,.05,.05,true);coneM.visible=edge.visible=band.visible=true;rangeRing.visible=tgtDisc.visible=tgtRing.visible=false;return}const show=running&&P&&!P.dead&&!P.calling&&!panelOpen&&(inp.aim||P.brkAim||now-P.lastShot<.3);coneM.visible=edge.visible=band.visible=!!show;
  if(show&&curW(P).lob)coneM.visible=edge.visible=band.visible=false;
  if(show&&!curW(P).lob){const w=curW(P),half=spread(P,w)*(P.snapS&&!P.hold&&now-P.lastShot<.3?SNAP:1)*D2R,a=P.aimA,fc=w.crit&&focused(P,w),m=w.melee?{x:P.x,z:P.z,len:w.range,y:.05}:muzzle(P,a,w);setCone(m.x,m.z,a,Math.max(half,.004),m.len,P.rel>0&&!P.brkAim?0xff6a5a:fc?0xffd24a:w.spin&&!NET.cl&&P.spin>0&&P.spin<1?0xffa04a:0xffffff,P.rel>0&&!P.brkAim?.12:fc?.3:.2,m.y,w.melee?.05:.6)}
