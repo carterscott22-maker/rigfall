@@ -1674,28 +1674,7 @@ function gunGeo(id){if(GUNG[id])return GUNG[id];const {put,done}=sculpt(),K=GUNC
   Pf('acc',[[.03,-.03],[.06,.066],[.1,.066],[.07,-.03]],.107,.004,0);B('dark',.062,.14,.08,0,-.1,.16,-.12);B('dark',.05,.1,.06,0,-.085,.04,.25);B('dark',.04,.028,.08,0,.074,.2,0,.008);top('glow',.018,.05,.0895,.2)}
  return GUNG[id]=done()}
 // mat: the mastery camo, or null for the standard finish. The gun gets its own materials, so it flashes and fades with whoever holds it
-/* ---- Jax's own gear: op/gr_jax_<part>. Separate models: the rifle is the Warden in his hands, the pack sits on his back plate, the frag hangs on his belt and is what he throws ---- */
-const GEAR={rifle:{h:[.175,-.1,.45,-.035]},pack:{},frag:{}};
-async function loadGear(id){const d=GEAR[id],f='op/gr_jax_'+id,get=x=>fetch(f+x).then(r=>{if(!r.ok)throw 0;return x==='.json'?r.json():r.arrayBuffer()}),tex=x=>new Promise((ok,no)=>new THREE.TextureLoader().load(f+x,t=>{t.flipY=false;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());ok(t)},0,no)),[m,b,map,nor]=await Promise.all([get('.json'),get('.bin'),tex('.jpg'),tex('_n.jpg')]),n=m.n,P=new Float32Array(n*3),pi=new Int16Array(b,0,n*3);
- for(let i=0;i<n*3;i++)P[i]=pi[i]/32767*m.K;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(new Uint16Array(b,n*6,n*2),2,true));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b,n*10+(m.i+(m.i&1))*2,n*3),3,true));g.setIndex(new THREE.BufferAttribute(new Uint16Array(b,n*10,m.i),1));g.computeBoundingSphere();Object.assign(d,{g,map,nor,mz:m.mz,ok:true});
- for(const k in PORT.c)if(k.startsWith('op')&&OPS[parseInt(k.slice(2))]&&OPS[parseInt(k.slice(2))].kit==='jax')delete PORT.c[k];
- if(id==='rifle'&&mode)for(const u of U)if(!u.bld&&!grt(u)&&isJax(u.M)&&WEAPONS[u.w].id==='warden')gunMesh(u.M.gun,WEAPONS[u.w],camoMat(u));if(!mode){lobbyModel();if(CX.on||CX.v)try{renderCx()}catch(e){}}}
-const isJax=o=>!!(o&&o.tri&&o.tri.tri===MODEL.jax&&MODEL.jax.up);
-// painted lights glow; a skin recolours the slate and keeps charcoal, stripe and light
-function gearMat(d,mat){const m=new THREE.MeshStandardMaterial({map:d.map,normalMap:d.nor,roughness:.74,metalness:0}),u={uC:{value:mat?mat.color:null}};m.normalScale.set(1,-1);m.customProgramCacheKey=()=>'gear'+(mat?1:0);
- m.onBeforeCompile=p=>{if(mat)p.uniforms.uC=u.uC;p.fragmentShader=(mat?'uniform vec3 uC;\n':'')+p.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat wG;{vec3 q=diffuseColor.rgb;wG=smoothstep(.2,.45,min(q.g,q.b)-q.r);'+(mat?'float l=dot(q,vec3(.33)),k=(1.-smoothstep(.15,.3,q.r-q.b))*(1.-wG)*smoothstep(.08,.14,l);diffuseColor.rgb=mix(q,uC*clamp(l/.19,.5,1.2),k);':'')+'}')
-  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*wG*.75;')};return m}
-// how far the chest turns and the gun draws in, so both gloves really reach their grips
-function holdFit(o,h,Q){const d=o.tri.tri,J=d.j,sp=J[TB.Spine02],A=[['R',-1,0,.045],['L',1,2,.05]].map(([s,sg,hi,out])=>{const u=J[TB[s+'_Upperarm']],f=J[TB[s+'_Forearm']];return {x:u.x-sp.x,y:u.y,z:u.z-sp.z,l:(u.distanceTo(f)+f.distanceTo(J[TB[s+'_Hand']])+.062*d.K)*.985+.03,tx:-Q.x+sg*out*.75,ty:o.hip+(o.gy||0)+Q.y+h[hi+1]-.012,tz:Q.z+h[hi]}});
- let b=null;for(let tw=Q.tw;tw<=1.07;tw+=.05)for(let dz=0;dz>=-.081;dz-=.02){let e=Math.abs(tw-Q.tw)*.05-dz*.3;const c=Math.cos(tw),n=Math.sin(tw);for(const a of A)e+=3*Math.max(0,Math.hypot(a.tx-(a.x*c-a.z*n+sp.x),a.ty-a.y,a.tz+dz-(a.x*n+a.z*c+sp.z))-a.l);if(!b||e<b.e)b={e,tw,dz}}return b}
-// the thrown frag: the model plus a small light in the side's colour that blinks before it goes off
-function fragModel(col){const G=GEAR.frag,g=new THREE.Group(),m=new THREE.Mesh(G.g,G.m||(G.m=gearMat(G,null)));m.scale.setScalar(.36);g.add(m);g.tm=new THREE.Mesh(SPH,basic(col));g.tm.scale.setScalar(.05);g.tm.position.set(0,-.19,0);g.add(g.tm);const r=new THREE.Mesh(FRAGR,g.tm.material);g.tm.add(r);return g}
-const FRAGR=new THREE.TorusGeometry(2.85,.28,6,20);FRAGR.rotateX(Math.PI/2);FRAGR.translate(0,3,0);
-// pack and belt frag ride on their own bones
-function wearGear(o,me,d,sh){const add=(id,bone,x,y,z,ry,s)=>{const G=GEAR[id];if(!G.ok)return;const m=new THREE.Mesh(G.g,gearMat(G,sh&&id==='pack'?{color:new THREE.Color(sh.s)}:null)),J=d.j[TB[bone]];o.mats.push(m.material);m.name='Gear_'+id;m.matrixAutoUpdate=false;const L=new THREE.Matrix4().compose(new THREE.Vector3(x*d.K-J.x,y*d.K-J.y,z*d.K-J.z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,0)),new THREE.Vector3(s,s,s)),B=me.skeleton.bones[TB[bone]];m.onBeforeRender=()=>{};m.updateMatrixWorld=function(){this.matrixWorld.multiplyMatrices(o.g.matrixWorld,this.matrix.multiplyMatrices(B.matrixWorld,L))};o.g.add(m)};add('pack','Spine02',0,GP0.y,GP0.z,0,1);add('frag','Hip',GP0.fx,GP0.fy,GP0.fz,GP0.fr,GP0.fs)}
-const GP0={y:.655,z:-.078,fx:-.105,fy:.525,fz:-.03,fr:-1.6,fs:.17};
 function gunMesh(grp,w,mat){while(grp.children.length)grp.remove(grp.children[0]);grp.userData.spin=null;const o=grp.userData.op,C=GUNC,old=grp.userData.mats;if(old){old.forEach(m=>m.dispose());if(o)o.mats=o.mats.filter(m=>!old.includes(m))}
- if(w.id==='warden'&&isJax(o)&&GEAR.rifle.ok){const D=GEAR.rifle,m=gearMat(D,mat),a=new THREE.Mesh(D.g,m);grp.userData.mats=[m];a.name='Weapon_body';grp.add(a);o.mats.push(m);o.semi=null;holdGun(o,D.h,w.id);return}
  const body=vinyl(C.body,.45,.1);if(mat){body.color=mat.color;body.roughness=.34;body.metalness=.25} // shares the colour, so the prismatic camo keeps cycling
  const T={body,dark:vinyl(C.dark,.58),mid:vinyl(C.mid,.4,.15),plate:vinyl(C.plate,.4,.1),acc:vinyl(C.acc,.5),wood:vinyl(w.id==='draco'?0x57683a:C.wood,.6),glow:basic(C.glow)},ms=grp.userData.mats=Object.values(T);T.out=OUT;
  const id=GUNH[w.id]?w.id:'grunt',G=gunGeo(id);for(const b in G){let p=grp;if(b==='spin'){p=new THREE.Group();p.position.z=.29;grp.add(p);grp.userData.spin=p}for(const r in G[b]){const m=new THREE.Mesh(G[b][r],T[r]);m.name='Weapon_'+r;if(r==='out')m.userData.out=1;p.add(m)}}
@@ -1706,9 +1685,9 @@ const holdOf=id=>id==='volt'?HOLDS.blade:id==='cyclone'?HOLDS.hip:id==='magpie'|
 // everything on the torso except the head and the gun turns together, so the chest can blade while the gun keeps pointing where the Operator aims
 function addTwist(up,head,gun){const t=new THREE.Group();t.name='Chest';up.children.slice().forEach(c=>{if(c!==head&&c!==gun)t.add(c)});up.add(t);return t}
 // pose the chest, then turn and slightly stretch both arms so the gloves meet the gun
-function holdGun(o,h,id){o.h=h;let Q=holdOf(id);o.dz=0;if(isJax(o)&&Q===HOLDS.long){const F=holdFit(o,h,Q);o.dz=F.dz;Q=Object.assign({},Q,{tw:F.tw,z:Q.z+F.dz})}const c=Math.cos(Q.tw),n=Math.sin(Q.tw);o.gun.position.set(-Q.x,o.hip+(o.gy||0)+Q.y,Q.z);o.gz=Q.z;o.chest.rotation.y=-Q.tw;o.head.rotation.z=Q.tilt;
+function holdGun(o,h,id){o.h=h;const Q=holdOf(id),c=Math.cos(Q.tw),n=Math.sin(Q.tw);o.gun.position.set(-Q.x,o.hip+Q.y,Q.z);o.gz=Q.z;o.chest.rotation.y=-Q.tw;o.head.rotation.z=Q.tilt;
  [[o.aR,-1,h[0],h[1],.045],[o.aL,1,h[2],h[3],.05]].forEach(([a,s,z,y,out])=>{const sx=s*(s>0?.225:.25),sz=s>0?.05:.02;a.position.x=sx;a.position.z=sz;
-  const wx=-Q.x+s*out,dy=o.hip+(o.gy||0)+Q.y+y-a.position.y;let wz=Q.z+z,dx,dz,l;for(let i=0;i<40;i++){dx=wx*c+wz*n-sx;dz=-wx*n+wz*c-sz;l=Math.hypot(dx,dy,dz);if(l<.3||wz<.02)break;wz-=.01}a.rotation.set(Math.atan2(-dz,-dy),0,Math.asin(dx/l));a.scale.y=clamp(l/.27,1,1.12)});o.aRx=o.aR.rotation.x;o.aLx=o.aL.rotation.x}
+  const wx=-Q.x+s*out,dy=o.hip+Q.y+y-a.position.y;let wz=Q.z+z,dx,dz,l;for(let i=0;i<40;i++){dx=wx*c+wz*n-sx;dz=-wx*n+wz*c-sz;l=Math.hypot(dx,dy,dz);if(l<.3||wz<.02)break;wz-=.01}a.rotation.set(Math.atan2(-dz,-dy),0,Math.asin(dx/l));a.scale.y=clamp(l/.27,1,1.12)});o.aRx=o.aR.rotation.x;o.aLx=o.aL.rotation.x}
 const TEAMC=[0x3d8bff,0xff4a3a],MEC=0x7dff5a;for(let i=2;i<10;i++)TEAMC[i]=TEAMC[1]; // Battle Royale: every other team is an enemy, so red
 const GUNX=.16; // how far right of centre an Operator holds the gun
 const NOFIN={hood:1,quint:1,wedge:1},HOODR=new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0,.215,.235],[.12,.17,.225],[.205,.05,.19],[.225,-.07,.165],[.15,-.18,.18],[0,-.235,.2],[-.15,-.18,.18],[-.225,-.07,.165],[-.205,.05,.19],[-.12,.17,.225]].map(a=>new THREE.Vector3(...a)),true),30,.042,6,true);
@@ -2161,7 +2140,7 @@ function buildSculpt(op,ringC,sh){const S=SCULPT[op.kit],g=new THREE.Group(),mat
  const chest=addTwist(up,head,gun),o=gun.userData.op={g,body,up,chest,hip:.44,gz:.18,lL,lR,aL,aR,gun,head,jets,mats,ring,shield,aRx:-.7},TL=Object.assign(S.mats(M,C,sh),{vis:basic(vis.color.getHex())});if(TL.cyan)mats.push(TL.cyan);sculptLegs(o,S,TL);return o}
 /* ---- Modelled Operators: one skinned, painted mesh from op/<file>. Until the files arrive (or if they can't), the sculpted version is used.
    The game keeps moving the same simple groups (body, up, chest, head, legs, gun); triPose reads them and bends the real skeleton to match ---- */
-const MODEL={jax:{file:'op_jax3',tall:1.65,jet:[.125,.1,-.24],H:.78,ft:[0,0],up:1.5},juno:{file:'op_juno2',tall:1.36,jet:[.065,.235,-.165],H:.48,ft:[-.26,.25],look:'juno'},brask:{file:'op_brask',tall:1.36,jet:[.116,.12,-.19],H:.48,ft:[-.26,.25],look:'brask'},cable:{file:'op_cable',tall:1.36,jet:[.093,.19,-.2],H:.48,ft:[-.28,.29],look:'cable'},moss:{file:'op_moss',tall:1.36,jet:[.085,.225,-.2],H:.48,ft:[-.225,.225],look:'moss'},echo:{file:'op_echo',tall:1.36,jet:[.08,.225,-.2],H:.48,ft:[-.212,.212],look:'echo'},rook:{file:'op_kastle',tall:1.36,jet:[.095,.27,-.235],H:.48,ft:[-.2,.19],look:'kastle'},nix:{file:'op_nix',tall:1.36,jet:[.124,.2,-.165],H:.48,ft:[-.21,.21],look:'nix'}},TRIB=['Hip','Waist','Spine01','Spine02','Head','L_Clavicle','L_Upperarm','L_Forearm','L_Hand','R_Clavicle','R_Upperarm','R_Forearm','R_Hand','L_Thigh','L_Calf','L_Foot','R_Thigh','R_Calf','R_Foot'],TB={};TRIB.forEach((n,i)=>TB[n]=i);
+const MODEL={jax:{file:'op_jax2',tall:1.36,jet:[.119,.125,-.25]},juno:{file:'op_juno2',tall:1.36,jet:[.065,.235,-.165],H:.48,ft:[-.26,.25],look:'juno'},brask:{file:'op_brask',tall:1.36,jet:[.116,.12,-.19],H:.48,ft:[-.26,.25],look:'brask'},cable:{file:'op_cable',tall:1.36,jet:[.093,.19,-.2],H:.48,ft:[-.28,.29],look:'cable'},moss:{file:'op_moss',tall:1.36,jet:[.085,.225,-.2],H:.48,ft:[-.225,.225],look:'moss'},echo:{file:'op_echo',tall:1.36,jet:[.08,.225,-.2],H:.48,ft:[-.212,.212],look:'echo'},rook:{file:'op_kastle',tall:1.36,jet:[.095,.27,-.235],H:.48,ft:[-.2,.19],look:'kastle'},nix:{file:'op_nix',tall:1.36,jet:[.124,.2,-.165],H:.48,ft:[-.21,.21],look:'nix'}},TRIB=['Hip','Waist','Spine01','Spine02','Head','L_Clavicle','L_Upperarm','L_Forearm','L_Hand','R_Clavicle','R_Upperarm','R_Forearm','R_Hand','L_Thigh','L_Calf','L_Foot','R_Thigh','R_Calf','R_Foot'],TB={};TRIB.forEach((n,i)=>TB[n]=i);
 async function loadTri(kit){const d=MODEL[kit],K=d.tall/.981,[m,b]=await Promise.all([fetch('op/'+d.file+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('op/'+d.file+'.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})]),n=m.n,o=n*10+m.i*2;
  const tex=f=>new Promise((ok,no)=>new THREE.TextureLoader().load('op/'+f,t=>{t.flipY=false;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());ok(t)},0,no));const [map,nor]=await Promise.all([tex(d.file+'.jpg'),tex(d.file+'_n.jpg')]);
  const P=new Float32Array(n*3),pi=new Int16Array(b,0,n*3);for(let i=0;i<n*3;i++)P[i]=pi[i]/32767*K;const g=new THREE.BufferGeometry(),A=(k,a,s,z)=>g.setAttribute(k,new THREE.BufferAttribute(a,s,z));
@@ -2169,12 +2148,7 @@ async function loadTri(kit){const d=MODEL[kit],K=d.tall/.981,[m,b]=await Promise
  d.j=m.joints.map(v=>new THREE.Vector3(v[0]*K,v[1]*K,v[2]*K));d.inv=d.j.map(v=>new THREE.Matrix4().makeTranslation(-v.x,-v.y,-v.z));d.g=g;d.map=map;d.nor=nor;d.K=K;d.ok=true;
  for(const k in PORT.c)if(k.startsWith('op')&&OPS[parseInt(k.slice(2))]&&OPS[parseInt(k.slice(2))].kit===kit)delete PORT.c[k];if(!mode){lobbyModel();if(CX.on||CX.v)try{renderCx()}catch(e){}}}
 // glowing parts are read from the paint; a worn shader recolours suit, armour, helmet and accents but keeps the painted shading
-// new-style bodies (bible palette): a skin recolours suit, armour and helmet, orange marks take the accent, white and charcoal stay
-function newMat(d,sh){const m=new THREE.MeshStandardMaterial({map:d.map,normalMap:d.nor,roughness:.74,metalness:0,skinning:true});m.normalScale.set(1,-1);const C=k=>({value:new THREE.Color(sh?sh[k]:0)}),u={uM:C('m'),uS:C('s'),uH:C('h'),uA:C('a'),uV:C('v'),uHY:{value:d.j[TB.Head].y-.005}};
- m.customProgramCacheKey=()=>'newop'+(sh?1:0);m.onBeforeCompile=p=>{Object.assign(p.uniforms,u);p.vertexShader='varying float vBY;\n'+p.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBY=position.y;');
-  p.fragmentShader='varying float vBY;uniform vec3 uM,uS,uH,uA,uV;uniform float uHY;\n'+p.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat jG;{vec3 q=diffuseColor.rgb;jG=smoothstep(.2,.45,min(q.g,q.b)-q.r);'+(sh?'float l=dot(q,vec3(.33)),hd=step(uHY,vBY),og=smoothstep(.1,.2,q.g-q.b)*smoothstep(.3,.5,q.r),rd=smoothstep(.04,.1,q.r-max(q.g,q.b))*(1.-og),wh=smoothstep(.45,.6,min(q.r,q.b));vec3 c=mix(mix(uS,uH,hd)*clamp(l/.14,.3,1.7),uM*clamp(l/.12,.4,1.4),rd);c=mix(c,uA,og);c=mix(c,q,wh);diffuseColor.rgb=mix(c,uV,jG);':'')+'}')
-   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*jG*.7;')};return m}
-function triMat(d,sh){if(d.up)return newMat(d,sh);if(d.look==='juno')return junoMat(d,sh);if(d.look==='brask')return braskMat(d,sh);if(d.look==='cable')return cableMat(d,sh);if(d.look==='moss')return mossMat(d,sh);if(d.look==='echo')return echoMat(d,sh);if(d.look==='kastle')return kastleMat(d,sh);if(d.look==='nix')return nixMat(d,sh);const m=new THREE.MeshStandardMaterial({map:d.map,normalMap:d.nor,roughness:.62,metalness:0,skinning:true});m.normalScale.set(1,-1);const C=k=>({value:new THREE.Color(sh?sh[k]:0)}),u={uM:C('m'),uS:C('s'),uH:C('h'),uA:C('a'),uV:C('v'),uHY:{value:d.j[TB.Head].y+.03}};
+function triMat(d,sh){if(d.look==='juno')return junoMat(d,sh);if(d.look==='brask')return braskMat(d,sh);if(d.look==='cable')return cableMat(d,sh);if(d.look==='moss')return mossMat(d,sh);if(d.look==='echo')return echoMat(d,sh);if(d.look==='kastle')return kastleMat(d,sh);if(d.look==='nix')return nixMat(d,sh);const m=new THREE.MeshStandardMaterial({map:d.map,normalMap:d.nor,roughness:.62,metalness:0,skinning:true});m.normalScale.set(1,-1);const C=k=>({value:new THREE.Color(sh?sh[k]:0)}),u={uM:C('m'),uS:C('s'),uH:C('h'),uA:C('a'),uV:C('v'),uHY:{value:d.j[TB.Head].y+.03}};
  m.customProgramCacheKey=()=>'tri'+(sh?1:0);m.onBeforeCompile=p=>{Object.assign(p.uniforms,u);
   if(sh)p.vertexShader='varying float vBY;\n'+p.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBY=position.y;');
   p.fragmentShader=(sh?'varying float vBY;uniform vec3 uM,uS,uH,uA,uV;uniform float uHY;\n':'')+p.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat triG=smoothstep(.2,.45,min(diffuseColor.g,diffuseColor.b)-diffuseColor.r);'+(sh?'{vec3 q=diffuseColor.rgb;float l=dot(q,vec3(.33)),rd=smoothstep(.1,.22,q.r-max(q.g,q.b)),hd=smoothstep(uHY-.02,uHY+.02,vBY);vec3 cl=mix(mix(uS*clamp(l/.3,.35,2.4),uH*clamp(l/.27,.35,1.6),hd),mix(uM*clamp(l/.3,.35,1.6),uA*clamp(l/.42,.4,1.4),hd),rd);diffuseColor.rgb=mix(cl,uV,triG);}':''))
@@ -2228,13 +2202,13 @@ function triPose(o,me){const d=me.tri,J=d.j,B=me.skeleton.bones,W=n=>B[TB[n]].ma
   const cq=TQ[1].setFromRotationMatrix(chest),ci=TQ[2].copy(cq).invert(),turn=(M,at,to,rest)=>{const v=TV[8].copy(to).sub(at).normalize().applyQuaternion(ci);Q.setFromUnitVectors(TV[9].copy(rest).normalize(),v).premultiply(cq);M.compose(at,Q,TV[10].setScalar(st))};
   turn(U,S,E,u0);turn(F,E,T,f0);W(s+'_Hand').copy(F).multiply(TM[4].makeTranslation(f0.x,f0.y,f0.z))})}
 function buildTri(op,ringC,sh){const d=MODEL[op.kit],g=new THREE.Group(),H=d.H||.44;g.userData.ns=1;g.name=op.name;const G3=(n,p,x,y)=>{const b=new THREE.Group();b.name=n;b.position.set(x,y,0);p.add(b);return b};
- const body=G3('Root',g,0,0),lL=G3('Leg_L',body,.1,H),lR=G3('Leg_R',body,-.1,H),up=G3('Torso',body,0,0),UP=d.up||1,aL=G3('Arm_L',up,.262,H+.29*UP),aR=G3('Arm_R',up,-.262,H+.29*UP),head=G3('Head',up,0,H+.63),gun=G3('Weapon',up,-GUNX,H+.12+(UP-1)*.36);gun.position.z=.18;aL.rotation.set(-.95,0,.5);aR.rotation.set(-.7,0,-.08);
+ const body=G3('Root',g,0,0),lL=G3('Leg_L',body,.1,H),lR=G3('Leg_R',body,-.1,H),up=G3('Torso',body,0,0),aL=G3('Arm_L',up,.262,H+.29),aR=G3('Arm_R',up,-.262,H+.29),head=G3('Head',up,0,H+.63),gun=G3('Weapon',up,-GUNX,H+.12);gun.position.z=.18;aL.rotation.set(-.95,0,.5);aR.rotation.set(-.7,0,-.08);
  const jets=[-1,1].map(s=>{const j=new THREE.Mesh(SPH,basic(0x6ff8ff,{transparent:true,opacity:.9}));j.position.set(s*d.jet[0],H+d.jet[1],d.jet[2]);j.scale.setScalar(.01);up.add(j);return j});
  const blob=new THREE.Mesh(DISC,basic(0x000000,{transparent:true,opacity:.28,depthWrite:false}));blob.scale.setScalar(.45);blob.position.y=.015;g.add(blob);
  const ring=new THREE.Mesh(DISC,basic(ringC,{map:TDISC,transparent:true,opacity:.85,depthWrite:false}));ring.scale.setScalar(.48);ring.position.y=.03;g.add(ring);
  const shield=new THREE.Mesh(SPH,basic(0x7fe0ff,{transparent:true,opacity:.25,depthWrite:false}));shield.scale.setScalar(1.35);shield.position.y=.65;shield.visible=false;g.add(shield);
  const chest=addTwist(up,head,gun),m=triMat(d,sh),me=new TriMesh(d.g,m);me.name='Body';me.tri=d;me.bindMode='detached';me.bind(new THREE.Skeleton(d.j.map(()=>{const b=new THREE.Bone();b.matrixAutoUpdate=false;return b}),d.inv),new THREE.Matrix4());g.add(me);
- const o=gun.userData.op={g,body,up,chest,hip:H,gy:d.up?.13:0,gz:.18,lL,lR,aL,aR,gun,head,jets,mats:[m],ring,shield,aRx:-.7,tri:me};me.op=o;if(!d.up){const k=new THREE.SkinnedMesh(d.g,d.look?INKBK:INKOP);k.name='Ink';k.userData.out=1;k.bindMode='detached';k.bind(me.skeleton,me.bindMatrix);g.add(k)}o.legs=legJoints(o,['L','R'].map(s=>['_Thigh','_Calf','_Foot'].map(n=>d.j[TB[s+n]].toArray())),{toe:.17,heel:.12,inw:.03});if(isJax(o))wearGear(o,me,d,sh);opRest(o);triPose(o,me);return o}
+ const o=gun.userData.op={g,body,up,chest,hip:H,gz:.18,lL,lR,aL,aR,gun,head,jets,mats:[m],ring,shield,aRx:-.7,tri:me};me.op=o;{const k=new THREE.SkinnedMesh(d.g,d.look?INKBK:INKOP);k.name='Ink';k.userData.out=1;k.bindMode='detached';k.bind(me.skeleton,me.bindMatrix);g.add(k)}o.legs=legJoints(o,['L','R'].map(s=>['_Thigh','_Calf','_Foot'].map(n=>d.j[TB[s+n]].toArray())),{toe:.17,heel:.12,inw:.03});opRest(o);triPose(o,me);return o}
 function buildOperator(op,ringC,sh){if(MODEL[op.kit]&&MODEL[op.kit].ok)return buildTri(op,ringC,sh);if(SCULPT[op.kit])return buildSculpt(op,ringC,sh);
  const g=new THREE.Group(),mats=[];g.userData.ns=1;const M=(c,r,k)=>{const m=shMat(c,sh,r,k);mats.push(m);return m}; // ns: in rooms every device builds bodies itself, so they're never sent as objects
  const q=(p,geo,mat,x,y,z,sx,sy,sz,t)=>part(p,geo,mat,x,y,z,sx,sy,sz,t===0?0:.026);
@@ -3067,8 +3041,8 @@ function focusing(u,w){return !!w.ft&&!(u.fest>0&&w.slug)&&(u.isP||u.net?u.hold|
 const RIGMUZ={pioneer:RIGM.pioneer.mz[2],warhound:RIGM.warhound.mz[2],kestrel:RIGM.kestrel.mz[2],bruiser:RIGM.bruiser.mz[2],cyclops:CYM.mz[2]},rigMz=(u,i,e)=>{const d=RT(u).id==='cyclops'?CYM:RIGM[RT(u).id];return d?d.mz[i]:e};
 function gunSide(u,w){return w.melee||w.lob||w.disc||u.bld?0:u.rig?rigMz(u,0,.88)*(RT(u).scale||1):holdOf(w.id).x*(grt(u)?.82:1.08)}
 function sideAt(u,a,w){const dx=Math.sin(a),dz=Math.cos(a);let s=gunSide(u,w);while(s>0&&solidAt(u.x-dz*(s+.1)+dx*.35,u.z+dx*(s+.1)+dz*.35))s=Math.max(0,s-.05);return s}
-function gunUp(u){const d=!u.rig&&!u.bld&&OPS[u.op]&&MODEL[OPS[u.op].kit];return d&&d.ok&&d.H&&!grt(u)?d.H-.44+(d.up?.13:0):0}
-function muzzle(u,a,w){const R=!!u.rig,k=R?RT(u).scale||1:grt(u)?.82:1.08,f=R?(RIGMUZ[RT(u).id]||1.1)*k:u.bld?(u.boss?u.bld.r+.35:.6):(holdOf(w.id).z+(u.M&&u.M.dz||0)+(w.id==='warden'&&!grt(u)&&isJax(u.M)&&GEAR.rifle.ok?GEAR.rifle.mz:(w.len||.5)*1.15+(w.id==='longshot'?.26:0)))*k,dx=Math.sin(a),dz=Math.cos(a);
+function gunUp(u){const d=!u.rig&&!u.bld&&OPS[u.op]&&MODEL[OPS[u.op].kit];return d&&d.ok&&d.H&&!grt(u)?d.H-.44:0}
+function muzzle(u,a,w){const R=!!u.rig,k=R?RT(u).scale||1:grt(u)?.82:1.08,f=R?(RIGMUZ[RT(u).id]||1.1)*k:u.bld?(u.boss?u.bld.r+.35:.6):(holdOf(w.id).z+(w.len||.5)*1.15+(w.id==='longshot'?.26:0))*k,dx=Math.sin(a),dz=Math.cos(a);
  const s=sideAt(u,a,w);
  return {x:u.x-dz*s+dx*f,z:u.z+dx*s+dz*f,f,y:R?rigMz(u,1,1.24)*k:u.boss?1.7:u.bld?.6:(.44+gunUp(u)+holdOf(w.id).y+.02)*k,len:w.range+reachOf(u,w)+(R?0:.45)-f}}
 // the aim angle that puts a shot from the barrel (not the body) through a point
@@ -3215,7 +3189,7 @@ function useGadget(u,tx,tz){const op=OPS[u.op];if(u.blk&&!u.rig){shift(u);return
  let dx=tx-u.x,dz=tz-u.z,d=Math.hypot(dx,dz)||.01;const R=gadR(op.gadget);if(d>R){dx*=R/d;dz*=R/d;d=R}
  u.face=Math.atan2(dx,dz);u.lastAim=now;sfx('throw',volP(u,u.x,u.z));if(u.hidden)u.reveal=1;
  if(op.gadget==='anchor'){throwAnchor(u,dx,dz,d);return}
- if(op.gadget==='frag'){const fc=tcol(u,0xff3a2a,0x3aa0ff),m=GEAR.frag.ok&&isJax(u.M)?fragModel(fc):gad('frag',fc),l=m.tm;m.rotation.order='YXZ';m.rotation.y=u.face;world.add(m);
+ if(op.gadget==='frag'){const m=gad('frag',tcol(u,0xff3a2a,0x3aa0ff)),l=m.tm;m.rotation.order='YXZ';m.rotation.y=u.face;world.add(m);
   TH.push({k:'frag',m,l,u,x0:u.x,z0:u.z,x1:u.x+dx,z1:u.z+dz,t:0,dur:.3+d*.05,h:.9+d*.12,fuse:.55,land:false})}
  else if(op.gadget==='mines'){const m=gad('mine',tcol(u,0xff4a3a,0x3aa0ff));world.add(m);const a=Math.atan2(dx,dz);let x1=u.x+dx,z1=u.z+dz;
   for(let k=1;k>0&&![0,4].includes(cellAt(x1,z1));k-=.05){x1=u.x+dx*k;z1=u.z+dz*k}
@@ -4594,7 +4568,7 @@ function place(el,p){const x=p[0]|0,y=p[1]|0;if(el._x===x&&el._y===y)return;el._
 function updHUD(dt){
  for(const t of T){if(!t.alive){t.lab.style.display='none';continue}const p=scr(t.x,t.h*(t.kind==='boss'?1.25:1)+(t.kind==='sentry'?-.1:0),t.z);t.lab.style.display=p[2]?'':'none';place(t.lab,p);
   if(t.shown!==t.hp){t.shown=t.hp;t.lh.textContent=t.hp;t.lb.style.width=(t.hp/t.max*100)+'%'}}
- for(const u of U){if(u.dead||!u.visible){u.lab.style.display='none';continue}u.lab.style.display='';place(u.lab,scr(u.x,u.bld?u.bld.lh:u.rig?3.2:grt(u)?1.25:isJax(u.M)?1.92:1.6,u.z));
+ for(const u of U){if(u.dead||!u.visible){u.lab.style.display='none';continue}u.lab.style.display='';place(u.lab,scr(u.x,u.bld?u.bld.lh:u.rig?3.2:grt(u)?1.25:1.6,u.z));
   const hp=u.rig?u.rig.hp:u.hp,mx=u.rig?u.rig.max:u.max;const ov=u.rig?0:Math.ceil(u.ov||0),hs=Math.ceil(hp)+(ov?' +'+ov:'');if(u.lH._v!==hs){u.lH._v=hs;u.lH.textContent=hs}u.lab.classList.toggle('osh',ov>0);u.lB.style.width=(hp/mx*100)+'%';u.lab.classList.toggle('rg',!!u.rig);
   if(u.isP){const w=curW(u),seg=Math.max(4,Math.min(12,w.mag));u.lS.style.setProperty('--seg',(100/seg)+'%');u.lA.style.width=(u.rel>0?(1-u.rel/relTime(u,w)):u.mag/w.mag)*100+'%';u.lA.style.background=u.rel>0?'#8a7a6a':u.stat>0&&w.perk==='static'?'#4fdcff':'#f39a24';const hk=w.perk==='hunt';u.lK.style.display=hk?'block':'none';if(hk)u.lK.firstChild.style.width=(u.hunt||0)/PK.hunt*100+'%'}}
  for(const A of BOXES)if(A.lab&&A.g){const show=A.active&&A.drop===0;A.lab.style.display=show?'':'none';if(show){place(A.lab,scr(A.x,A.opener?2.7:1.3,A.z));A.lb.style.width=(A.prog/2*100)+'%';A.lab.firstChild.textContent=A.contested?'Contested!':A.opener?'Opening…':'Breaker Ammo'}}
@@ -4706,7 +4680,7 @@ function lobBack(){if(mode!==null)return;const T=RIG_TYPES[LO.rig],W=innerWidth,
 function lobbyModel(){if(LOB.g)LOB.scene.remove(LOB.g);const v=LOB.view;lobBack(); // v: what a detail page is showing; otherwise your selected Operator
  if(v&&v.k==='w'){const q=gunGroup(v.i);q.h.rotation.y=Math.PI/2-.95;q.g.position.y=1.05;q.g.scale.setScalar(1.9);LOB.scene.add(q.g);LOB.g=q.g;LOB.m={up:new THREE.Object3D()};return}
  if(v&&v.k==='rig'){const r=buildRig(MEC,RIG_TYPES[v.i]);noRing(r.g);const w=new THREE.Group();w.add(r.g);w.scale.setScalar(.5);LOB.scene.add(w);LOB.g=w;LOB.m={up:new THREE.Object3D(),R:r.legs?r:null};return}
- const oi=v&&v.k==='op'?v.i:LO.op,o=buildOperator(OPS[oi],MEC,SHD[v&&v.sh!=null?v.sh:eqSh(oi)]);gunMesh(o.gun,WEAPONS[LO.w],camoMat({isP:true,w:LO.w}));o.g.scale.setScalar(isJax(o)?1.06:1.25);o.ring.visible=false;LOB.scene.add(o.g);LOB.g=o.g;LOB.m=o;o.oi=oi}
+ const oi=v&&v.k==='op'?v.i:LO.op,o=buildOperator(OPS[oi],MEC,SHD[v&&v.sh!=null?v.sh:eqSh(oi)]);gunMesh(o.gun,WEAPONS[LO.w],camoMat({isP:true,w:LO.w}));o.g.scale.setScalar(1.25);o.ring.visible=false;LOB.scene.add(o.g);LOB.g=o.g;LOB.m=o;o.oi=oi}
 function lobbyTick(dt){LOB.t+=dt;if(toastT>0){toastT-=dt;if(toastT<=0)$('#toast').classList.remove('on')}if(LOB.g){LOB.g.rotation.y=.45+Math.sin(LOB.t*.5)*.35;{const m=LOB.m;if(m.R)rigWalk(m.R,0,0,0,dt,0),m.R.sword&&swordPose(m.R,dt,0,null);else if(m.legs){const q=m.gun;if(!m.gr)m.gr=q.rotation.clone();opWalk(m,0,0,0,dt,0,0,0);q.rotation.copy(m.gr);opIdle(m,OPS[m.oi].kit,dt,true,1,false,!!WEAPONS[LO.w].blade)}}if(mLevel(WEAPONS[LO.w].id)===5)CAMOM[4].color.setHSL((LOB.t*.25)%1,.75,.6)}
  LOB.cam.aspect=innerWidth/innerHeight;LOB.cam.updateProjectionMatrix();renderer.render(LOB.scene,LOB.cam)}
 
@@ -5093,7 +5067,7 @@ const PORT={c:{}};
 function portrait(key,make,face,pad){if(PORT.c[key])return PORT.c[key];const S=320;
  if(!PORT.rt){PORT.rt=new THREE.WebGLRenderTarget(S,S);PORT.sc=new THREE.Scene();PORT.sc.add(new THREE.HemisphereLight(0xfff6ea,0x4a4060,1));const l=new THREE.DirectionalLight(0xffffff,.8);l.position.set(-2,5,6);PORT.sc.add(l);PORT.cam=new THREE.PerspectiveCamera(28,1,.05,200);PORT.cv=document.createElement('canvas');PORT.cv.width=PORT.cv.height=S;PORT.px=new Uint8Array(S*S*4)}
  let url='';try{const obj=make();PORT.sc.add(obj);obj.updateMatrixWorld(true);const bx=new THREE.Box3().setFromObject(obj),sz=bx.getSize(new THREE.Vector3()),ct=bx.getCenter(new THREE.Vector3());
-  let h,ty;if(face){h=sz.y*(face===2?.35:.4);ty=bx.max.y-h*.52}else{h=Math.max(sz.y*(pad||1),sz.x,sz.z*.8)*1.12;ty=ct.y}
+  let h,ty;if(face){h=sz.y*.4;ty=bx.max.y-h*.52}else{h=Math.max(sz.y*(pad||1),sz.x,sz.z*.8)*1.12;ty=ct.y}
   const d=h/2/Math.tan(PORT.cam.fov*Math.PI/360)+sz.z*.5;PORT.cam.position.set(ct.x+d*.18,ty+h*.06,ct.z+d);PORT.cam.lookAt(ct.x,ty,ct.z);
   const oc=renderer.getClearColor(new THREE.Color()),oa=renderer.getClearAlpha();renderer.setClearColor(0,0);renderer.setRenderTarget(PORT.rt);renderer.clear();renderer.render(PORT.sc,PORT.cam);renderer.readRenderTargetPixels(PORT.rt,0,0,S,S,PORT.px);renderer.setRenderTarget(null);renderer.setClearColor(oc,oa);PORT.sc.remove(obj);
   const g=PORT.cv.getContext('2d'),im=g.createImageData(S,S);for(let y=0;y<S;y++)im.data.set(PORT.px.subarray((S-1-y)*S*4,(S-y)*S*4),y*S*4);g.putImageData(im,0,0);url=PORT.cv.toDataURL()}catch(e){console.error(e)}
@@ -5103,7 +5077,7 @@ const gunGroup=i=>{const g=new THREE.Group(),h=new THREE.Group(),p=new THREE.Gro
 // a little bust in each shader for the picker
 const shPic=n=>portrait('sh'+n,()=>{const g=new THREE.Group(),s=SHD[n],m=r=>shMat(0,s,r);part(g,SPH,m('h'),0,.36,0,.62,.6,.6,.03);part(g,BOX,toon(0x26252b),0,.36,.26,.5,.18,.12,.02);part(g,BOX,basic(s.v),0,.37,.33,.42,.09,.03,0);
  part(g,BOX,m('m'),0,-.2,0,.7,.5,.42,.03);part(g,BOX,m('s'),0,-.16,.03,.42,.34,.44,.02);[-1,1].forEach(d=>part(g,BOX,m('a'),d*.4,.03,0,.2,.12,.36,.03));g.rotation.y=.4;return g});
-const opPic=i=>portrait('op'+i+'_'+eqSh(i),()=>{const o=buildOperator(OPS[i],MEC,SHD[eqSh(i)]);noRing(o.g);o.g.rotation.y=.35;return o.g},OPS[i].kit==='jax'&&MODEL.jax.up?2:true);
+const opPic=i=>portrait('op'+i+'_'+eqSh(i),()=>{const o=buildOperator(OPS[i],MEC,SHD[eqSh(i)]);noRing(o.g);o.g.rotation.y=.35;return o.g},true);
 const wPic=i=>portrait('w'+i+'_'+mLevel(WEAPONS[i].id),()=>{const q=gunGroup(i);q.h.rotation.y=Math.PI/2;return q.g},false,1.65);
 const rigPic=i=>portrait('rig'+i,()=>{const r=buildRig(MEC,RIG_TYPES[i]);noRing(r.g);r.g.rotation.y=.5;return r.g});
 // ---- the screens
@@ -5268,7 +5242,6 @@ function backdrop(){return;scene.remove(world);world=new THREE.Group();scene.add
 requestAnimationFrame(frame);if(FX.stats)$('#fps').style.display='block';
 if(!/[?&]oldmap/.test(location.search))loadEnv();
 if(!/[?&]oldjax/.test(location.search))for(const k in MODEL)loadTri(k).catch(e=>console.warn('Operator model not loaded: '+k,e));
-if(MODEL.jax.up)for(const k in GEAR)loadGear(k).catch(e=>console.warn('Gear not loaded: '+k,e));
 if(!/[?&]oldrig/.test(location.search))for(const k in RIGM)loadRig(k).catch(e=>console.warn('Rig model not loaded: '+k,e));
 }
 </script>
